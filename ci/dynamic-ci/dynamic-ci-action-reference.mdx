@@ -1,7 +1,7 @@
 ---
 title: "Dynamic CI Action Reference"
 sidebarTitle: "Action reference"
-description: "Inputs, outputs, modes, and fail-open behavior of the trunk-io/dynamic-ci GitHub Action."
+description: "Inputs, outputs, and fail-open behavior of the trunk-io/dynamic-ci GitHub Action."
 og:title: "trunk-io/dynamic-ci GitHub Action reference"
 ---
 
@@ -27,7 +27,8 @@ jobs:
           clean: false
       - uses: trunk-io/dynamic-ci@v1
         with:
-           # A Trunk API key (starts with trunk_v2_). No permissions needed.
+           # A Trunk API key (starts with trunk_v2_) with the
+           # Generate Dynamic CI plans permission.
            # Store it as a repository or organization
            # secret, such as TRUNK_API_TOKEN
            # Required.
@@ -52,7 +53,7 @@ jobs:
 ## Matrix outputs
 
 A matrix job [decided by variation](/ci/dynamic-ci/configuration/matrices) can
-also get one of these outputs (v1.1.0 or later), depending on [how its matrix is
+also get one of these outputs (v0.1.8 or later), depending on [how its matrix is
 written](/ci/dynamic-ci/getting-started/github-actions#read-the-variations-to-run).
 Each is set only when some variations are skipped and others run.
 

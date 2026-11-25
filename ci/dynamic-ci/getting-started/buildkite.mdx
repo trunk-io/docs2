@@ -5,12 +5,20 @@ og:title: "Set up Trunk Dynamic CI for Buildkite"
 ---
 
 <Steps>
-  <Step title="Configure Secrets in BuildKite: [Create a Trunk API key](/api/authentication#create-an-api-key) and add it to BuildKite's secret store named `TRUNK_API_TOKEN`">
-    The key doesn't need any permissions.
+  <Step title="Configure Secrets in BuildKite:  [Create a Trunk API Key](/api/authentication) and add it to BuildKite's secret store named `TRUNK_API_TOKEN`">
+    When you create it, select the **Generate Dynamic CI plans** permission. A new key has no permissions, and without this one Trunk refuses every plan request and every job runs.
   </Step>
-  <Step title="[Configure BuildKite to export CI data to Trunk](/setup/integrations/buildkite): connecting BuildKite's OTEL data allows us to learn the behavior of your CI jobs">
+  <Step title="Setup OpenTelemetry Export from BuildKite: Provides span data to the Dynamic CI system so we can learn about your pipelines and jobs. [Configure BuildKite to export CI data to Trunk](/setup/integrations/buildkite)">
   </Step>
-  <Step title="Paste a BuildKite API token with the `read_builds` and `read_organizations` scopes into [Settings → Organization → Buildkite](https://app.trunk.io/settings/organization/buildkite). Use a token from a dedicated BuildKite user.">
+  <Step title="Paste a BuildKite API token into [Settings → Organization → Buildkite](https://app.trunk.io/settings/organization/buildkite). Use a token from a dedicated BuildKite user.">
+    The token needs these scopes:
+
+    - `read_builds`
+    - `write_builds`
+    - `read_pipelines`
+    - `read_organizations`
+
+    The token's user needs Build & Read access on your pipelines.
   </Step>
 </Steps>
 
@@ -19,30 +27,11 @@ og:title: "Set up Trunk Dynamic CI for Buildkite"
 Add a `key:` to every step you might want skipped. A step without one always
 runs.
 
-## Start with a dry run
-
-Add this step to each pull request pipeline that runs your tests and checks.
-Trunk records verdicts, and your pipeline is unchanged.
-
-```yaml
-- label: ":trunk: Dynamic CI (learning, no-op)"
-  timeout_in_minutes: 5
-  secrets:
-    - TRUNK_API_TOKEN
-  # Replace .buildkite/pr-checks.yml with your pipeline file, or pipe your
-  # pipeline generator's output into trunk-dynamic-ci-filter instead.
-  command: trunk-dynamic-ci-filter < .buildkite/pr-checks.yml > /dev/null
-  plugins:
-    - trunk-io/dynamic-ci#v0.1.5:
-        token-env: TRUNK_API_TOKEN
-```
-
-Use the same `if:` and `agents:` as your other pull request steps.
-
 ## Add the plugin to your upload step
 
-When you are ready to skip steps, pipe your pipeline through the filter on its
-way to upload:
+Pipe your pipeline through the filter on its way to upload. Your repository
+starts in **Learning** mode, so Trunk records a verdict for every step and
+skips nothing until you [turn on enforcement](/ci/dynamic-ci/configuration/mode).
 
 ```yaml
 steps:
@@ -80,6 +69,28 @@ Or set them to **Always run** in [Dynamic CI](https://app.trunk.io/dynamic-ci) �
 your repository → **Configuration**.
 
 <AccordionGroup>
+  <Accordion title="Run it beside your pipeline (dry run)">
+    To try Dynamic CI without touching your upload step, add this step to each
+    pull request pipeline that runs your tests and checks instead. Trunk
+    records verdicts, and your pipeline is unchanged.
+
+    ```yaml
+    - label: ":trunk: Dynamic CI (learning, no-op)"
+      timeout_in_minutes: 5
+      secrets:
+        - TRUNK_API_TOKEN
+      # Replace .buildkite/pr-checks.yml with your pipeline file, or pipe your
+      # pipeline generator's output into trunk-dynamic-ci-filter instead.
+      command: trunk-dynamic-ci-filter < .buildkite/pr-checks.yml > /dev/null
+      plugins:
+        - trunk-io/dynamic-ci#v0.1.5:
+            token-env: TRUNK_API_TOKEN
+    ```
+
+    Use the same `if:` and `agents:` as your other pull request steps. Move to
+    the upload step before you turn on enforcement.
+  </Accordion>
+
   <Accordion title="Pipelines with no upload step (step mode)">
     If your pipeline lives in Buildkite's settings editor, put the plugin on the
     step itself with `mode: step`. The step needs a `key:`. It saves less,
@@ -150,8 +161,8 @@ Set `debug: true` to print what the plugin asked for and the plan it got back.
   the upload step.
 
 Builds without a pull request, such as pushes to your default branch, can be
-skipped. Force overrides from the browser extension are not available for
-Buildkite yet.
+skipped. To force a step, use [Force Run](/ci/dynamic-ci/force-run#trunk-web-app)
+in the Trunk web app; the browser extension's controls are for GitHub Actions.
 
 ## Next
 
