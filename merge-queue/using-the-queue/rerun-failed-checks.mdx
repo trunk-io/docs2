@@ -47,7 +47,7 @@ A rule applies when a required check fails and a job in the rule failed in the s
 
 Name a Buildkite check by its commit status. A pipeline that posts one status for the whole build (for example `buildkite/app`) can only be named as a whole, so a rule on it re-runs every failed job in the build, whichever job failed. To target one step, make that step post its own commit status with Buildkite's `notify: github_commit_status` step setting, and name that status.
 
-If your pipeline uses Buildkite's automatic retries, Buildkite can report a failure while its own retry is still scheduled. Use **Re-run when CI finishes**, so that Trunk waits for those retries before it re-runs.
+If your pipeline uses Buildkite's automatic retries, Buildkite reports a failure while its own retry still runs, and the queue reads that failure at once. Add a rule with **Re-run when CI finishes**: Trunk then waits for the build, and if Buildkite's retry passed, Trunk retries nothing and tests the pull request again. That counts as one of the test run's re-runs.
 
 ## Re-run from Trunk
 
@@ -85,7 +85,7 @@ If the re-run doesn't start in time, or the CI refuses it, Trunk stops waiting. 
 
 ## Re-run in your CI
 
-You can re-run failed checks yourself in any CI that reports to GitHub, such as with **Re-run failed jobs** in GitHub Actions or **Retry** in Buildkite. When every failed required check is running again, Trunk tests the pull request again.
+You can re-run failed checks yourself in any CI that reports to GitHub, such as with **Re-run failed jobs** in GitHub Actions or **Retry** in Buildkite. Trunk tests the pull request again when every failed required check is running again, or, for a check that is a commit status (such as Buildkite's), when it passes. A commit status that only turns pending could be another build's, so it doesn't count.
 
 * Nothing holds the pull request while you do this, so start the re-run while it is still in Pending Failure.
 * If Trunk is already holding the pull request for a re-run, your re-run counts as that re-run, and Trunk doesn't re-run the same jobs again.
