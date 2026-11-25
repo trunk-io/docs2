@@ -93,7 +93,7 @@ List order is not queue order. A queue's pull request list is ordered by when ea
 
 ## Re-run failed checks
 
-`POST /v2/pull-requests/{id}/rerun-failed-checks` re-runs a pull request's failed GitHub Actions jobs while it is in Pending Failure, keeping its place in the queue. See [Re-run failed checks](./rerun-failed-checks) for when it applies and the [reference](/api/pullrequests/re-run-a-pull-requests-failed-checks) for its errors.
+`POST /v2/pull-requests/{id}/rerun-failed-checks` re-runs a pull request's failed GitHub Actions or Buildkite jobs while it is in Pending Failure, keeping its place in the queue. See [Re-run failed checks](./rerun-failed-checks) for when it applies and the [reference](/api/pullrequests/re-run-a-pull-requests-failed-checks) for its errors.
 
 ## Retrying
 

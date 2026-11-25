@@ -45,6 +45,15 @@ Enable Optimistic merging in **Merge Queue** → **[your repository]** → **Set
 
 Configure Pending Failure Depth in **Merge Queue** → **[your repository]** → **Settings** → select a value from the **Pending Failure Depth** dropdown.
 
+## Re-run failed checks
+
+Anti-flake protection lets a pull request that passed behind a failed one vouch for it. [Re-running failed checks](../using-the-queue/rerun-failed-checks) is the other half: Trunk re-runs the failed jobs themselves, in the same test run, and the pull request keeps its place in the queue. It works for GitHub Actions and Buildkite checks.
+
+* With [Automatic Re-runs](../using-the-queue/rerun-failed-checks#automatic-re-runs), Trunk re-runs the jobs you name as soon as they fail. That includes the pull request at the front of the queue, where no pull request behind it can vouch for it.
+* A re-run costs CI time for the failed jobs, plus the jobs it stops if you choose **Re-run now** on GitHub Actions.
+
+You can use both: re-runs retry the jobs you know are flaky, and anti-flake protection covers the failures you didn't name.
+
 ## Tradeoffs and considerations
 
 ### What you gain
@@ -104,11 +113,11 @@ Do enable anti-flake protection when:
 * **Misconception:** "Anti-flake protection lets me ignore flaky tests"&#x20;
   * **Reality:** NO! This is a temporary solution. Flaky tests are a code/test quality problem that must be fixed. Anti-flake protection buys you time to fix them properly.
 * **Misconception:** "It retries all failures automatically"&#x20;
-  * **Reality:** Trunk is selective. Only failures that match flaky patterns are retried. Legitimate failures still block PRs immediately.
+  * **Reality:** Anti-flake protection retries nothing: it lets a later pull request that passed vouch for a failed one. To retry failed jobs, [re-run them](../using-the-queue/rerun-failed-checks). Automatic Re-runs retry only the jobs you name.
 * **Misconception:** "Anti-flake protection wastes tons of CI resources"&#x20;
   * **Reality:** Typical cost increase is 10-20% for teams with moderate flake rates. This is far less than the developer time wasted investigating flaky failures.
-* **Misconception:** "I should set retry limit to 10 to catch all flakes"&#x20;
-  * **Reality:** If you need 10 retries, your tests are catastrophically broken. Fix the tests! Retry limit should be 1-3 max.
+* **Misconception:** "I should re-run a flaky job many times to catch all flakes"&#x20;
+  * **Reality:** Trunk re-runs a test run's failed checks at most two times. If a job needs more, fix the test.
 
 ## Next Steps
 

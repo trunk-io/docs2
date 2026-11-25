@@ -24,7 +24,7 @@ A group in Pending Failure always waits for predecessor groups (the PRs ahead of
 
 This predecessor-waiting happens regardless of the Pending Failure Depth setting.
 
-If the queue accepts re-runs, a group's failed checks can be [re-run](../using-the-queue/rerun-failed-checks) while it waits in Pending Failure.
+If the queue allows re-runs, a group's failed checks can be [re-run](../using-the-queue/rerun-failed-checks) while it waits in Pending Failure. With a depth of 0, only [Automatic Re-runs](../using-the-queue/rerun-failed-checks#automatic-re-runs) can re-run the pull request at the front of the queue.
 
 ### Waiting for Successors (Controlled by Pending Failure Depth)
 

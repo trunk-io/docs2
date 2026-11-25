@@ -20,6 +20,7 @@ This section explains each of these key concepts:
 * [**Optimistic Merging**](/merge-queue/optimizations/optimistic-merging): Increases merge speed by using test results from pull requests that are later in the queue. When a pull request (e.g., pull request 'c') passes testing, its success also verifies the changes from the pull requests ahead of it ('a' and 'b'). This allows the entire group of pull requests to be safely merged at once.
 * [**Pending Failure Depth**](/merge-queue/optimizations/pending-failure-depth): When a group fails testing, it enters a Pending Failure state and waits for successor test runs to complete before transitioning. When combined with Optimistic Merging, a passing successor can retroactively clear the failure, enabling automated recovery from transient (flaky) failures without evicting the group from the queue.
 * [**Anti-Flake Protection**](/merge-queue/optimizations/anti-flake-protection): Combining Optimistic Merging and Pending Failure Depth makes the queue more resilient to flaky tests. This inherent outcome allows the successful test of a later pull request to retroactively validate an earlier one that failed due to a transient issue.
+* [**Re-run Failed Checks**](/merge-queue/using-the-queue/rerun-failed-checks): Trunk re-runs a pull request's failed GitHub Actions or Buildkite jobs in the same test run, automatically for the jobs you name or when you click **Re-run failed checks**. The pull request keeps its place in the queue.
 
 <Tip>
 **Note on flaky tests**
