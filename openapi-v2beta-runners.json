@@ -3827,30 +3827,9 @@
           "sharedCacheEnabled",
           "templateCaptureAnyBranch",
           "cacheTypeSettings",
-          "cacheTypeShareScopes",
-          "adapterCacheSettings",
-          "adapterCacheShareScopes"
+          "cacheTypeShareScopes"
         ],
         "properties": {
-          "adapterCacheSettings": {
-            "$ref": "#/components/schemas/PublicOrgCacheTypeSettings",
-            "description": "Deprecated: the old name of `cacheTypeSettings`, with the same value."
-          },
-          "adapterCacheShareScopes": {
-            "$ref": "#/components/schemas/PublicOrgCacheTypeShareScopes",
-            "description": "Deprecated: the old name of `cacheTypeShareScopes`, with the same value."
-          },
-          "cacheMaxGibByAdapter": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/PublicCacheCaps",
-                "description": "Deprecated: the old name of `cacheMaxGibByType`, with the same value."
-              }
-            ]
-          },
           "cacheMaxGibByType": {
             "oneOf": [
               {
@@ -3861,10 +3840,6 @@
                 "description": "The org's cache cap in GiB for each cache type, or `null` when no type has one (ADR-0086\n§Update 2026-11-13)."
               }
             ]
-          },
-          "cacheMaxGibEffectiveByAdapter": {
-            "$ref": "#/components/schemas/PublicEffectiveCacheCaps",
-            "description": "Deprecated: the old name of `cacheMaxGibEffectiveByType`, with the same value."
           },
           "cacheMaxGibEffectiveByType": {
             "$ref": "#/components/schemas/PublicEffectiveCacheCaps"
@@ -5119,39 +5094,6 @@
           "sharedCacheEnabled"
         ],
         "properties": {
-          "adapterCacheSettings": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/PublicCacheTypeSettings",
-                "description": "Deprecated: the old name of `cacheTypeSettings`, with the same value."
-              }
-            ]
-          },
-          "adapterCacheShareScopes": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/PublicCacheTypeShareScopes",
-                "description": "Deprecated: the old name of `cacheTypeShareScopes`, with the same value."
-              }
-            ]
-          },
-          "cacheMaxGibByAdapter": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/PublicCacheCaps",
-                "description": "Deprecated: the old name of `cacheMaxGibByType`, with the same value."
-              }
-            ]
-          },
           "cacheMaxGibByType": {
             "oneOf": [
               {
@@ -5162,10 +5104,6 @@
                 "description": "This repository's cache cap in GiB for each cache type, or `null` when no type has one\n(ADR-0086 §Update 2026-11-13)."
               }
             ]
-          },
-          "cacheMaxGibEffectiveByAdapter": {
-            "$ref": "#/components/schemas/PublicEffectiveCacheCaps",
-            "description": "Deprecated: the old name of `cacheMaxGibEffectiveByType`, with the same value."
           },
           "cacheMaxGibEffectiveByType": {
             "$ref": "#/components/schemas/PublicEffectiveCacheCaps"
