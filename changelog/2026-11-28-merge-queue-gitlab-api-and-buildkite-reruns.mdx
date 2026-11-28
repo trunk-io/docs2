@@ -1,0 +1,22 @@
+---
+title: "Merge Queue: GitLab queues and Buildkite re-runs in the v2 API"
+description: "Manage GitLab merge queues through the v2 API, re-run failed Buildkite jobs from the queue, and trace bisection runs. Dynamic CI keys now need a permission."
+date: 2026-11-28
+category: Merge Queue
+type: new-feature
+---
+
+**The v2 API now serves GitLab merge queues, and Trunk can re-run failed Buildkite jobs without dropping a pull request from the queue.**
+
+### New features
+
+- **GitLab merge queues in the v2 API.** Merge queue endpoints now serve GitLab queues, not only GitHub ones. Checks include GitLab CI jobs, and a new `countsAsPass` field shows whether GitLab counts a failed job as passing because of `allow_failure`. Queue history names the actor by GitLab username. See the [GitLab setup guide](/merge-queue/getting-started/gitlab).
+- **Re-run failed Buildkite jobs.** [Re-run a pull request's failed checks](/api/pullrequests/re-run-a-pull-requests-failed-checks) and automatic re-run rules now work on Buildkite builds as well as GitHub Actions workflows. Trunk needs a Buildkite API key in **Settings → Integrations → Buildkite**. Without one, the API returns `422 PR_RERUN_BUILDKITE_NOT_CONNECTED`. With `now`, Trunk re-runs the failed jobs right away but never stops a running Buildkite build.
+- **Trace bisection runs.** Verification runs now carry `bisectionId` and `bisectedFromVerificationRunId`. Filter [a merge queue's verification runs](/api/mergequeues/list-a-merge-queues-verification-runs) by `bisectedFromVerificationRunId` to list every run of one bisection. Lineage is available for bisection runs created from December 12, 2025.
+
+### Updates
+
+- **Dynamic CI: API keys need a permission.** The `trunk-io/dynamic-ci` action and the Buildkite plugin now need an API key with the **Generate Dynamic CI plans** permission. Without it, Trunk refuses the plan request and every job runs. See [Permissions](/api/authentication#permissions).
+- **Dynamic CI: Clearer decisions API (beta).** [List Dynamic CI's decisions](/api/beta/dynamic-ci/dynamicci/list-dynamic-cis-decisions) now returns `decision`, which replaces `recommendation`. New `decidedBy` and `decisionKind` fields show whether the model, a rule or a safety run made each decision. Only model skips can count as false skips.
+- **Runners: Cache fields renamed (beta).** The Runners API now names cache settings by cache type, such as `cacheTypeSettings` and `cacheMaxGibByType`. The old adapter-based names are removed.
+- **Clearer unsupported-forge error.** `422 MERGE_QUEUE_FORGE_NOT_SUPPORTED` now applies only to forges the endpoint doesn't serve yet, such as Bitbucket. See [Errors](/api/errors).
