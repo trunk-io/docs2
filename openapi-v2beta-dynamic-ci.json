@@ -850,6 +850,17 @@
             "description": "Trunk found the skip wrong: the job failed in its own run, or a merge-queue run that included the skip failed. Only a served or Learning skip that the model decided can be a false skip, never a skip that a rule decided. It can become true hours after the decision.",
             "example": false
           },
+          "estimate": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DecisionEstimate"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The job's estimated cost, present whatever was decided: it is not a saving by itself. Dynamic CI's time saved counts `durationMs` only for a decision with `decisionKind` `model`, `decision` `skip`, `outcome` `skipped`, `mode` `enforced` or `evolving`, and `falseSkip` false. Null when there is no estimate: the job had no runs to estimate from, or the decision is older than Trunk's stored estimates. A skip with no estimate counts as no time saved."
+          },
           "links": {
             "$ref": "#/components/schemas/DecisionLinks"
           },
@@ -882,6 +893,7 @@
           "outcome",
           "skipNotHonored",
           "falseSkip",
+          "estimate",
           "links"
         ]
       },
@@ -933,6 +945,23 @@
         "type": "string",
         "enum": ["skipped", "succeeded", "failed", "canceled", "inProgress"],
         "description": "What the job did, whatever was recommended. `failed` includes a timeout. `inProgress` is a job that is running or has not reported yet."
+      },
+      "DecisionEstimate": {
+        "type": "object",
+        "properties": {
+          "durationMs": {
+            "type": "integer",
+            "description": "Compute time for the whole job, in milliseconds: the median duration of one leg over the job's recent runs, times `legCount`. Legs run in parallel, so one leg's wall-clock time is `durationMs / legCount`.",
+            "example": 2160000
+          },
+          "legCount": {
+            "type": "integer",
+            "description": "How many legs (matrix legs, shards or parallel steps) the estimate counts: the lower median of the leg counts of the job's five most recent runs.",
+            "example": 6
+          }
+        },
+        "required": ["durationMs", "legCount"],
+        "description": "What running the job costs, as Dynamic CI estimated it when it decided, from the job's own runs (the variation's runs, for a decision per matrix variation). Recorded with the decision and never recomputed."
       },
       "DecisionLinks": {
         "type": "object",

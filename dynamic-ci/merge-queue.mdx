@@ -9,16 +9,20 @@ merge queue, and runs the two differently:
 
 - **Pull requests** are scored by the Dynamic CI engine, which skips jobs with
   nothing left to check.
-- **Merge queues** (Trunk Merge Queue's `trunk-merge/` branches) use your paths
-  filters only. A job is skipped only when a paths filter excludes it. With no
-  paths filter, every job runs.
+- **Merge queues** (Trunk Merge Queue's `trunk-merge/` branches, and GitHub's
+  `merge_group` runs) use your paths filters only. A job is skipped only when a
+  paths filter excludes it. With no paths filter, every job runs.
+
+Enforced mode needs a merge queue on the repository's default branch, because
+the queue runs the required checks again before each merge. See
+[What Enforced mode needs](/dynamic-ci/configuration/mode#what-enforced-mode-needs).
 
 If you want other conditions on when a job runs, add them to the job's `if`:
 
 ```yaml
 if: >-
   !cancelled() &&
-  needs.dynamic-ci-filter.outputs.unit-tests != 'false' &&
+  needs.dynamic-ci.outputs.unit-tests != 'false' &&
   github.ref != 'refs/heads/release'
 ```
 
