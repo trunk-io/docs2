@@ -38,6 +38,11 @@ Under **Automatic Re-runs**, below **Allow Re-running Failed Checks**, click **A
 * when to re-run: **Re-run when CI finishes** or **Re-run now**. See [Choose when to re-run](#choose-when-to-re-run).
 * how many times to re-run: **1 time** or **2 times**.
 
+<Frame caption="Allow Re-running Failed Checks, the Re-run Time Limit and an Automatic Re-runs rule in a queue's settings.">
+<img className="block dark:hidden" src="/assets/merge-queue/using-the-queue/rerun-settings-light.png" alt="The Allow Re-running Failed Checks setting enabled, a Re-run Time Limit of 30 minutes, and an Automatic Re-runs rule naming integration-tests and buildkite/app, set to re-run when CI finishes, 2 times." />
+<img className="hidden dark:block" src="/assets/merge-queue/using-the-queue/rerun-settings-dark.png" alt="The Allow Re-running Failed Checks setting enabled, a Re-run Time Limit of 30 minutes, and an Automatic Re-runs rule naming integration-tests and buildkite/app, set to re-run when CI finishes, 2 times." />
+</Frame>
+
 A rule applies when a required check fails and a job in the rule failed in the same GitHub Actions workflow run or Buildkite build. The job you name doesn't have to be a required check. Trunk then re-runs every failed job in that run or build, not only the job you named. If the re-run passes, the pull request continues in the queue. If it fails, Trunk re-runs again while the rule has re-runs left, and then the pull request fails.
 
 * The first rule with a failed job applies. A job can be in only one rule.
@@ -52,6 +57,11 @@ If your pipeline uses Buildkite's automatic retries, Buildkite reports a failure
 ## Re-run from Trunk
 
 A pull request in Pending Failure shows **Re-run failed checks** on its page in Trunk. Click it and confirm. To choose when the re-run starts, open the menu beside the button.
+
+<Frame caption="The menu beside Re-run failed checks.">
+<img className="block dark:hidden" src="/assets/merge-queue/using-the-queue/rerun-menu-light.png" alt="The Re-run failed checks button with its menu open, offering Re-run now and Re-run when CI finishes." />
+<img className="hidden dark:block" src="/assets/merge-queue/using-the-queue/rerun-menu-dark.png" alt="The Re-run failed checks button with its menu open, offering Re-run now and Re-run when CI finishes." />
+</Frame>
 
 With a Pending Failure Depth of 0, a pull request is in Pending Failure only while a pull request ahead of it is still testing, so the pull request at the front of the queue never shows the button. Automatic Re-runs work there, at any depth.
 
@@ -76,7 +86,12 @@ Choose **Re-run now** when the failed job is early and the rest of the run takes
 
 ## While Trunk waits for the re-run
 
-Trunk holds the pull request in Pending Failure from when the re-run is requested (for Automatic Re-runs, when the job fails) until the re-run starts, for up to the queue's **Re-run Time Limit** (30 minutes by default, at most 60). When the re-run starts, the pull request is testing again, like any other pull request.
+Trunk holds the pull request in Pending Failure from when the re-run is requested (for Automatic Re-runs, when the job fails) until the re-run starts, for up to the queue's **Re-run Time Limit** (30 minutes by default, at most 60). When the re-run starts, the pull request is testing again, like any other pull request. While Trunk waits for CI to finish, **Re-run now** on the pull request's page starts the re-run at once.
+
+<Frame caption="A pull request waiting for its re-run to start.">
+<img className="block dark:hidden" src="/assets/merge-queue/using-the-queue/rerun-held-light.png" alt="A pull request page showing a Re-run requested badge and a Re-run now button above the failed required check integration-tests." />
+<img className="hidden dark:block" src="/assets/merge-queue/using-the-queue/rerun-held-dark.png" alt="A pull request page showing a Re-run requested badge and a Re-run now button above the failed required check integration-tests." />
+</Frame>
 
 * With a Pending Failure Depth of 0, no pull request behind it merges or starts testing until its re-run passes or fails. Those already testing continue.
 * With a Pending Failure Depth above 0, pull requests behind it keep testing. If one of them passes first, it vouches for this pull request as usual, and both merge. See [Anti-flake protection](../optimizations/anti-flake-protection).
