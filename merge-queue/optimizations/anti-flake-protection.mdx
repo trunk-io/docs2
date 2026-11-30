@@ -7,7 +7,7 @@ og:title: "Anti-flake protection in Trunk Merge Queue"
 
 Some CI jobs fail for reasons unrelated to a PR's code change, such as due to [flaky tests](https://trunk.io/blog/the-ultimate-guide-to-flaky-tests) or a CI runner disconnecting. These failures are usually cleared when the CI job is rerun. If a second PR that depends on the first **does** pass, it is very likely that the first PR was good and experienced a transient failure.&#x20;
 
-Trunk Merge Queue can use the combination of [**Optimistic Merging** ](./optimistic-merging)and [**Pending Failure Depth**](./pending-failure-depth) to merge pull requests that would otherwise be rejected from the queue.
+Trunk Merge Queue can use the combination of [**Optimistic Merging**](./optimistic-merging) and [**Pending Failure Depth**](./pending-failure-depth) to merge pull requests that would otherwise be rejected from the queue.
 
 <Tip>
 If you have a lot of flaky tests in your projects, you should track and fix them with [Trunk Flaky Tests](../../flaky-tests/overview). Anti-flake protection helps reduce the impact of flaky tests but doesn't help you detect, track, and eliminate them.
@@ -38,7 +38,7 @@ Optimistic Merging only works when the [Pending Failure Depth](./pending-failure
 ## How to enable
 
 <Info>
-Anti Flake Protection is active when [**Optimistic Merge Queue**](./optimistic-merging) is **On** and [**Pending Failure Depth**](./pending-failure-depth) is **set to a value greater than zero**
+Anti-Flake Protection is active when [**Optimistic Merge Queue**](./optimistic-merging) is **On** and [**Pending Failure Depth**](./pending-failure-depth) is **set to a value greater than zero**
 </Info>
 
 Enable Optimistic merging in **Merge Queue** → **[your repository]** → **Settings** → toggle **Optimistic Merge Queue** on.
