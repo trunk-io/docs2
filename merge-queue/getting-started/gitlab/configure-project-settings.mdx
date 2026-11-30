@@ -26,7 +26,7 @@ When a merge request enters the queue, Trunk:
 
 1. Pushes a test branch named `trunk-merge/pr-<number>/<id>` that combines the target branch, the merge requests ahead in the queue, and this merge request.
 2. Opens a **draft merge request** from that branch into the target branch, titled `Draft: Trunk Merge Queue test run (<branch>)` and labeled `trunk-merge-queue-test-run`. The draft merge request starts your merge request pipelines.
-3. Closes the draft merge request and deletes the branch when the test run ends, unless the queue keeps failed runs for re-runs (**Accept Manual Re-runs of Failed Required Checks** in the queue's settings).
+3. Closes the draft merge request and deletes the branch when the test run ends, unless the queue keeps failed runs for re-runs (**Allow Re-running Failed Checks** in the queue's settings; see [Re-run failed checks](/merge-queue/using-the-queue/rerun-failed-checks)).
 
 The draft merge requests are visible in your project, so they can trigger notifications, CODEOWNERS approval requests and your own merge request webhooks. Use the `trunk-merge-queue-test-run` label to filter them out. Because they are drafts, nobody can merge them by mistake.
 
