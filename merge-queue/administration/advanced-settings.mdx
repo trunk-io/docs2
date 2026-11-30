@@ -310,7 +310,7 @@ When set to **0** (default), the successor check is skipped and groups transitio
 
 > Toggle this feature **Enabled** or **Disabled**. Default is **Disabled**.
 
-When enabled, Trunk keeps a failed pull request's CI instead of canceling it. Its failed jobs can then be re-run, and the pull request is tested again without being resubmitted. Set a [Timeout for tests to complete](#timeout-for-tests-to-complete) too: without one, a re-run of a check reported as a commit status, such as a Buildkite build, can leave a pull request testing. See [Re-run failed checks](../using-the-queue/rerun-failed-checks).
+When enabled, Trunk keeps a failed pull request's CI instead of canceling it. Its failed jobs can then be re-run, and the pull request is tested again without being resubmitted. Keep a [Timeout for tests to complete](#timeout-for-tests-to-complete) on the queue: with none, a re-run can leave a pull request testing indefinitely, for example when a required check is a commit status posted by a separate workflow. See [Re-run failed checks](../using-the-queue/rerun-failed-checks).
 
 ### Re-run Time Limit
 

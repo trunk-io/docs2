@@ -28,16 +28,12 @@ Trunk starts re-runs only on GitHub. On GitLab, turn on the setting below and re
 
 An organization admin turns on **Allow Re-running Failed Checks** in **Merge Queue** → **[your repository]** → **Settings** → **General**. It's off by default, and all three ways need it. With it on, when a pull request's tests fail, Trunk leaves its CI in place instead of canceling it, so the failed jobs can be re-run.
 
-<Warning>
-Set the queue's [**Timeout for Tests to Complete**](../administration/advanced-settings#timeout-for-tests-to-complete) before you turn this on. Without one, a re-run of a check reported as a commit status, such as a Buildkite build, can leave the pull request testing if its status never updates.
-</Warning>
-
 Before you turn it on:
 
 * With default settings, the pull requests behind one that's being re-run don't start testing or merge until its re-run finishes. The re-run must start within the [Re-run Time Limit](#while-trunk-waits-for-the-re-run), 30 minutes by default.
 * A re-run retries every failed job in the workflow run or Buildkite build, not only the one you care about.
 * A pull request gets two re-runs each time it starts testing, shared by Automatic Re-runs and the button. **Restart tests** or a resubmission starts a new count.
-* A pull request whose tests ran past the queue's [time limit for testing](../administration/advanced-settings#timeout-for-tests-to-complete) isn't re-run.
+* Keep a [**Timeout for Tests to Complete**](../administration/advanced-settings#timeout-for-tests-to-complete) on the queue (new queues have 5 hours). With none, a re-run can leave a pull request testing indefinitely, for example when a required check is a commit status posted by a separate workflow. A pull request that runs past the timeout isn't re-run.
 
 ### Connect Buildkite
 
@@ -119,11 +115,11 @@ If the re-run doesn't start in time, or the CI refuses it, Trunk stops waiting a
 
 ## If a re-run runs out of time or gets stuck
 
-Three setups make a re-run fail for lack of time, or never finish:
+A re-run can fail at the time limit, or never finish, when:
 
-* **CI takes longer than the Re-run Time Limit.** With **Re-run when CI finishes**, waiting for the rest of CI counts toward the limit. Raise the limit (up to 60 minutes), or use **Re-run now**.
-* **A GitHub Actions job and a Buildkite build both failed.** Trunk may not see the re-run start until the GitHub Actions re-run passes, so the pull request fails if that re-run is still running at the Re-run Time Limit. This is a known issue; set the limit longer than your GitHub Actions re-run takes.
-* **The queue has no Timeout for Tests to Complete.** A re-run of a check reported as a commit status that never updates leaves the pull request testing instead of failing it. Set a timeout.
+* **CI takes longer than the Re-run Time Limit.** With **Re-run when CI finishes**, waiting for the rest of CI counts toward the **Re-run Time Limit**. Raise it (up to 60 minutes), or use **Re-run now**.
+* **A GitHub Actions required check and a Buildkite one both failed, with Re-run when CI finishes.** Trunk may not see the re-run start until the GitHub Actions re-run passes, so the pull request fails if that hasn't happened by the **Re-run Time Limit**. This is a known issue: set the limit to cover the rest of CI plus the GitHub Actions re-run.
+* **The queue has no Timeout for Tests to Complete.** A re-run may never finish, as described [above](#turn-it-on). Set a timeout.
 
 ## Re-run in your CI
 
