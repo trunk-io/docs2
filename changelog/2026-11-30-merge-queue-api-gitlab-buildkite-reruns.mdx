@@ -1,0 +1,22 @@
+---
+title: "Merge Queue: GitLab queues and Buildkite re-runs in the v2 API"
+description: "Read GitLab merge queues through the v2 API, re-run failed Buildkite jobs without losing a pull request's place, and trace bisection runs."
+date: 2026-11-30
+category: Merge Queue
+type: new-feature
+---
+
+**The v2 API now serves GitLab merge queues, and Trunk can re-run failed Buildkite jobs for a pull request in the queue.**
+
+### New features
+
+- **GitLab merge queues in the v2 API.** Merge queue endpoints now return data for [GitLab](/merge-queue/getting-started/gitlab) queues. GitLab CI jobs appear as checks with `kind: job`, and `countsAsPass` shows when GitLab counts a failed job as passing because of `allow_failure`. Each change records the `forge` and `forgeLogin` of the person who made it.
+- **Re-run failed Buildkite jobs.** [Re-run a pull request's failed checks](/api/pullrequests/re-run-a-pull-requests-failed-checks) and automatic re-run rules now cover Buildkite builds, not only GitHub Actions workflows. The pull request keeps its place in the queue while the re-run starts. Trunk needs a Buildkite API key under **Settings** → **Integrations** → **Buildkite**. Without one, the API returns `422 PR_RERUN_BUILDKITE_NOT_CONNECTED`.
+- **Trace bisection runs.** Verification runs now include `bisectionId` and `bisectedFromVerificationRunId`. Filter [a merge queue's verification runs](/api/mergequeues/list-a-merge-queues-verification-runs) by `bisectedFromVerificationRunId` to list every run from one bisection.
+
+### Updates
+
+- **Buildkite builds keep running.** With `mode: now`, Trunk re-runs the failed Buildkite jobs at once and never stops the build. In GitHub Actions, `now` still stops the workflow's running jobs and re-runs them.
+- **Unsupported forges.** For a queue on a forge an endpoint doesn't serve yet, such as Bitbucket, the API returns `422 MERGE_QUEUE_FORGE_NOT_SUPPORTED`. See [Errors](/api/errors).
+
+See the [API reference](/api) for all v2 endpoints.
