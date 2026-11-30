@@ -26,7 +26,7 @@ Trunk starts re-runs only on GitHub. On GitLab, turn on the setting below and re
 
 ## Turn it on
 
-A queue admin turns on **Allow Re-running Failed Checks** in **Merge Queue** → **[your repository]** → **Settings**. It's off by default, and all three ways need it. With it on, when a pull request's tests fail, Trunk leaves its CI in place instead of canceling it, so the failed jobs can be re-run.
+An organization admin turns on **Allow Re-running Failed Checks** in **Merge Queue** → **[your repository]** → **Settings** → **General**. It's off by default, and all three ways need it. With it on, when a pull request's tests fail, Trunk leaves its CI in place instead of canceling it, so the failed jobs can be re-run.
 
 Before you turn it on:
 
@@ -50,7 +50,7 @@ Open the pull request in Trunk from **Merge Queue** → **[your repository]**. A
 
 ## Automatic Re-runs
 
-In **Merge Queue** → **[your repository]** → **Settings**, under **Automatic Re-runs**, click **Add rule**, fill it in, then click **Update**. Each rule has:
+In **Merge Queue** → **[your repository]** → **Settings** → **General**, under **Automatic Re-runs**, click **Add rule**, fill it in, then click **Update**. Each rule has:
 
 * the jobs that start a re-run when they fail ([how to name them](#naming-jobs));
 * when to re-run: **Re-run when CI finishes** or **Re-run now** (see [Choose when to re-run](#choose-when-to-re-run));
@@ -63,13 +63,15 @@ In **Merge Queue** → **[your repository]** → **Settings**, under **Automatic
 
 When a required check fails, Trunk looks for a failed job from your rules in the same GitHub Actions workflow run or Buildkite build. The job you name doesn't have to be a required check. If it finds one, Trunk re-runs every failed job in that run or build. If the re-run fails, Trunk tries again while the rule has re-runs left; then the pull request fails.
 
+If both a GitHub Actions run and a Buildkite build failed, one re-run retries both and counts once. If any failed required check comes from CI Trunk can't re-run, Trunk re-runs nothing, and the pull request fails as usual.
+
 If failed jobs match more than one rule, the rule highest in the list decides when to re-run and how many times. A job can be in only one rule.
 
 ### Naming jobs
 
-A rule names checks exactly as GitHub shows them on the pull request. Click **Select jobs** and pick from the checks Trunk has seen on the repository, or type a name for a job that hasn't run yet.
+A rule names checks exactly as GitHub shows them on the pull request. Click **Select jobs** and pick from the checks Trunk has seen on the repository, or type a name for a job that hasn't run yet. When you save, Trunk refuses a name whose latest result came from CI it can't re-run.
 
-* **GitHub Actions**: the job's `name:` if it has one, else its key, without the workflow name or event, such as `integration`. A job with `name: Playwright` shows as `Playwright`, not by its key. A matrix job has one check per combination, such as `e2e (1)`, `e2e (2)` and `e2e (3)`, or `e2e (1, linux)` with several matrix keys. Name each one: `e2e` alone doesn't match them.
+* **GitHub Actions**: the job's `name:` if it has one, else its key, without the workflow name or event, such as `integration`. A job with `name: Playwright` shows as `Playwright`, not by its key. A matrix job has one check per combination, such as `e2e (1)`, `e2e (2)` and `e2e (3)`, or `e2e (1, linux)` with several matrix keys. Name each one: `e2e` alone doesn't match them. When one shard fails, GitHub's re-run also re-runs the shards it canceled because of it.
 * **Buildkite**: the commit status. A pipeline's build status is `buildkite/<pipeline-slug>` by default, such as `buildkite/app`, and a rule on it re-runs every failed job in the build. To start a re-run only when one step fails, make that step post its own status with Buildkite's `notify: github_commit_status` (set its name with `context`), and name that status.
 
 ### Buildkite's own retries
@@ -93,6 +95,8 @@ Choose **Re-run when CI finishes** when:
 
 Choose **Re-run now** when the failed job is early and the rest of the run takes long, or when the rest of CI takes longer than the time limit. The pull request and the pull requests behind it wait less.
 
+If CI has already finished, both re-run at once.
+
 ## While Trunk waits for the re-run
 
 From the moment a re-run is requested (for Automatic Re-runs, the moment the job fails), Trunk keeps the pull request in Pending Failure and waits for the re-run to start. It waits up to the queue's **Re-run Time Limit**: 30 minutes by default, 60 at most. To stop waiting for CI, click **Re-run now** on the pull request's page.
@@ -104,7 +108,7 @@ From the moment a re-run is requested (for Automatic Re-runs, the moment the job
 
 What happens to the pull requests behind it depends on your queue's settings:
 
-* **By default**, they don't start testing or merge until the re-run finishes.
+* **By default**, they don't start testing or merge until the re-run finishes. Those already testing carry on.
 * **With [anti-flake protection](../optimizations/anti-flake-protection)**, where the queue can merge a failed pull request once one behind it passes, they keep testing. If one passes first, both merge without waiting for the re-run.
 
 If the re-run doesn't start in time, or the CI refuses it, Trunk stops waiting and the pull request fails as it would have without the re-run. Trunk's comment on the pull request says why.
@@ -117,7 +121,7 @@ You can also re-run failed checks in your CI, for example with **Re-run failed j
 Trunk doesn't wait for a re-run you start yourself. Start it while the pull request is still in Pending Failure, or it fails first.
 </Note>
 
-If Trunk is already waiting to re-run the pull request, a re-run you start in your CI counts as that re-run.
+If Trunk is already waiting to re-run the pull request, a re-run you start in your CI counts as that re-run. A re-run you start in your CI works even after Trunk's two re-runs are used.
 
 ## When Trunk can't re-run
 
@@ -160,7 +164,7 @@ If Trunk starts a re-run but can't finish it, Trunk's comment on the pull reques
 **Re-run a pull request's failed checks** with [`POST /v2/pull-requests/{id}/rerun-failed-checks`](/api/pullrequests/re-run-a-pull-requests-failed-checks) and `{"mode": "wait"}` or `{"mode": "now"}`. It needs the **Merge and cancel PRs** permission. `{id}` is the pull request's id, not its number: see [Finding IDs](./api#finding-ids). A repeated request is safe, and `now` switches a waiting re-run to start at once. Besides the codes in the table above, a `422` can be:
 
 * `PR_RERUN_QUEUE_DOES_NOT_KEEP_FAILED_RUNS`: turn on **Allow Re-running Failed Checks**.
-* `PR_RERUN_NOT_PENDING_FAILURE`: the pull request is still testing. Try again once it's in Pending Failure.
+* `PR_RERUN_NOT_PENDING_FAILURE`: the pull request isn't in Pending Failure, for example because it's still testing. Try again once it is. With default settings that window lasts only while the pull requests ahead of it test, so use an Automatic Re-runs rule rather than polling.
 * `PR_RERUN_NOT_A_REQUIRED_CHECK_FAILURE`: it failed for another reason, such as a timeout. Use **Restart tests**.
 * `PR_RERUN_FORGE_NOT_SUPPORTED`: the repository isn't on GitHub.
 * `PR_RERUN_FEATURE_DISABLED`: re-runs aren't available for this queue. Contact Trunk support.
