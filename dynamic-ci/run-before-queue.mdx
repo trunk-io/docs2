@@ -18,12 +18,12 @@ commit, and lets it in once those jobs have started.
 ## Prerequisites
 
 - **Trunk Merge Queue** for the repository. Run Before Queue runs only for pull requests submitted to it.
-- **Dynamic CI on** for the repository: **Enforced**, or **Learning** with the pull request on the [allow list](/ci/dynamic-ci/configuration/mode#allow-list). In Learning mode, a pull request that isn't on the allow list enters the queue without Run Before Queue.
+- **Dynamic CI on** for the repository: **Enforced**, or **Learning** with the pull request on the [allow list](/dynamic-ci/configuration/mode#allow-list). In Learning mode, a pull request that isn't on the allow list enters the queue without Run Before Queue.
 - **GitHub Actions:** the [Trunk app](/setup/integrations/github/trunk-app) installed with **Actions: read & write**, and `trunk-io/dynamic-ci@v1`.
 - **Buildkite:**
-  - A Buildkite API token in [Settings → Organization → Buildkite](https://app.trunk.io/settings/organization/buildkite) with the scopes in [the Buildkite setup](/ci/dynamic-ci/getting-started/buildkite). If you connected Buildkite before, reconnect with a new token that has them.
+  - A Buildkite API token in [Settings → Organization → Buildkite](https://app.trunk.io/settings/organization/buildkite) with the scopes in [the Buildkite setup](/dynamic-ci/getting-started/buildkite). If you connected Buildkite before, reconnect with a new token that has them.
   - The Dynamic CI plugin v0.1.10 or later.
-- **The job's setting.** In [Configuration → Jobs](/ci/dynamic-ci/configuration/jobs#run-before-queue), set **Run Before Queue** to **On the head commit**.
+- **The job's setting.** In [Configuration → Jobs](/dynamic-ci/configuration/jobs#run-before-queue), set **Run Before Queue** to **On the head commit**.
 
 | Setting | Behavior |
 | --- | --- |
@@ -35,7 +35,7 @@ commit, and lets it in once those jobs have started.
 Run Before Queue supports only the fan-out gate: one Dynamic CI job (GitHub
 Actions) or upload step (Buildkite) ahead of the others, whose plan request
 covers every job. This is the setup the
-[getting started](/ci/dynamic-ci/getting-started) pages describe.
+[getting started](/dynamic-ci/getting-started) pages describe.
 
 A gate step inside each job is not supported. On Buildkite, that is the
 plugin's `mode: step`.
@@ -116,7 +116,7 @@ A job that already ran on the head commit, passed or failed, is not run again.
   <Tab title="GitHub Actions">
     Trunk reruns the whole workflow on the head commit. In that rerun, the Run
     Before Queue jobs run, and so does every job they `needs:`, directly or
-    through other jobs. Jobs you [forced](/ci/dynamic-ci/force-run) in that
+    through other jobs. Jobs you [forced](/dynamic-ci/force-run) in that
     workflow run too.
     Every other job is skipped, including a job that already failed on the head
     commit.
@@ -184,17 +184,17 @@ within an hour.
 
 To unblock the pull request, do one of these:
 
-- **Force the jobs and rerun.** [Force Run](/ci/dynamic-ci/force-run) the jobs, then click **Run N jobs now**. Trunk cancels any run in progress on the head commit and starts a new one.
+- **Force the jobs and rerun.** [Force Run](/dynamic-ci/force-run) the jobs, then click **Run N jobs now**. Trunk cancels any run in progress on the head commit and starts a new one.
 - **Push.** The push's own CI runs the Run Before Queue jobs.
 
 ## Related
 
 <CardGroup cols={2}>
-  <Card title="Jobs" icon="sliders" href="/ci/dynamic-ci/configuration/jobs#run-before-queue">
+  <Card title="Jobs" icon="sliders" href="/dynamic-ci/configuration/jobs#run-before-queue">
     Turn on Run Before Queue for a job.
   </Card>
 
-  <Card title="Merge queues" icon="shield-check" href="/ci/dynamic-ci/merge-queue">
+  <Card title="Merge queues" icon="shield-check" href="/dynamic-ci/merge-queue">
     How Dynamic CI behaves on merge queue runs.
   </Card>
 </CardGroup>
