@@ -30,7 +30,7 @@ commit** is not started if it already passed on a commit of the pull request.
 | --- | --- |
 | **Off** | Dynamic CI decides the job normally. |
 | **On the head commit** | Trunk runs the job on the head commit before the pull request enters the queue, unless it already ran there. |
-| **On any commit** | Trunk runs the job unless it already passed on a commit of the pull request. |
+| **On any commit** | Trunk runs the job unless it already ran on the head commit or passed on a commit of the pull request. |
 
 ## Choose On any commit for jobs that run once per pull request
 
