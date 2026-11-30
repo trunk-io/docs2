@@ -918,15 +918,17 @@
           "forceOverride",
           "requiredNoMergeQueue",
           "runBeforeQueue",
-          "runBeforeQueueRerun"
+          "runBeforeQueueRerun",
+          "draftPrGate",
+          "reviewApprovalGate"
         ],
-        "description": "Which part of Dynamic CI made the decision. `model`: the model decided from its signals. `pathsFilter`: no changed file matched the job's paths filter, so Dynamic CI skipped the job. `draftPullRequest`: the pull request is a draft, so Dynamic CI skipped the job. `alwaysRun` and `alwaysSkip`: the job's policy. `forceOverride`: a person forced the job to run. `requiredNoMergeQueue`: the job is required and the repository has no merge queue, so Dynamic CI ran the job. `runBeforeQueue`: the job must run before the pull request enters the merge queue, so Dynamic CI ran the job. `runBeforeQueueRerun`: a job in a run that Trunk started before the merge queue.",
+        "description": "Which part of Dynamic CI made the decision. `model`: the model decided from its signals. `pathsFilter`: no changed file matched the job's paths filter, so Dynamic CI skipped the job. `draftPullRequest`: the pull request is a draft, so Dynamic CI skipped the job. `alwaysRun` and `alwaysSkip`: the job's policy. `forceOverride`: a person forced the job to run. `requiredNoMergeQueue`: the job is required and the repository has no merge queue, so Dynamic CI ran the job. `runBeforeQueue`: the job must run before the pull request enters the merge queue, so Dynamic CI ran the job. `runBeforeQueueRerun`: a job in a run that Trunk started before the merge queue. `draftPrGate`: the pull request is a draft and the Draft PR gate is on, so Dynamic CI skipped the job. `reviewApprovalGate`: the pull request has no approval yet and the Review approval gate is on, so Dynamic CI skipped the job.",
         "example": "model"
       },
       "DecisionKind": {
         "type": "string",
-        "enum": ["model", "rule", "safety", "runBeforeQueueRerun"],
-        "description": "The kind of `decidedBy`, as the Dynamic CI figures count it. `model`: a model decision. `rule`: a paths filter, a draft pull request, or an Always run or Always skip policy. A rule skip is not a model skip and is never a false skip. `safety`: a force override, a required job with no merge queue, or a job that must run before the merge queue. `runBeforeQueueRerun`: a job in a run that Trunk started before the merge queue. The figures do not count these.",
+        "enum": ["model", "rule", "safety", "runBeforeQueueRerun", "gate"],
+        "description": "The kind of `decidedBy`, as the Dynamic CI figures count it. `model`: a model decision. `rule`: a paths filter, a draft pull request, or an Always run or Always skip policy. A rule skip is not a model skip and is never a false skip. `safety`: a force override, a required job with no merge queue, or a job that must run before the merge queue. `runBeforeQueueRerun`: a job in a run that Trunk started before the merge queue. The figures do not count these. `gate`: a gating signal (Draft PR or Review approval) held the job. The figures do not count these either.",
         "example": "model"
       },
       "DecisionReason": {
