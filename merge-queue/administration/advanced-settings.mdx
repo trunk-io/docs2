@@ -306,6 +306,26 @@ When set to **0** (default), the successor check is skipped and groups transitio
 
 ***
 
+## Allow Re-running Failed Checks
+
+> Toggle this feature **Enabled** or **Disabled**. Default is **Disabled**.
+
+When enabled, Trunk keeps a failed pull request's CI instead of canceling it. Its failed jobs can then be re-run, and the pull request is tested again without being resubmitted. See [Re-run failed checks](../using-the-queue/rerun-failed-checks).
+
+### Re-run Time Limit
+
+> Options are **10**, **15**, **30** (default), **45**, and **60** minutes, or **Custom** (1 to 60).
+
+How long Trunk keeps a failed pull request in the queue waiting for its re-run to start, counted from when the re-run is requested. Shown when **Allow Re-running Failed Checks** is enabled.
+
+### Automatic Re-runs
+
+> A list of rules. Empty by default.
+
+Each rule names jobs, when to re-run (**Re-run when CI finishes** or **Re-run now**) and how many times (1 or 2). When a named job fails, Trunk re-runs the failed jobs before the pull request fails. Shown when **Allow Re-running Failed Checks** is enabled. See [Automatic Re-runs](../using-the-queue/rerun-failed-checks#automatic-re-runs).
+
+***
+
 ## Draft pull request creation
 
 > Toggle this feature **Enabled** or **Disabled**. Default is **Enabled**.

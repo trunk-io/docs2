@@ -21,7 +21,7 @@ When a PR fails in the merge queue, it's automatically removed so it doesn't blo
 * Tests fail randomly, pass on retry
 * Timing issues, race conditions, or external dependencies
 * Network timeouts or resource contention
-* See Anti-flake protection to handle these automatically
+* See [Anti-flake protection](../optimizations/anti-flake-protection) and [Re-run failed checks](./rerun-failed-checks) to handle these automatically
 
 **GitHub/CI infrastructure issues:**
 
@@ -56,7 +56,7 @@ Trunk Merge Queue will automatically restart failed PRs when it can under certai
 ![](/assets/merge-queue/using-the-queue/merge-pr-details-action.png)
 </Frame>
 
-There are a couple of reasons you might want to manually retry a PR. First, if a PR ends up in the `PENDING_FAILURE` state because of something transient like a CI runner disconnecting or flaky tests, you can retry the PR right away instead of waiting for PRs in front of it to pass or fail.
+There are a couple of reasons you might want to manually retry a PR. First, if a PR ends up in the `PENDING_FAILURE` state because of something transient like a CI runner disconnecting or flaky tests, you don't have to wait for the PRs in front of it. [Re-run its failed checks](./rerun-failed-checks) to keep its place, or click **Restart tests** to test it again from scratch.
 
 Another reason to restart a PR is if the proper tests don't get kicked off due to a failure in the CI system. For example, if GitHub has an outage and is not triggering workflows or actions properly.
 
@@ -70,7 +70,7 @@ When Trunk drops a PR, it records a failure reason that appears in the Trunk Das
 
 | Failure reason | What it means | What to do |
 |---|---|---|
-| `TEST_RUN_REQUIRED_STATUS_FAILED` | A required CI status check failed during the test run. | Check the CI logs for the failing check. Fix the underlying test or code issue and re-queue the PR. |
+| `TEST_RUN_REQUIRED_STATUS_FAILED` | A required CI status check failed during the test run. | Check the CI logs for the failing check. If it was a flake, [re-run the failed checks](./rerun-failed-checks) while the PR is in Pending Failure. Otherwise fix the underlying test or code issue and re-queue the PR. |
 | `TEST_RUN_TIMEOUT` | The test run exceeded the configured timeout threshold. | Investigate why tests are running longer than expected. If the timeout is too short, adjust it in your Trunk configuration. Re-queue the PR once resolved. |
 | `TEST_RUN_FAILED_BY_OPTIMIZATION` | While bisecting a failed batch, the queue had already seen a test of this PR fail, and that failure was enough to show this PR caused it, so the queue reused it instead of starting a new test run. Only happens with [Skip Redundant Bisection Tests](../optimizations/batching#test-caching-during-bisection) enabled. | Check the earlier failed run in the same bisection to see which tests failed. Fix the issue and re-queue the PR. |
 
