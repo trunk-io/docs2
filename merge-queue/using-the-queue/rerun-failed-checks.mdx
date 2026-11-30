@@ -15,7 +15,7 @@ There are three ways to re-run:
 | [Re-run failed checks](#re-run-from-trunk) button | When you click it | A failure you want to try again |
 | [Re-run in your CI](#re-run-in-your-ci) | When you re-run it there | Any CI, including CI that Trunk can't re-run |
 
-A re-run uses the same test run: Trunk re-runs the failed jobs and keeps the jobs that passed. **Restart tests**, in the pull request's **Actions** menu, also keeps the pull request's place, but starts a new test run with all of its checks.
+A re-run uses the same test run: Trunk re-runs the failed jobs and keeps the jobs that passed. **Restart tests**, a button on the pull request's page in Trunk, also keeps the pull request's place, but starts a new test run with all of its checks.
 
 ## What Trunk can re-run
 
@@ -28,7 +28,7 @@ Trunk can't re-run checks from any other CI system, such as CircleCI or Jenkins,
 
 ## Turn it on
 
-A queue admin turns on **Allow Re-running Failed Checks** in **Merge Queue** → **[your repository]** → **Settings**. It is off by default, and all three ways need it. While it is off, re-running a failed check doesn't test the pull request again, and Trunk cancels the failed test run's CI.
+A queue admin turns on **Allow Re-running Failed Checks** in **Merge Queue** → **[your repository]** → **Settings**. It is off by default, and all three ways need it. While it is off, re-running a failed check doesn't test the pull request again, and Trunk tears down the failed test run, canceling its GitHub Actions jobs.
 
 ## Automatic Re-runs
 
@@ -56,7 +56,7 @@ If your pipeline uses Buildkite's automatic retries, Buildkite reports a failure
 
 ## Re-run from Trunk
 
-A pull request in Pending Failure shows **Re-run failed checks** on its page in Trunk. Click it and confirm. To choose when the re-run starts, open the menu beside the button.
+A pull request in Pending Failure shows **Re-run failed checks** on its page in Trunk. Click it and confirm. While CI is still running, open the menu beside the button to choose when the re-run starts.
 
 <Frame caption="The menu beside Re-run failed checks.">
 <img className="block dark:hidden" src="/assets/merge-queue/using-the-queue/rerun-menu-light.png" alt="The Re-run failed checks button with its menu open, offering Re-run now and Re-run when CI finishes." />
@@ -93,8 +93,8 @@ Trunk holds the pull request in Pending Failure from when the re-run is requeste
 <img className="hidden dark:block" src="/assets/merge-queue/using-the-queue/rerun-held-dark.png" alt="A pull request page showing a Re-run requested badge and a Re-run now button above the failed required check integration-tests." />
 </Frame>
 
-* With a Pending Failure Depth of 0, no pull request behind it merges or starts testing until its re-run passes or fails. Those already testing continue.
-* With a Pending Failure Depth above 0, pull requests behind it keep testing. If one of them passes first, it vouches for this pull request as usual, and both merge. See [Anti-flake protection](../optimizations/anti-flake-protection).
+* With a Pending Failure Depth of 0, no pull request behind it starts testing until its re-run passes or fails. Those already testing continue.
+* With a Pending Failure Depth above 0 and Optimistic Merging on, pull requests behind it keep testing. If one of them passes first, it vouches for this pull request as usual, and both merge. See [Anti-flake protection](../optimizations/anti-flake-protection).
 
 If the re-run doesn't start in time, or the CI refuses it, Trunk stops waiting. The pull request is then treated as if it had not been re-run: it fails, unless a pull request behind it passes first. Its comment says why the re-run didn't happen.
 
