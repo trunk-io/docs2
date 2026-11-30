@@ -5,7 +5,7 @@ og:title: "Re-run failed checks in Trunk Merge Queue"
 ---
 When a required check fails in the queue because of a flaky test or a CI problem, Trunk can re-run just the failed jobs and test the pull request again. The pull request keeps its place, and nobody resubmits it.
 
-A re-run happens while the pull request is in **Pending Failure**: its test run failed, and the queue is waiting on the pull requests around it before it fails the pull request. See [Pending Failure Depth](../optimizations/pending-failure-depth).
+A re-run happens while the pull request is in **Pending Failure**: its tests failed, but the queue hasn't removed it yet, because it's still waiting for other pull requests' tests to finish. See [Pending Failure Depth](../optimizations/pending-failure-depth).
 
 | How | Starts | Best for |
 | --- | --- | --- |
@@ -28,7 +28,7 @@ A queue admin turns on **Allow Re-running Failed Checks** in **Merge Queue** →
 
 Before you turn it on, know that:
 
-* with a Pending Failure Depth of 0, the pull requests behind a pull request waiting for its re-run wait too, for up to the [Re-run Time Limit](#while-trunk-waits-for-the-re-run);
+* while a pull request waits for its re-run to start, the pull requests behind it can be held up too, for up to the [Re-run Time Limit](#while-trunk-waits-for-the-re-run) (30 minutes by default);
 * a re-run retries every failed job in the workflow run or Buildkite build, not only the one you care about;
 * a test run gets two re-runs in total, shared by Automatic Re-runs and the button;
 * a test run that timed out isn't re-run.
@@ -46,7 +46,7 @@ A pull request in Pending Failure shows **Re-run failed checks** on its page in 
 <img className="hidden dark:block" src="/assets/merge-queue/using-the-queue/rerun-menu-dark.png" alt="The Re-run failed checks button with its menu open, offering Re-run now and Re-run when CI finishes." />
 </Frame>
 
-With a Pending Failure Depth of 0, the pull request at the front of the queue fails as soon as its test run fails, so it never shows the button. Automatic Re-runs still catch it.
+By default, the first pull request in the queue fails the moment its tests fail, so there's no time to click the button. Automatic Re-runs still re-run it.
 
 ## Automatic Re-runs
 
@@ -102,8 +102,10 @@ From the moment a re-run is requested (for Automatic Re-runs, the moment the job
 <img className="hidden dark:block" src="/assets/merge-queue/using-the-queue/rerun-held-dark.png" alt="A pull request page showing a Re-run requested badge and a Re-run now button above the failed required check integration-tests." />
 </Frame>
 
-* With a Pending Failure Depth of 0, no pull request behind it starts testing until the re-run finishes.
-* With a Pending Failure Depth above 0 and Optimistic Merging on, pull requests behind it keep testing. If one passes first, it clears this pull request as usual, and both merge. See [Anti-flake protection](../optimizations/anti-flake-protection).
+What happens to the pull requests behind it depends on your queue's settings:
+
+* **By default**, they don't start testing until the re-run finishes.
+* **With [anti-flake protection](../optimizations/anti-flake-protection)** (Optimistic Merging on and a Pending Failure Depth above 0), they keep testing. If one of them passes first, that shows this pull request is fine, so both merge without waiting for the re-run.
 
 If the re-run doesn't start in time, or the CI refuses it, Trunk stops waiting and the pull request fails as it would have without the re-run. Its comment says why.
 
