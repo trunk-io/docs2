@@ -1,0 +1,17 @@
+---
+title: "Dynamic CI: New API key permission and richer decisions"
+description: "Dynamic CI API keys need the Generate Dynamic CI plans permission, and each decision now says what decided it and what the job costs."
+date: 2026-11-30
+category: Dynamic CI
+type: update
+---
+
+**Dynamic CI now requires an API key with the Generate Dynamic CI plans permission.** Without it, Trunk refuses plan requests and every job runs.
+
+### Updates
+
+- **Generate Dynamic CI plans permission.** The `trunk-io/dynamic-ci` action and the Buildkite plugin need an API key with this permission. Edit your key, or create one, under **Settings** → **Developer** → **API Keys**. See [Permissions](/api/authentication#permissions) and [Get started](/dynamic-ci/getting-started/index).
+- **What decided each job (beta API).** In [List Dynamic CI's decisions](/api/beta/dynamic-ci/dynamicci/list-dynamic-cis-decisions), `recommendation` is now `decision`. New `decidedBy` and `decisionKind` fields show whether the model, a rule such as a paths filter or draft pull request, or a safety run made the call. Filter by `decidedBy` to see one kind. Only model skips can be false skips.
+- **Estimated job cost (beta API).** Each decision includes an `estimate` with the job's compute time (`durationMs`) and its number of parallel legs (`legCount`).
+- **Run Before Queue reasons (beta API).** Decisions forced by [Run Before Queue](/ci/dynamic-ci/run-before-queue) show `runBeforeQueue` as their reason.
+- **Runners cache fields renamed (beta API).** The Runners beta API now uses `cacheTypeSettings`, `cacheTypeShareScopes`, `cacheMaxGibByType` and `cacheMaxGibEffectiveByType`. The old `adapter` field names are gone. See [Cache settings](/runners/cache/settings).
