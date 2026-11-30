@@ -27,7 +27,7 @@ With optimistic merging enabled, the queue uses results from pull requests later
 ## How to enable
 
 <Info>
-Optimistic merging is **disabled by default** and should be enabled after you're confident in your basic queue setup.
+Optimistic merging is **disabled by default** and should be enabled after you're confident in your basic queue setup. A pull request behind can vouch for a failed one only when the [Pending Failure Depth](./pending-failure-depth) is greater than zero.
 </Info>
 
 Enable Optimistic merging in **Merge Queue** → **[your repository]** → **Settings** → toggle **Optimistic Merge Queue** on.
@@ -85,7 +85,7 @@ Don't enable optimistic merging if:
 ### Common misconceptions
 
 * **Misconception:** "Optimistic merging is risky - it might merge broken code"&#x20;
-  * **Reality:** No! Trunk still requires all tests to pass. Optimistic merging only affects _when_ testing starts, not _whether_ testing happens. Safety is never compromised.
+  * **Reality:** A failed pull request merges only when a pull request testing on top of it passes, and that passing run includes the failed pull request's changes. A failure that is real but intermittent can still merge this way.
 * **Misconception:** "Optimistic merging causes lots of wasted retests"&#x20;
   * **Reality:** Retests are rare (< 5% of PRs in typical queues). The throughput gains far outweigh the occasional retest cost.
 * **Misconception:** "I should enable every optimization immediately"&#x20;

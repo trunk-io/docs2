@@ -25,12 +25,12 @@ In the video below, you can see an example of this anti-flake protection:
 <table><thead><tr><th width="331">what's happening?</th><th>queue</th></tr></thead><tbody><tr><td><strong>A</strong>, <strong>B</strong>, <strong>C</strong> begin predictive testing</td><td><code>main</code> &#x3C;- <strong>A</strong> &#x3C;- <strong>B</strong>+a &#x3C;- <strong>C</strong>+ba</td></tr><tr><td><strong>B</strong> fails testing</td><td><code>main</code> &#x3C;- <strong>A</strong> &#x3C;- <span style={{color: 'red'}}><strong style={{color: 'red'}}>B</strong>+a</span> &#x3C;- <strong>C</strong>+ba</td></tr><tr><td>predictive failure depth keeps <strong>B</strong> from being evicted while <strong>C</strong> tests</td><td><code>main</code> &#x3C;- <strong>A</strong> &#x3C;- <span style={{color: 'red'}}><strong style={{color: 'red'}}>B</strong>+a</span> (hold) &#x3C;- <strong>C</strong>+ba</td></tr><tr><td><strong>C</strong> passes</td><td><code>main</code> &#x3C;- <strong>A</strong> &#x3C;- <span style={{color: 'red'}}><strong style={{color: 'red'}}>B</strong>+a</span> &#x3C;- <span style={{color: 'green'}}><strong style={{color: 'green'}}>C</strong>+ba</span></td></tr><tr><td>optimistic merging allows <strong>A</strong>, <strong>B</strong>, <strong>C</strong> to merge</td><td><code>merge</code> <strong>A B C</strong></td></tr></tbody></table>
 
 <Info>
-Optimistic Merging only works when the [Pending Failure Depth](./pending-failure-depth) is set to **a value greater than zero**. When zero or disabled, Merge will not hold any failed tests in the queue.
+A pull request behind can vouch for a failed one only when the [Pending Failure Depth](./pending-failure-depth) is **greater than zero**. With a depth of 0, a failed pull request does not wait for the pull requests behind it.
 </Info>
 
 ## Why use it
 
-* **Eliminate false negatives** - Flaky tests frequently cause PR failures unrelated to actual code changes. Anti-flake protection helps get these under control, so developers don't waste time investigating non-issues.
+* **Fewer false failures** - Flaky tests fail pull requests for reasons unrelated to their changes. Anti-flake protection lets many of those merge, so developers don't investigate non-issues.
 * **Maintain developer confidence** - When the queue rejects PRs for real reasons (not flaky tests), developers trust the system. Reduces "it's probably just flaky" dismissiveness of real failures.
 * **Fewer resubmissions** - A pull request that failed on a flake merges once a pull request behind it passes, without anyone resubmitting it.
 * **Keep queue moving** - Flaky tests don't stall the queue. PRs that would have been blocked by transient failures merge successfully, increasing overall throughput.
@@ -58,8 +58,8 @@ You can use both: re-runs retry the jobs you know are flaky, and anti-flake prot
 
 ### What you gain
 
-* **80-90% reduction in flaky test blocks** - Most flaky failures are caught and handled automatically
-* **Developer time saved** - No manual retries or investigation of flaky failures
+* **Fewer flaky blocks** - A pull request that failed on a flake merges when a pull request behind it passes
+* **Developer time saved** - Fewer resubmissions and investigations of flaky failures
 * **Higher queue throughput** - Flaky tests don't stall the queue
 * **Better developer experience** - Less frustration with non-deterministic failures
 
@@ -74,7 +74,7 @@ You can use both: re-runs retry the jobs you know are flaky, and anti-flake prot
 
 Don't enable anti-flake protection if:
 
-* **Your tests are not flaky (< 2% flake rate)** - No benefit, only cost
+* **Your tests rarely flake** - Little benefit, and real failures are reported later
 * **CI resources are extremely limited** - Pull requests behind a real failure test twice
 * **You're actively fixing flaky tests** - Better to fix than to mask
 * **Flaky tests indicate real issues** - Sometimes "flaky" failures reveal race conditions or timing issues in your code
@@ -83,7 +83,7 @@ Don't enable anti-flake protection if:
 
 Do enable anti-flake protection when:
 
-* **Flaky tests are blocking PRs (5-15% flake rate)** - Clear benefit outweighs cost
+* **Flaky tests regularly block pull requests** - The benefit outweighs the cost
 * **Fixing flaky tests will take time** - Use this as interim solution while improving test quality
 * **Infrastructure flakiness** - Network timeouts, resource contention you can't control
 * **Third-party dependencies are flaky** - External APIs or services cause transient failures
@@ -99,19 +99,19 @@ Do enable anti-flake protection when:
 1. **Enable anti-flake protection** - Unblock your team immediately
 2. **Identify flaky tests** - Use CI analytics to find which tests flake most
 3. **Fix the root causes** - Make tests deterministic, add retries at test level, improve infrastructure
-4. **Reduce flake rate over time** - Goal should be < 2% flake rate
+4. **Reduce flakes over time** - Track the flake rate and bring it down
 5. **Consider disabling** - Once tests are stable, anti-flake protection becomes unnecessary
 
 **Red flags indicating systemic issues:**
 
-* Flake rate > 20% (your tests are broken)
+* A large share of pull requests fail on flakes
 * Same tests flake repeatedly (specific tests need fixing)
 * All flakes are in one area (infrastructure or test framework issue)
 
 ### Common misconceptions
 
 * **Misconception:** "Anti-flake protection lets me ignore flaky tests"&#x20;
-  * **Reality:** NO! This is a temporary solution. Flaky tests are a code/test quality problem that must be fixed. Anti-flake protection buys you time to fix them properly.
+  * **Reality:** No. This is a temporary solution. Flaky tests are a code/test quality problem that must be fixed. Anti-flake protection buys you time to fix them properly.
 * **Misconception:** "It retries all failures automatically"&#x20;
   * **Reality:** Anti-flake protection retries nothing: it lets a later pull request that passed vouch for a failed one. To retry failed jobs, [re-run them](../using-the-queue/rerun-failed-checks). Automatic Re-runs retry only the jobs you name.
 * **Misconception:** "Anti-flake protection wastes tons of CI resources"&#x20;
@@ -119,6 +119,7 @@ Do enable anti-flake protection when:
 * **Misconception:** "I should re-run a flaky job many times to catch all flakes"&#x20;
   * **Reality:** Trunk re-runs a test run's failed checks at most two times. If a job needs more, fix the test.
 
-## Next Steps
+## Next steps
 
-If you have a lot of flaky tests in your projects, you should track and fix them with [Trunk Flaky Tests](../../flaky-tests/overview). Anti-flake protection helps reduce the impact of flaky tests but doesn't help you detect, track, and eliminate them.
+* Retry the jobs you know are flaky with [Automatic Re-runs](../using-the-queue/rerun-failed-checks#automatic-re-runs).
+* Detect, track and fix flaky tests with [Trunk Flaky Tests](../../flaky-tests/overview).
