@@ -101,6 +101,8 @@ If CI has already finished, both re-run at once.
 
 From the moment a re-run is requested (for Automatic Re-runs, the moment the job fails), Trunk keeps the pull request in Pending Failure and waits for the re-run to start. It waits up to the queue's **Re-run Time Limit**: 30 minutes by default, 60 at most. To stop waiting for CI, click **Re-run now** on the pull request's page.
 
+Two clocks apply. The **Re-run Time Limit** covers the wait for the re-run to start. Once it starts, the pull request is testing again and gets the queue's full **Timeout for Tests to Complete**, counted from that moment: with a 60-minute timeout and a failure at minute 50, the re-run still has 60 minutes.
+
 <Frame caption="A pull request waiting for its re-run to start.">
 <img className="block dark:hidden" src="/assets/merge-queue/using-the-queue/rerun-held-light.png" alt="A pull request page showing a Re-run requested badge and a Re-run now button above the failed required check integration-tests." />
 <img className="hidden dark:block" src="/assets/merge-queue/using-the-queue/rerun-held-dark.png" alt="A pull request page showing a Re-run requested badge and a Re-run now button above the failed required check integration-tests." />
