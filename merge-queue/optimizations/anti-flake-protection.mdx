@@ -47,7 +47,7 @@ Configure Pending Failure Depth in **Merge Queue** → **[your repository]** →
 
 ## Re-run failed checks
 
-Anti-flake protection lets a pull request that passed behind a failed one clear it. [Re-running failed checks](../using-the-queue/rerun-failed-checks) is the other half: Trunk re-runs the failed jobs themselves, without starting the pull request's tests over, and the pull request keeps its place in the queue. It works for GitHub Actions and Buildkite checks.
+Anti-flake protection merges a failed pull request when one behind it passes. [Re-running failed checks](../using-the-queue/rerun-failed-checks) works differently: Trunk re-runs the failed jobs themselves, without starting the pull request's tests over, and the pull request keeps its place in the queue. It works for GitHub Actions and Buildkite checks.
 
 * With [Automatic Re-runs](../using-the-queue/rerun-failed-checks#automatic-re-runs), Trunk re-runs the jobs you name when they fail. That includes the pull request at the front of a queue with a Pending Failure Depth of 0, where no pull request behind it can clear it.
 * A re-run costs CI time for the failed jobs, plus the jobs it stops if you choose **Re-run now** on GitHub Actions.
@@ -113,9 +113,9 @@ Do enable anti-flake protection when:
 * **Misconception:** "Anti-flake protection lets me ignore flaky tests"&#x20;
   * **Reality:** No. This is a temporary solution. Flaky tests are a code/test quality problem that must be fixed. Anti-flake protection buys you time to fix them properly.
 * **Misconception:** "It retries all failures automatically"&#x20;
-  * **Reality:** Anti-flake protection retries nothing: it lets a later pull request that passed clear a failed one. To retry failed jobs, [re-run them](../using-the-queue/rerun-failed-checks). Automatic Re-runs retry only the jobs you name.
+  * **Reality:** Anti-flake protection retries nothing: it lets a later pull request that passed clear a failed one. To retry failed jobs, [re-run them](../using-the-queue/rerun-failed-checks). Automatic Re-runs start only when a job you name fails.
 * **Misconception:** "Anti-flake protection wastes tons of CI resources"&#x20;
-  * **Reality:** It starts no CI of its own. The extra cost is the testing that pull requests behind a real failure finish before they test again.
+  * **Reality:** It starts no CI of its own. Its cost is the extra testing done by pull requests behind a real failure, which test again once it's removed.
 
 ## Next steps
 
