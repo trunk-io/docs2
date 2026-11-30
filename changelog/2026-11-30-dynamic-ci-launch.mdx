@@ -1,0 +1,16 @@
+---
+title: "Dynamic CI: available to every team"
+description: "Dynamic CI skips the CI jobs a pull request does not need. Any team can set it up, Learning mode is free, and Enforced mode costs 30% of the CI dollars it saves."
+date: 2026-11-30
+category: Dynamic CI
+type: new-feature
+---
+
+**Dynamic CI skips the CI jobs that a pull request does not need, so your pull requests finish sooner and your CI costs less.** Any team on GitHub Actions or Buildkite can now set it up.
+
+### New features
+
+- **Set it up yourself.** Follow the [setup guide](/dynamic-ci/getting-started), or paste the agent prompt from the guide into your coding agent. Dynamic CI needs the Trunk and Trunk CI GitHub Apps and an API key with the **Generate Dynamic CI plans** permission.
+- **Learning mode is free.** A new repository starts in Learning mode: Dynamic CI decides for every job and shows what it would save, and every job runs. You need no payment method.
+- **Enforced mode costs 30% of the CI dollars it saves.** CI dollars saved is the cost of the jobs Dynamic CI skipped, at the prices of the runners they would have run on. Trunk bills it monthly to your card, on every plan, and you buy nothing in advance. The first 14 days after you add a card are free. Jobs skipped by your own path filters, Always run or Never run settings, or draft pull requests are free. See [Pricing](https://trunk.io/pricing).
+- **Enforced mode needs a merge queue.** Each repository in Enforced mode needs Trunk Merge Queue or GitHub's merge queue on its default branch, so a skipped job cannot merge a break. See [What Enforced mode needs](/dynamic-ci/configuration/mode#what-enforced-mode-needs).
