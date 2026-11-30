@@ -19,6 +19,23 @@ Manage these settings on the [Dynamic CI settings page](https://app.trunk.io/ci/
 
 To change a repository's mode, pick **Learning** or **Enforced** from the **Mode** dropdown in its row.
 
+## What Enforced mode needs
+
+Any repository can use Learning mode. Enforced mode needs two things:
+
+- **A merge queue on the repository's default branch.** Use [Trunk Merge Queue](/merge-queue/getting-started) or [GitHub's merge queue](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-a-merge-queue). Enforced mode skips jobs on pull requests. The merge queue runs the required checks again before each merge, so a skipped job cannot merge a break into your default branch. Branch protection is not needed.
+- **A payment method on your organization.** The first 14 days after you add the first card are free.
+
+If a repository in Enforced mode loses its merge queue, or the organization has no valid payment method, Enforced mode pauses: every job runs, and the Dynamic CI step in your CI log says why. The mode stays Enforced, and Dynamic CI skips jobs again on the next run after you fix it.
+
+| The repository has | On pull requests, Dynamic CI | In the merge queue |
+| --- | --- | --- |
+| Trunk Merge Queue | Can skip any job, including required jobs | Runs every job, unless a [paths filter](/dynamic-ci/configuration/path-filters) excludes it |
+| GitHub's merge queue | Can skip any job, including required jobs | Runs every job, unless a paths filter excludes it |
+| No merge queue | Learning mode only: skips nothing | No queue |
+
+See [Merge queues](/dynamic-ci/merge-queue) for how Dynamic CI runs in the queue.
+
 ## Allow list
 
 In Learning mode, use the allow list to have Dynamic CI enforced on selected pull requests while the rest of the repository keeps running every job. A pull request is enforced if it matches either kind of entry:
@@ -43,6 +60,9 @@ Click the pencil icon in the **Allow list** column to add or remove entries. A r
   </Step>
   <Step title="Widen the allow list">
     Add more engineers and labels as your team gains confidence in which jobs Dynamic CI skips.
+  </Step>
+  <Step title="Set up a merge queue and a payment method">
+    Turn on Trunk Merge Queue or GitHub's merge queue for the default branch, and add a payment method. See [What Enforced mode needs](#what-enforced-mode-needs).
   </Step>
   <Step title="Switch to Enforced">
     Set the repository to Enforced to apply Dynamic CI to every pull request.
