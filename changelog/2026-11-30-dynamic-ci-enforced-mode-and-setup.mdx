@@ -1,0 +1,19 @@
+---
+title: "Dynamic CI: Agent setup and Enforced mode requirements"
+description: "Set up Dynamic CI with your coding agent, and see what Enforced mode needs before you turn it on."
+date: 2026-11-30
+category: Dynamic CI
+type: update
+---
+
+**Dynamic CI is quicker to set up, and Enforced mode now spells out what it needs.**
+
+### New features
+
+- **Set up with your coding agent.** Paste the prompt from the [Dynamic CI page](https://app.trunk.io/dynamic-ci) into Claude Code, Cursor or another coding agent. It adds Dynamic CI to your GitHub Actions workflows or Buildkite pipeline. See [Get started](/dynamic-ci/getting-started).
+
+### Updates
+
+- **Enforced mode needs a merge queue and a payment method.** Turn on Trunk Merge Queue or GitHub's merge queue on the default branch, and add a card in **Settings → Billing**. The first 14 days after your first card are free. If either is missing, Enforced mode pauses and every job runs until you fix it. See [What Enforced mode needs](/dynamic-ci/configuration/mode#what-enforced-mode-needs).
+- **GitHub merge queue runs.** Dynamic CI applies only your [paths filters](/dynamic-ci/configuration/path-filters) in GitHub's `merge_group` runs, as it does on Trunk Merge Queue.
+- **API key permission.** Dynamic CI plans need an API key with the **Generate Dynamic CI plans** permission. Without it, every job runs. See [Permissions](/api/authentication#permissions).
