@@ -310,7 +310,7 @@ When set to **0** (default), the successor check is skipped and groups transitio
 
 > Toggle this feature **Enabled** or **Disabled**. Default is **Disabled**.
 
-When enabled, a pull request whose failed required checks are re-run is tested again, without resubmitting it. Trunk keeps a failed test run's CI while the pull request is in Pending Failure, so that its jobs can be re-run. See [Re-run failed checks](../using-the-queue/rerun-failed-checks).
+When enabled, a pull request whose failed required checks are re-run is tested again, without resubmitting it. When a pull request's tests fail, Trunk leaves its CI in place instead of canceling it, so the failed jobs can be re-run. See [Re-run failed checks](../using-the-queue/rerun-failed-checks).
 
 ### Re-run Time Limit
 

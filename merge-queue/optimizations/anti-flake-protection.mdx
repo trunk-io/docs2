@@ -47,7 +47,7 @@ Configure Pending Failure Depth in **Merge Queue** → **[your repository]** →
 
 ## Re-run failed checks
 
-Anti-flake protection lets a pull request that passed behind a failed one clear it. [Re-running failed checks](../using-the-queue/rerun-failed-checks) is the other half: Trunk re-runs the failed jobs themselves, in the same test run, and the pull request keeps its place in the queue. It works for GitHub Actions and Buildkite checks.
+Anti-flake protection lets a pull request that passed behind a failed one clear it. [Re-running failed checks](../using-the-queue/rerun-failed-checks) is the other half: Trunk re-runs the failed jobs themselves, without starting the pull request's tests over, and the pull request keeps its place in the queue. It works for GitHub Actions and Buildkite checks.
 
 * With [Automatic Re-runs](../using-the-queue/rerun-failed-checks#automatic-re-runs), Trunk re-runs the jobs you name when they fail. That includes the pull request at the front of a queue with a Pending Failure Depth of 0, where no pull request behind it can clear it.
 * A re-run costs CI time for the failed jobs, plus the jobs it stops if you choose **Re-run now** on GitHub Actions.
