@@ -1,0 +1,46 @@
+---
+title: "Join the beta"
+description: "Request access to Trunk Runners, and tell Trunk the size of your current runners to get access sooner."
+---
+
+Trunk Runners is in private beta. Trunk adds organizations from a waitlist.
+Organizations that tell Trunk the size of their current CI runners get access
+first, because Trunk can then plan the capacity that they need.
+
+<Steps>
+  <Step title="Request access">
+    In the [Trunk web app](https://app.trunk.io), open **Runners** and click
+    **Request access**.
+  </Step>
+  <Step title="Connect your CI data">
+    Trunk reads your runner labels from your CI jobs. Install the **Trunk** and
+    **Trunk CI** GitHub apps on your repositories. See
+    [Trunk GitHub Apps](/setup/integrations/github). For Buildkite, see
+    [Connect Buildkite](/dynamic-ci/getting-started/buildkite). Trunk shows your
+    runners after your next jobs run.
+  </Step>
+  <Step title="Set the size of each runner">
+    You must be an organization admin to do this step.
+
+    1. Open **CI**, then **Settings**, then **Runner Pricing**.
+    2. Find each runner that shows a dash (—) in the **Size** column. Start with
+       the runners that have the most **Compute**.
+    3. Open the row menu (**⋮**) and click **Edit**.
+    4. Set **vCPUs** and **Memory in GiB**.
+    5. Set **Provider**, and the price that you pay in **Price in USD** and
+       **Per**. If you do not know the price, use an estimate. You can change
+       it later.
+    6. Click **Save price**.
+
+  </Step>
+</Steps>
+
+<Note>
+  Trunk already knows the size of many runners, such as GitHub-hosted runners.
+  For these runners, the **Size** column shows the size and you do not have to
+  do anything.
+</Note>
+
+When most of your compute has a size, Trunk can estimate the capacity that you
+need. Then Trunk adds your organization to the beta and tells you. To ask about
+your place on the waitlist, contact [support@trunk.io](mailto:support@trunk.io).
