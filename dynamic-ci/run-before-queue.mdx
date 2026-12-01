@@ -1,7 +1,7 @@
 ---
-title: "Run jobs on the head commit before a pull request enters the merge queue"
+title: "Run jobs before a pull request enters the merge queue"
 sidebarTitle: "Run Before Queue"
-description: "Have Trunk start the jobs Dynamic CI skipped on a pull request's head commit before the pull request enters the merge queue."
+description: "Have Trunk start the jobs Dynamic CI skipped on a pull request before the pull request enters the merge queue."
 og:title: "Trunk Dynamic CI Run Before Queue"
 ---
 
@@ -9,7 +9,8 @@ Dynamic CI can skip a job on every push of a pull request. **Run Before Queue**
 makes sure a job has run on the pull request's head commit before the pull
 request enters the merge queue, in order to avoid merge queue evictions. When you submit a pull request, Trunk holds it
 in **Not Ready**, starts each Run Before Queue job that did not run on the head
-commit, and lets it in once those jobs have started.
+commit, and lets it in once those jobs have started. A job set to **On any
+commit** is not started if it already passed on a commit of the pull request.
 
 <Note>
   Run Before Queue is in **beta**. Reach out on [Slack](https://slack.trunk.io) to have it turned on for your organization.
@@ -23,12 +24,46 @@ commit, and lets it in once those jobs have started.
 - **Buildkite:**
   - A Buildkite API token in [Settings → Organization → Buildkite](https://app.trunk.io/settings/organization/buildkite) with the scopes in [the Buildkite setup](/dynamic-ci/getting-started/buildkite). If you connected Buildkite before, reconnect with a new token that has them.
   - The Dynamic CI plugin v0.1.10 or later.
-- **The job's setting.** In [Configuration → Jobs](/dynamic-ci/configuration/jobs#run-before-queue), set **Run Before Queue** to **On the head commit**.
+- **The job's setting.** In [Configuration → Jobs](/dynamic-ci/configuration/jobs#run-before-queue), set **Run Before Queue** to **On the head commit** or **On any commit**.
 
 | Setting | Behavior |
 | --- | --- |
 | **Off** | Dynamic CI decides the job normally. |
 | **On the head commit** | Trunk runs the job on the head commit before the pull request enters the queue, unless it already ran there. |
+| **On any commit** | Trunk runs the job unless it already ran on the head commit or passed on a commit of the pull request. |
+
+## Use On any commit as a safety check
+
+Use **On the head commit** for a job whose result depends on the exact code that
+enters the queue, such as tests.
+
+Use **On any commit** as insurance for a more aggressive skip configuration. You
+can let Dynamic CI skip a job on most pushes, with narrow
+[path filters](/dynamic-ci/configuration/path-filters) or even **Always Skip**
+on pull requests, and still make sure it runs before the pull request enters
+the queue. If the job already passed on any commit of the pull request, the pull
+request enters the queue without running it again. Otherwise Trunk runs it once
+on the head commit; make the job a required check if a failure there should keep
+the pull request out of the queue.
+
+A job set to **On any commit** counts as done when either is true:
+
+- It ran on the head commit, as for **On the head commit**. A failed run on the head commit counts.
+- It passed on any commit of the pull request, including a run Trunk started. A pass means every variation of one attempt of the job succeeded.
+
+These don't count as a pass:
+
+- A failure on an earlier commit. Trunk runs the job on the head commit.
+- A run still in progress on an earlier commit. Trunk doesn't wait for it and runs the job on the head commit.
+- Runs in the merge queue, and runs on other pull requests in a stack.
+
+Commits that a force-push removed from the pull request still count.
+
+On Buildkite, a pass counts when it is in a build for the pull request. Before
+the pull request enters the queue, Trunk can also count a pass in a build on the
+pull request's branch, such as a trigger step's child build or a build started
+from the API or the UI, when the pipeline's **Prefix third-party fork branch
+names** setting is on.
 
 ## Run the Dynamic CI gate once, ahead of every job
 
@@ -111,6 +146,8 @@ it. Each workflow or pipeline is handled on its own, so a slow one does not hold
 up another.
 
 A job that already ran on the head commit, passed or failed, is not run again.
+Neither is a job set to **On any commit** that passed on an earlier commit of
+the pull request.
 
 <Tabs>
   <Tab title="GitHub Actions">
@@ -144,7 +181,10 @@ Pull requests from forks aren't supported. Dynamic CI runs every job on them.
 
 Once Run Before Queue has started for a pull request, each later push runs its
 Run Before Queue jobs, and the jobs they need, in that push's own CI while the
-pull request is still submitted.
+pull request is still submitted. A job set to **On any commit** is run this way
+only until it has passed on a commit of the pull request; after that, Dynamic
+CI decides it as usual on later pushes. On Buildkite, only a pass in a build for
+the pull request stops later pushes from running it.
 
 Once the pull request is submitted, Run Before Queue runs a job even when its
 schedule is **Always Skip**.
