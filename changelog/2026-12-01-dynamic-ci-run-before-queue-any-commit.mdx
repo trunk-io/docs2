@@ -1,0 +1,19 @@
+---
+title: "Dynamic CI: Run Before Queue on any commit"
+description: "Run Before Queue is now a select with Off, On the head commit and On any commit, so a job that already passed on the pull request doesn't run again before it enters the merge queue."
+date: 2026-12-01
+category: Dynamic CI
+type: update
+---
+
+**Run Before Queue can now count a pass from any commit on the pull request, so fewer jobs run again before the merge queue.**
+
+### New features
+
+- **On any commit.** Trunk runs the job before the pull request enters the merge queue, unless it already ran on the head commit or passed on any commit of the pull request.
+
+### Updates
+
+- **Run Before Queue is now a select.** In [Configuration → Jobs](/dynamic-ci/configuration/jobs#run-before-queue), the toggle is replaced by a select with three settings: **Off**, **On the head commit** and **On any commit**.
+
+See [Run Before Queue](/dynamic-ci/run-before-queue) for requirements and when to choose each setting.
