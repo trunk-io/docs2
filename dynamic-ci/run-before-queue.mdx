@@ -40,10 +40,11 @@ enters the queue, such as tests.
 Use **On any commit** as insurance for a more aggressive skip configuration. You
 can let Dynamic CI skip a job on most pushes, with narrow
 [path filters](/dynamic-ci/configuration/path-filters) or even **Always Skip**
-on pull requests, and still know it passed at least once before the pull
-request enters the queue. If the job never passed on the pull request, Trunk
-runs it once on the head commit. If it already passed on any commit, the pull
-request enters the queue without running it again.
+on pull requests, and still make sure it runs before the pull request enters
+the queue. If the job already passed on any commit of the pull request, the pull
+request enters the queue without running it again. Otherwise Trunk runs it once
+on the head commit; make the job a required check if a failure there should keep
+the pull request out of the queue.
 
 A job set to **On any commit** counts as done when either is true:
 
