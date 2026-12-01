@@ -32,12 +32,18 @@ commit** is not started if it already passed on a commit of the pull request.
 | **On the head commit** | Trunk runs the job on the head commit before the pull request enters the queue, unless it already ran there. |
 | **On any commit** | Trunk runs the job unless it already ran on the head commit or passed on a commit of the pull request. |
 
-## Choose On any commit for jobs that run once per pull request
+## Use On any commit as a safety check
 
 Use **On the head commit** for a job whose result depends on the exact code that
-enters the queue, such as tests. Use **On any commit** for a job that only needs
-to pass once on the pull request, such as an AI code review or a Docker
-build and push.
+enters the queue, such as tests.
+
+Use **On any commit** as insurance for a more aggressive skip configuration. You
+can let Dynamic CI skip a job on most pushes, with narrow
+[path filters](/dynamic-ci/configuration/path-filters) or even **Always Skip**
+on pull requests, and still know it passed at least once before the pull
+request enters the queue. If the job never passed on the pull request, Trunk
+runs it once on the head commit. If it already passed on any commit, the pull
+request enters the queue without running it again.
 
 A job set to **On any commit** counts as done when either is true:
 
