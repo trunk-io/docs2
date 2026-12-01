@@ -26,6 +26,20 @@ og:title: "Trunk Dynamic CI FAQ"
   </Accordion>
 </AccordionGroup>
 
+## Setup
+
+<AccordionGroup>
+  <Accordion title="I already use paths filters or my own change detection. Should I remove them?">
+    Not before the repository is Enforced. Dynamic CI works on top of the job
+    selection you already have. If your selection is paths filters only, move
+    them into Trunk, where a job the change doesn't touch gets a free rule skip,
+    and remove your own conditions once you switch to Enforced. Otherwise, keep
+    your selection and pass only the jobs it keeps in `job-keys`. Either way,
+    every skip Dynamic CI reports is one it made. See
+    [If your workflow already selects jobs](/dynamic-ci/getting-started/github-actions#if-your-workflow-already-selects-jobs).
+  </Accordion>
+</AccordionGroup>
+
 ## Forks
 
 <AccordionGroup>
