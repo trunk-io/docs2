@@ -22,10 +22,6 @@ Each row shows the job's workflow, a summary of what it does, its typical runtim
 
 Click a job to expand its settings. After making changes, click **Save** to apply them or **Discard** to revert.
 
-<Frame>
-  ![An expanded job in the Configuration tab showing Schedule settings for Pull requests and Merge queue, a Path filters editor in YAML view, and a Run before queue toggle marked Coming soon.](/assets/ci/dynamic-ci/configuration-job-settings.png)
-</Frame>
-
 ## Schedule
 
 The schedule controls how Dynamic CI evaluates a job. You set it separately for **Pull requests** and the **Merge queue**.
@@ -44,11 +40,17 @@ The schedule controls how Dynamic CI evaluates a job. You set it separately for 
 
 A matrix job runs or skips as a whole by default. To skip some of its variations and run others, pick the keys to group it by under **Matrix variations → Group by**. See [Matrix jobs](/dynamic-ci/configuration/matrices).
 
-## Run before queue
+## Run Before Queue
 
-<Info>
-  Coming soon. When enabled, the job must run before the pull request can enter the merge queue. This guarantees the job runs, not that it passes.
-</Info>
+**Run Before Queue** makes sure a job runs before a pull request enters the merge queue. It does not make sure the job passes. Select one of three settings:
+
+| Setting | Behavior |
+| --- | --- |
+| **Off** | Dynamic CI decides the job normally. |
+| **On the head commit** | Trunk runs the job on the head commit, unless it already ran there. |
+| **On any commit** | Trunk runs the job unless it already ran on the head commit or passed on a commit of the pull request. |
+
+See [Run Before Queue](/dynamic-ci/run-before-queue) for what it needs and when to choose each setting.
 
 ## Related
 
