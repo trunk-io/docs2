@@ -1,0 +1,15 @@
+---
+title: "Dynamic CI: Gate and billing reasons in the API"
+description: "Dynamic CI plans and decisions now say when a pull request gate held a job or when Enforced mode is paused for billing."
+date: 2026-12-01
+category: Dynamic CI
+type: update
+---
+
+**The Dynamic CI API now explains two more reasons behind a plan or decision.**
+
+### Updates
+
+- **Gated pull requests.** When a Draft PR or Review approval gate holds a pull request, [Generate a CI skip plan](/api/dynamicci/generate-a-ci-skip-plan) returns the code `PR_GATED`. Every job is skipped until the pull request is released, except jobs forced with Save and Rerun.
+- **Gate decisions.** [List Dynamic CI's decisions](/api/beta/dynamic-ci/dynamicci/list-dynamic-cis-decisions) reports `draftPrGate` or `reviewApprovalGate` for jobs a gate held, with the kind `gate`. Dynamic CI's figures don't count these jobs.
+- **Billing pauses.** When Enforced mode is paused until an admin fixes the organization's billing, plans return the code `BILLING_PAUSED`. Every job runs, and each job's summary shows what Dynamic CI would have recommended, as in Learning mode. See [Mode](/dynamic-ci/configuration/mode).
