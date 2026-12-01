@@ -1,66 +1,49 @@
 ---
-title: "Audit Dynamic CI savings with an agent"
+title: "Audit Dynamic CI savings with the Decisions API"
 sidebarTitle: "Audit savings"
-description: "A prompt for an AI agent that measures the CI hours and dollars Dynamic CI saved, or would save, from the Decisions API."
+description: "Measure the CI hours and dollars Dynamic CI saved, or would save in Learning mode, from the Decisions API, and project them over a normal week."
 ---
 
-Give this prompt to an AI agent to measure the CI hours and dollars Dynamic CI saved, or would save in Learning mode, and project them over a normal week. The agent reads the [Decisions endpoint](/api/beta/dynamic-ci/dynamicci/list-dynamic-cis-decisions) with an [API key](/api/authentication#api-keys) and prices each job from your repository's workflow files.
+The [Decisions endpoint](/api/beta/dynamic-ci/dynamicci/list-dynamic-cis-decisions) lists every job decision Dynamic CI made, with an estimate of what each job costs to run. From it you can work out how much CI time and money Dynamic CI saved, or would save if a repository in Learning mode were Enforced. You can follow these steps yourself or hand them to an AI agent.
 
-```markdown
----
-name: dynamic-ci-savings
-description: Measure the CI hours and dollars Trunk Dynamic CI saved (or would save) since a start time, and project them over a normal week, from the Dynamic CI decisions API.
----
+## Before you start
 
-# Dynamic CI savings report
+- An [API key](/api/authentication#api-keys) for your organization.
+- The start of the period to measure.
+- Your repository's workflow files, to price each job by the runner it uses.
 
-## Inputs
+## Read the model's skips
 
-- `TRUNK_API_KEY`: an org API key (Trunk → Settings → Developer → API Keys). Read it from the environment and never print it.
-- `SINCE`: the start time (RFC 3339, UTC). `UNTIL` defaults to now.
-- Optional: `owner`/`name` for one repository (the default is every repository in the org).
-- The repository checkout (or a runner price table), so each job can be priced.
+Only a skip that Dynamic CI's model decided can save time. A skip that a rule decided, such as a [paths filter](/dynamic-ci/configuration/path-filters), is never counted as a saving. So ask only for the model's skips:
 
-## 1. Pull the decisions
-
-`GET https://api.trunk.io/v2beta/dynamic-ci/decisions` with `Authorization: Bearer $TRUNK_API_KEY`.
-Send `since`, `until`, `limit=100`, `decidedBy=model` and `decision=skip`.
-Page with `cursor=<nextCursor>` while `hasMore` is true, and keep every other parameter unchanged.
-Trunk keeps 90 days of decisions. This is a beta API, so check the spec at `/v2beta/dynamic-ci/openapi.json` if a field is missing.
-
-## 2. Classify each decision
-
-Only the model's skips can save anything. Rule skips (`decidedBy` `pathsFilter` or `alwaysSkip`) are never counted as a saving, so the filter above already leaves them out.
-
-Count a decision when `falseSkip` is false and `estimate` is not null. Then sort it into one of two figures:
-
-- **Actual saved:** `mode` is `enforced` or `evolving`, and `outcome` is `skipped`.
-- **Prospective (would save):** `mode` is `learning`, and `outcome` is not `skipped`. A Learning job whose outcome is `skipped` was skipped by the customer's own CI conditions (a paths filter, an `if:`), so it saves nothing extra.
-
-Report each figure separately, and say plainly when Actual is 0 because the org is in Learning.
-
-## 3. Hours and dollars
-
-- **Hours:** `estimate.durationMs` is compute time summed over all of the job's legs (shards and matrix legs). Hours = Σ durationMs / 3,600,000.
-- **Dollars:** price each job by the runner one of its legs uses. Look up the job's `runs-on` in `workflow.path`, following any `vars.*` to its value (for example in terraform). Then cost = durationMs / 60,000 × that runner's $/min. If the provider bills each job by the minute, rounded up (GitHub-hosted runners and most third-party runners do), round each leg up on its own: cost = `legCount` × ceil(durationMs / `legCount` / 60,000) × $/min. Hours stay unrounded. Use the provider's list price, and state the price you used and its source. If a runner can't be resolved, say so and do not guess.
-
-## 4. Project to a normal week
-
-The decision mix can change when the configuration changes, so take only the activity shape from earlier weeks, never their totals:
-
-1. Pick two recent ordinary weeks with no holidays.
-2. For each week, ask the same filters with `includeTotal=true&limit=1` twice. Once over the full week, and once over the slot with the same weekday and time of day as your window.
-3. The ratio of the slot's `total` to the week's `total` is the share of a week your window covers. The weekly factor is 1 / that share.
-4. Report weekly = window value × the mean factor, with the range from the two weeks.
-
-If the window is already 7 days or longer, scale it proportionally instead.
-
-## Output
-
-Keep it short:
-
-1. One table of the window and the week (hours and $) for Actual and Prospective.
-2. The jobs that make up most of the saving.
-3. False skips: count and rate over all model skips.
-4. The assumptions: runner prices, weekly factor and its range, and the window.
+```bash
+curl -H "Authorization: Bearer $TRUNK_API_KEY" \
+  "https://api.trunk.io/v2beta/dynamic-ci/decisions?since=2026-11-01T00:00:00Z&decidedBy=model&decision=skip&limit=100"
 ```
+
+Add `owner` and `name` to read one repository. Then follow `nextCursor` while `hasMore` is true. Trunk keeps 90 days of decisions.
+
+## Decide which skips count
+
+Leave out a decision whose `falseSkip` is true, or whose `estimate` is null. Sort the rest by `mode` and `outcome`:
+
+| Figure | Counts a decision when | Meaning |
+| --- | --- | --- |
+| **Actual** | `mode` is `enforced` or `evolving`, and `outcome` is `skipped` | Time Dynamic CI saved. |
+| **Prospective** | `mode` is `learning`, and `outcome` is not `skipped` | Time Dynamic CI would save in Enforced mode. |
+
+In Learning mode every job runs, so Actual is 0. A Learning skip whose job's outcome is `skipped` is not a Prospective saving either: your own CI conditions, such as an `if:` or a paths filter in your workflow, skipped that job already.
+
+## Work out hours and cost
+
+`estimate.durationMs` is the job's compute time, summed over all of its legs (matrix legs, shards or parallel steps). The hours saved are the sum of `durationMs` over the decisions that count, divided by 3,600,000.
+
+To price a job, find its runner from `runs-on` in the workflow file at `workflow.path`, and use the runner provider's price per minute. GitHub-hosted runners and most third-party runners bill each job by the minute, rounded up. Each leg is a job of its own, so round each leg up separately:
+
+```text
+cost = legCount × ceil(durationMs ÷ legCount ÷ 60,000) × price per minute
+```
+
+## Project a normal week
+
+If the period is shorter than a week, scale it up to 7 days. Weekdays are busier than weekends, so a short period gives a rough figure. For a better estimate, look at how a past week spread out: call the endpoint with the same filters and `includeTotal=true&limit=1`, once over a whole past week and once over the same days and hours as your period. The week's `total` divided by the period's `total` is the factor to multiply by. Use a week with no holidays, and use only its counts: its decisions may reflect an older configuration.
