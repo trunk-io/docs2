@@ -1,0 +1,16 @@
+---
+title: "Flaky Tests: Upgrading to Analytics CLI 1.0"
+description: "Analytics CLI 0.17.x keeps working with the organization token until December 31, 2027. The RSpec plugin 1.0 is now the latest release, and a new guide walks you through the upgrade."
+date: 2026-12-01
+category: Flaky Tests
+type: update
+---
+
+**You have until December 31, 2027 to move your test uploads to Analytics CLI 1.0.**
+
+### Updates
+
+- **Organization token end date.** Analytics CLI 0.17.x keeps uploading with the organization token until **December 31, 2027**. It gets important fixes, but no new features.
+- **Change the credential and the CLI version together.** 0.17.x refuses an API key, and 1.0 refuses the organization token. Store your API key under a new secret name so branches still on 0.17.x keep uploading until you upgrade them.
+- **RSpec plugin 1.0.** `rspec_trunk_flaky_tests` 1.0 is the latest version on RubyGems, so an unpinned gem installs it now. It requires `TRUNK_API_TOKEN` set to an API key and `TRUNK_TEST_COLLECTION_ID`. To stay on the organization token for now, pin `~> 0.17.0`.
+- **Upgrade guide.** [Upgrading to Analytics CLI 1.0](/flaky-tests/get-started/upgrading-to-v1) covers finding every branch that uploads, finding your test collection ID, upgrading GitHub Actions, other CI providers and RSpec, and troubleshooting.
