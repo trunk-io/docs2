@@ -30,7 +30,7 @@ jobs that are quick to run, and leave slow suites to the merge queue.
 - **Buildkite:**
   - A Buildkite API token in [Buildkite settings](https://app.trunk.io/settings/organization/buildkite) with the scopes in [the Buildkite setup](/dynamic-ci/getting-started/buildkite).
   - The Dynamic CI plugin v0.1.10 or later.
-- **The job's setting.** In [Configuration → Jobs](/dynamic-ci/configuration/jobs#run-before-queue), set **Run Before Queue** to **On the head commit** or **On any commit**.
+- **The job's setting.** In [Configuration → Jobs](/dynamic-ci/configuration/jobs#run-before-queue), set **Run Before Queue** to **On the head commit** or **On any commit**, and **In a stack** to **Top PR only** or **Every PR**.
 
 | Setting | Behavior |
 | --- | --- |
@@ -84,6 +84,13 @@ and the jobs they `needs:`; on Buildkite it creates a new build with those
 steps. Jobs you [forced](/dynamic-ci/force-run) also run; every other job is
 skipped. While the pull request stays submitted, each later push runs the Run
 Before Queue jobs that still need to run in its own CI.
+
+For a stack, Trunk runs every Run Before Queue job on the head commit of the
+top pull request. A job set to **Every PR** also runs on the head commit of
+each pull request below it, and the stack stays in **Not Ready** until it has
+started on each one. Use **Every PR** for a job that each pull request in a
+stack needs, for example a job that uploads impacted targets for a parallel
+queue. A job set to **Top PR only** runs once for the stack.
 
 Pull requests from forks aren't supported. Dynamic CI runs every job on them.
 
