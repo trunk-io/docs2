@@ -69,7 +69,7 @@ While directory sync is on, the Team page tells every member that your directory
 While your organization is **Waiting for confirmation**, Trunk adds the people in your directory as Members, but it does not change roles or remove anyone. Before your directory sets roles and removes people, an Admin must confirm a preview.
 
 <Note>
-The first confirmation needs a person who is already an Admin of your Trunk organization. Until the confirmation, your directory adds people only as Members, so a person who first gets to Trunk through your directory cannot confirm. An existing Admin who is also in your directory stays an Admin while the organization waits. An existing Admin who is not in your directory can also confirm, but the confirmation removes them.
+The first confirmation needs a person who is already an Admin of your Trunk organization. Until the confirmation, your directory adds people only as Members, so a person who first gets to Trunk through your directory cannot confirm. An existing Admin who is also in your directory stays an Admin while the organization waits. An existing Admin who is not in your directory can also confirm, but the confirmation removes them, and the card warns them before they confirm.
 </Note>
 
 <Steps>
@@ -77,10 +77,12 @@ The first confirmation needs a person who is already an Admin of your Trunk orga
 Make sure that the people who administer Trunk are in a group that you map to Admin. If they are not, the preview shows them as people to remove or as Admins that become Members, or Trunk refuses the confirmation because the organization would have no Admin.
 </Step>
 <Step title="Run a preview">
-In the Trunk app, navigate to **Settings** → **Organization** → **Team**. In the **Directory sync** card, click the **Preview** button. The preview shows the people to add, the roles to change and the people to remove.
+In the Trunk app, navigate to **Settings** → **Organization** → **Team**. In the **Directory sync** card, click the **Preview** button. The preview shows the people to add, the roles to change and the people to remove. To examine every person in the preview, for example with your security team, click **Download CSV**.
 </Step>
 <Step title="Confirm the preview">
 Read the preview. If it is correct, click the **Confirm** button, then click **Confirm** again in the dialog. After the confirmation, your organization is **Managed by your directory**. You cannot undo the confirmation.
+
+If the preview would leave your organization with no Admin, you cannot confirm it: map a group to Admin in your IdP, then run a new preview. If you are one of the people to remove, the card tells you before you confirm.
 </Step>
 </Steps>
 
