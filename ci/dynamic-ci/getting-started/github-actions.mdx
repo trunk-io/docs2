@@ -65,7 +65,7 @@ jobs:
 
 <Steps>
   <Step title="Use the job key, not the display name">
-    Outputs are named by the key under `jobs:` In the example above playwright-tests ad unit-tests are the job ids. 
+    Outputs are named by the key under `jobs:`. In the example above playwright-tests and unit-tests are the job ids. 
 
     Re-export each gated job's output from the filter job's `outputs:`, under the same key. The action sets its outputs at runtime, so GitHub cannot pass them on unless you list them there.
   </Step>
@@ -79,7 +79,7 @@ jobs:
   </Step>
 
   <Step title="List the filter job in needs ">
-    Each managed job has should specify `needs: [dynamic-ci-filter]`. This ensures the dynamic ci verdict will be available to assess before the job ever spins up.
+    Each managed job should specify `needs: [dynamic-ci-filter]`. This ensures the dynamic ci verdict will be available to assess before the job ever spins up.
   </Step>
 
   <Step title="Start the condition with !cancelled()">
@@ -87,7 +87,7 @@ jobs:
   </Step>
 
   <Step title="Compare with != 'false' on the output of the matching job">
-    Join other conditions with &&
+    Join other conditions with &&.
   </Step>
 </Steps>
 
