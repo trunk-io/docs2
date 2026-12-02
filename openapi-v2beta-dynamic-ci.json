@@ -842,7 +842,7 @@
           },
           "skipNotHonored": {
             "type": "boolean",
-            "description": "An Enforced or Evolving skip whose job ran anyway, so nothing was saved. Flagged for 24 hours after the decision only.",
+            "description": "An Enforced or Evolving skip whose job ran anyway, so nothing was saved.",
             "example": false
           },
           "falseSkip": {
@@ -2266,11 +2266,11 @@
           {
             "schema": {
               "type": "string",
-              "description": "Comma-separated; a decision matching any of them is kept. What the job did (`passed`, `failed`, `skipped`), or what that showed about the verdict: `falseSkip` (a skip found wrong), `falseRun` (a run whose job passed), `skipNotTaken` (an Enforced skip whose job ran).",
-              "example": "falseSkip,skipNotTaken"
+              "description": "Comma-separated; a decision matching any of them is kept. What the job did (`passed`, `failed`, `skipped`), or what that showed about the decision: `falseSkip` (a model skip whose job later failed), `skipNotHonored` (a skip sent in Enforced or Evolving mode whose job ran anyway, as `skipNotHonored` in the response). `skipNotTaken` is a deprecated name for `skipNotHonored`.",
+              "example": "falseSkip,skipNotHonored"
             },
             "required": false,
-            "description": "Comma-separated; a decision matching any of them is kept. What the job did (`passed`, `failed`, `skipped`), or what that showed about the verdict: `falseSkip` (a skip found wrong), `falseRun` (a run whose job passed), `skipNotTaken` (an Enforced skip whose job ran).",
+            "description": "Comma-separated; a decision matching any of them is kept. What the job did (`passed`, `failed`, `skipped`), or what that showed about the decision: `falseSkip` (a model skip whose job later failed), `skipNotHonored` (a skip sent in Enforced or Evolving mode whose job ran anyway, as `skipNotHonored` in the response). `skipNotTaken` is a deprecated name for `skipNotHonored`.",
             "name": "jobOutcome",
             "in": "query"
           },
@@ -2288,11 +2288,11 @@
           {
             "schema": {
               "type": "string",
-              "description": "Comma-separated `<signal>:<run|skip>` pairs; a decision is kept when every pair holds.",
+              "description": "Comma-separated `<signal>:<run|skip>` pairs; a decision that the model made is kept when every pair holds. Other decisions have no signal votes, so this filter does not keep them.",
               "example": "paths-filter:skip"
             },
             "required": false,
-            "description": "Comma-separated `<signal>:<run|skip>` pairs; a decision is kept when every pair holds.",
+            "description": "Comma-separated `<signal>:<run|skip>` pairs; a decision that the model made is kept when every pair holds. Other decisions have no signal votes, so this filter does not keep them.",
             "name": "signalVote",
             "in": "query"
           },
