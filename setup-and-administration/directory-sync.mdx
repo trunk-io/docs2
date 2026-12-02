@@ -108,11 +108,17 @@ In Okta, a suspended person cannot sign in, but their Trunk membership stays. A 
 In Microsoft Entra ID, when you block a person's sign-in, Trunk removes them, as it does when you deactivate them.
 </Note>
 
-While your organization is **Waiting for confirmation**, Trunk does not remove people. A person that your IdP removes stays a member until an Admin confirms the first preview.
+While your organization is **Waiting for confirmation**, Trunk does not remove people. A person that your IdP removes stays a member until an Admin confirms the first preview. But they cannot use Trunk in that time: your IdP's removal ends their Trunk sessions, and a new sign-in with a password, Google or GitHub is refused, because your domain requires SSO.
 
 ### A person who comes back
 
 If your IdP deactivates a person and later activates them again, Trunk gives them the role that their groups give at that time. Trunk does not keep their old role.
+
+## Sign in
+
+People in your directory sign in to Trunk through your IdP's SSO. Trunk does not ask them for an email code.
+
+A person who is a member of more than one organization, for example your organization and a different organization that also uses SSO, sees two organization pickers. The first comes after they sign in to your IdP, and either choice works. The second is Trunk's own list of their Trunk organizations, and it decides which organization they open.
 
 ## Changes on hold and people not added
 
