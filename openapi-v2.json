@@ -3670,7 +3670,7 @@
           },
           "triggeringActor": {
             "type": "string",
-            "description": "`BUILDKITE_BUILD_CREATOR`.",
+            "description": "`BUILDKITE_BUILD_CREATOR`, the Buildkite user's display name, recorded with the plan. A display name is not a login and is not expected to match the learning-mode allow list, so for a build with a `prNumber` the list is matched against the pull request's author; a build with no `prNumber` cannot match the list.",
             "example": "octocat"
           },
           "eventName": {
