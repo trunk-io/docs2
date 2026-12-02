@@ -1,0 +1,18 @@
+---
+title: "Dynamic CI: Run Before Queue On any commit"
+description: "A new Run Before Queue setting skips a job before the merge queue if it already passed on any commit of the pull request."
+date: 2026-12-02
+category: Dynamic CI
+type: new-feature
+---
+
+**Skip jobs more aggressively, and still make sure they pass once before a pull request enters the merge queue.** Run Before Queue is in beta. Reach out on [Slack](https://slack.trunk.io) to turn it on.
+
+### New features
+
+- **On any commit.** Set a job's **Run Before Queue** to **On any commit** in [Configuration → Jobs](/dynamic-ci/configuration/jobs#run-before-queue). If the job already passed on any commit of the pull request, the pull request enters the queue without running it again. Otherwise Trunk runs it once on the head commit.
+- **A safety net for aggressive skipping.** Pair **On any commit** with narrow [path filters](/dynamic-ci/configuration/path-filters) or **Always Skip** on pull requests. Use **On the head commit** for jobs, such as tests, that must run on the exact code entering the queue. See [Use On any commit as a safety check](/dynamic-ci/run-before-queue#use-on-any-commit-as-a-safety-check).
+
+### Updates
+
+- **Run Before Queue in the Jobs page.** The **Run Before Queue** setting is now a select with **Off**, **On the head commit** and **On any commit**, replacing the "Coming soon" toggle.
