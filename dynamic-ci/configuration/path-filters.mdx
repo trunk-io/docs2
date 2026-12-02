@@ -7,20 +7,45 @@ Path filters describe which changed files are relevant to a job. Set them per jo
 
 ## Syntax
 
-Path filters use the same glob syntax as [dorny/paths-filter](https://github.com/dorny/paths-filter): the job's name followed by a list of patterns.
+Path filters use the same glob syntax as [dorny/paths-filter](https://github.com/dorny/paths-filter): the job's name followed by a list of patterns. A pattern that starts with `!` excludes the files it matches.
 
 ```yaml
 unit-tests:
   - 'ts/**'
   - '.github/**'
+  - '!ts/**/*.md'
 ```
 
-You can edit filters in the **Visual** editor or switch to **YAML**. To read or set them in bulk, use the [paths filters API](/api/beta/dynamic-ci/dynamicci/list-a-repositorys-paths-filters), which is in beta.
+A file is relevant to the job when it matches at least one pattern and no `!` pattern. Patterns are matched against the repository-relative path, dotfiles included.
 
-## How filters affect a verdict
+You can edit filters in the **Visual** editor or switch to **YAML**. To read or set them in bulk, use the [paths filters API](/api/beta/dynamic-ci/dynamicci/set-or-clear-paths-filters-on-jobs), which is in beta.
 
-By default, path filters are another [signal](/dynamic-ci/configuration/signals) into the scoring engine rather than a hard rule. A change that matches a job's filters makes the engine more likely to run it, and a change that touches none of them makes a skip more likely, but the engine still weighs the job's history and the pull request's state before deciding.
+A job's filter holds at most 64 patterns and 64 `!` patterns, each up to 256 characters.
 
-In the merge queue, Dynamic CI skips a job only when its path filters say the change does not touch it. With no path filters, every job runs. See [Merge queues](/dynamic-ci/merge-queue).
+## How filters affect a decision
+
+A path filter is a rule. When a change touches none of a job's filters, Dynamic CI skips the job without consulting its model: that is a **rule skip**. When the change touches the filters, or Trunk could not read the whole change, the job is decided as usual by its [schedule](/dynamic-ci/configuration/jobs) and the model.
+
+Rule skips are free. Dynamic CI shows them beside the model's skips, but never counts them as CI hours or cost saved. See [What counts as savings](/dynamic-ci#what-counts-as-savings).
+
+A filter applies to pull requests and the merge queue alike. In the merge queue, Dynamic CI skips a job only when its path filters say the change does not touch it. See [Merge queues](/dynamic-ci/merge-queue).
 
 Jobs with path filters show a **Path filters** badge in the job list.
+
+## Move your paths filters from your workflow
+
+If your workflow already skips jobs with dorny/paths-filter or a similar step, move those filters into Trunk:
+
+<Steps>
+  <Step title="Add each job's filter in Trunk">
+    Give each job the patterns that select it today. A job your workflow gates on several filters gets all of their patterns in one list.
+  </Step>
+  <Step title="Keep your workflow's conditions while the repository is in Learning mode">
+    [Learning mode](/dynamic-ci/configuration/mode) records Dynamic CI's decisions but skips nothing outside its allow list, rule skips included. If you remove your own `if:` conditions now, those jobs run on every pull request until you switch to Enforced.
+  </Step>
+  <Step title="Remove them when you switch to Enforced">
+    Once the repository is Enforced, Dynamic CI applies the filters for you, and your workflow's own filter step and conditions can go.
+  </Step>
+</Steps>
+
+Some job selection doesn't fit a Trunk filter: a filter longer than the limits above, a condition that combines filters (for example "this directory changed and none of those"), or selection that isn't about paths at all, such as labels or your own reuse of earlier results. For those, keep the selection in your workflow and ask Dynamic CI only about the jobs it keeps. See [If your workflow already selects jobs](/dynamic-ci/getting-started/github-actions#if-your-workflow-already-selects-jobs) for GitHub Actions, or [If your pipeline already selects steps](/dynamic-ci/getting-started/buildkite#if-your-pipeline-already-selects-steps) for Buildkite.

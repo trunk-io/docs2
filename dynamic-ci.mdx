@@ -57,8 +57,17 @@ request.
 
 ## How it decides
 
-For every job, Dynamic CI combines several independent kinds of evidence into
-one verdict, **run** or **skip**:
+Every job gets a decision, **run** or **skip**, made in two stages.
+
+**Rules first.** What you told Dynamic CI is applied before anything else: your
+[paths filters](/dynamic-ci/configuration/path-filters), each job's
+[schedule](/dynamic-ci/configuration/jobs) (**Always Run** or **Always Skip**)
+and [Force Run](/dynamic-ci/force-run) overrides. A job skipped because a paths
+filter says the change does not touch it, or because its schedule is
+**Always Skip**, is a **rule skip**.
+
+**Then the model.** For every job no rule decided, Dynamic CI's model combines
+several independent kinds of evidence into one verdict:
 
 - **The job's own track record**: how often it fails, and how much it costs to run.
 - **What the change touches**: how often changes to these files have broken this
@@ -69,11 +78,28 @@ one verdict, **run** or **skip**:
   of it, and whether the job gates the merge.
 - **What the merge queue found**: recent merge-queue failures for this pull
   request, and skips the queue later caught.
-- **What you told it**: your paths filters, per-job policies and overrides always
-  take precedence.
 
-Everything it learns comes from your organization's own CI history. The system
-evolves to keep your pull requests moving quickly.
+A job the model decides to skip is a **model skip**. Everything the model learns
+comes from your organization's own CI history. The system evolves to keep your
+pull requests moving quickly.
+
+### What counts as savings
+
+Dynamic CI counts CI hours and cost saved only for **model skips**. Rule skips
+are free: they are shown beside the model's skips, but they never count as
+savings, because you would have skipped those jobs with paths filters or a
+schedule on your own.
+
+Dynamic CI works on top of the job selection you already have. If your workflow
+already skips jobs on its own conditions, such as paths filters or change
+detection in an `if:`, either move your paths filters into Trunk or ask Dynamic
+CI only about the jobs your conditions keep. Then every skip Dynamic CI reports
+is one it made. See
+[If your workflow already selects jobs](/dynamic-ci/getting-started/github-actions#if-your-workflow-already-selects-jobs)
+for GitHub Actions,
+[If your pipeline already selects steps](/dynamic-ci/getting-started/buildkite#if-your-pipeline-already-selects-steps)
+for Buildkite, and [Audit savings](/dynamic-ci/audit-savings) to measure them
+yourself.
 
 It is also built to fail safe:
 

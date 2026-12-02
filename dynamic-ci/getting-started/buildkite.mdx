@@ -39,6 +39,30 @@ steps:
 - Don't pass `--no-interpolation` to `buildkite-agent pipeline upload`.
 - `trigger:` steps are never skipped. A `parallelism:` step runs or skips as a whole. So does a `matrix:` step, unless you [decide it by variation](/dynamic-ci/configuration/matrices).
 
+## If your pipeline already selects steps
+
+Dynamic CI works on top of the step selection you already have. The plugin asks
+Trunk about every step with a `key:` in the pipeline you pipe through it. If some
+of those steps skip on their own conditions, Trunk recommends skipping steps your
+pipeline skips anyway, and counts those skips as its savings.
+
+- **Steps your pipeline generator leaves out** are never asked about. Put the
+  filter after your selection, on the pipeline you are about to upload.
+- **Steps that stay in the pipeline but skip on their own**, with `if_changed:`,
+  `if:` or `skip:`, are still asked about:
+  - If the condition is about paths, such as `if_changed:`, move it into Trunk
+    as a [path filter](/dynamic-ci/configuration/path-filters#move-your-paths-filters-from-your-workflow).
+    A step the change doesn't touch then gets a rule skip, which is free.
+  - Otherwise, pass only the steps your conditions keep. Export them as a
+    comma-separated list in the upload step's command, before the filter runs:
+
+    ```bash
+    export BUILDKITE_PLUGIN_DYNAMIC_CI_ONLY_KEYS="unit-tests,integration-tests"
+    ```
+
+    An empty list means every step. When your selection keeps nothing, skip the
+    filter and upload the pipeline as it is.
+
 ## Mark steps that must never be skipped
 
 Trunk can't tell which Buildkite steps are required to merge. Before you turn on

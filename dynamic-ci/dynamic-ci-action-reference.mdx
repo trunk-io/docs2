@@ -33,6 +33,13 @@ jobs:
            # Required.
            token: ${{ secrets.TRUNK_API_TOKEN }}
 
+           # The jobs to decide, as a comma-separated list of job keys. If your
+           # workflow already selects jobs with its own conditions, pass only
+           # the jobs those conditions keep. Unset or empty: every job in the
+           # workflow, including jobs your conditions skip.
+           # Default: unset
+           job-keys: ''
+
            # Token used to read the pull request's changed files when the checkout
            # does not contain both the base and head commits
            # Default: ${{ github.token }}
