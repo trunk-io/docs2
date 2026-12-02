@@ -30,9 +30,9 @@ Leave out a decision whose `falseSkip` is true, or whose `estimate` is null. Sor
 | Figure | Counts a decision when | Meaning |
 | --- | --- | --- |
 | **Actual** | `mode` is `enforced` or `evolving`, and `outcome` is `skipped` | Time Dynamic CI saved. |
-| **Prospective** | `mode` is `learning`, and `outcome` is not `skipped` | Time Dynamic CI would save in Enforced mode. |
+| **Potential** | Actual counts it, or its `outcome` is not `skipped` | Time Dynamic CI would save if every skip took effect. |
 
-In Learning mode every job runs, so Actual is 0. A Learning skip whose job's outcome is `skipped` is not a Prospective saving either: your own CI conditions, such as an `if:` or a paths filter in your workflow, skipped that job already.
+In Learning mode every job runs, so Actual is 0, and Potential is the time Dynamic CI would save in Enforced mode. In Enforced mode, Potential also counts a skip whose job ran anyway because your workflow did not honor it. A Learning skip whose job's outcome is `skipped` is not a Potential saving: your own CI conditions, such as an `if:` or a paths filter in your workflow, skipped that job already.
 
 ## Work out hours and cost
 
