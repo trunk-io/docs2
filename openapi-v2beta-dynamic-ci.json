@@ -835,7 +835,7 @@
                 "type": "null"
               }
             ],
-            "description": "How the model decided. Null unless `decidedBy` is `model`."
+            "description": "How the agent decided. Null unless `decidedBy` is `agent`."
           },
           "outcome": {
             "$ref": "#/components/schemas/DecisionOutcome"
@@ -847,7 +847,7 @@
           },
           "falseSkip": {
             "type": "boolean",
-            "description": "Trunk found the skip wrong: the job failed in its own run, or a merge-queue run that included the skip failed. Only a served or Learning skip that the model decided can be a false skip, never a skip that a rule decided. It can become true hours after the decision.",
+            "description": "Trunk found the skip wrong: the job failed in its own run, or a merge-queue run that included the skip failed. Only a served or Learning skip that the agent decided can be a false skip, never a skip that a rule decided. It can become true hours after the decision.",
             "example": false
           },
           "estimate": {
@@ -859,7 +859,7 @@
                 "type": "null"
               }
             ],
-            "description": "The job's estimated cost, present whatever was decided: it is not a saving by itself. Dynamic CI's time saved counts `durationMs` only for a decision with `decisionKind` `model`, `decision` `skip`, `outcome` `skipped`, `mode` `enforced` or `evolving`, and `falseSkip` false. Null when there is no estimate: the job had no runs to estimate from, or the decision is older than Trunk's stored estimates. A skip with no estimate counts as no time saved."
+            "description": "The job's estimated cost, present whatever was decided: it is not a saving by itself. Dynamic CI's time saved counts `durationMs` only for a decision with `decisionKind` `agent`, `decision` `skip`, `outcome` `skipped`, `mode` `enforced` or `evolving`, and `falseSkip` false. Null when there is no estimate: the job had no runs to estimate from, or the decision is older than Trunk's stored estimates. A skip with no estimate counts as no time saved."
           },
           "links": {
             "$ref": "#/components/schemas/DecisionLinks"
@@ -870,7 +870,7 @@
               "$ref": "#/components/schemas/DecisionSignal"
             },
             "maxItems": 32,
-            "description": "Each signal's vote in the model's decision, ignored signals left out. Present only with `include=signals`. Null unless `decidedBy` is `model`."
+            "description": "Each signal's vote in the agent's decision, ignored signals left out. Present only with `include=signals`. Null unless `decidedBy` is `agent`."
           }
         },
         "required": [
@@ -910,7 +910,7 @@
       "DecisionDecidedBy": {
         "type": "string",
         "enum": [
-          "model",
+          "agent",
           "pathsFilter",
           "draftPullRequest",
           "alwaysRun",
@@ -922,14 +922,14 @@
           "draftPrGate",
           "reviewApprovalGate"
         ],
-        "description": "Which part of Dynamic CI made the decision. `model`: the model decided from its signals. `pathsFilter`: no changed file matched the job's paths filter, so Dynamic CI skipped the job. `draftPullRequest`: the pull request is a draft, so Dynamic CI skipped the job. `alwaysRun` and `alwaysSkip`: the job's policy. `forceOverride`: a person forced the job to run. `requiredNoMergeQueue`: the job is required and the repository has no merge queue, so Dynamic CI ran the job. `runBeforeQueue`: the job must run before the pull request enters the merge queue, so Dynamic CI ran the job. `runBeforeQueueRerun`: a job in a run that Trunk started before the merge queue. `draftPrGate`: the pull request is a draft and the Draft PR gate is on, so Dynamic CI skipped the job. `reviewApprovalGate`: the pull request has no approval yet and the Review approval gate is on, so Dynamic CI skipped the job.",
-        "example": "model"
+        "description": "Which part of Dynamic CI made the decision. `agent`: the agent decided from its signals. `pathsFilter`: no changed file matched the job's paths filter, so Dynamic CI skipped the job. `draftPullRequest`: the pull request is a draft, so Dynamic CI skipped the job. `alwaysRun` and `alwaysSkip`: the job's policy. `forceOverride`: a person forced the job to run. `requiredNoMergeQueue`: the job is required and the repository has no merge queue, so Dynamic CI ran the job. `runBeforeQueue`: the job must run before the pull request enters the merge queue, so Dynamic CI ran the job. `runBeforeQueueRerun`: a job in a run that Trunk started before the merge queue. `draftPrGate`: the pull request is a draft and the Draft PR gate is on, so Dynamic CI skipped the job. `reviewApprovalGate`: the pull request has no approval yet and the Review approval gate is on, so Dynamic CI skipped the job. `model` is a deprecated name for `agent`, accepted in the `decidedBy` filter.",
+        "example": "agent"
       },
       "DecisionKind": {
         "type": "string",
-        "enum": ["model", "rule", "safety", "runBeforeQueueRerun", "gate"],
-        "description": "The kind of `decidedBy`, as the Dynamic CI figures count it. `model`: a model decision. `rule`: a paths filter, a draft pull request, or an Always run or Always skip policy. A rule skip is not a model skip and is never a false skip. `safety`: a force override, a required job with no merge queue, or a job that must run before the merge queue. `runBeforeQueueRerun`: a job in a run that Trunk started before the merge queue. The figures do not count these. `gate`: a gating signal (Draft PR or Review approval) held the job. The figures do not count these either.",
-        "example": "model"
+        "enum": ["agent", "rule", "safety", "runBeforeQueueRerun", "gate"],
+        "description": "The kind of `decidedBy`, as the Dynamic CI figures count it. `agent`: an agentic decision. `rule`: a paths filter, a draft pull request, or an Always run or Always skip policy. A rule skip is not an agentic skip and is never a false skip. `safety`: a force override, a required job with no merge queue, or a job that must run before the merge queue. `runBeforeQueueRerun`: a job in a run that Trunk started before the merge queue. The figures do not count these. `gate`: a gating signal (Draft PR or Review approval) held the job. The figures do not count these either.",
+        "example": "agent"
       },
       "DecisionReason": {
         "type": "string",
@@ -941,7 +941,7 @@
           "weightedVoteSkip",
           "forcedUnprunable"
         ],
-        "description": "How the model decided: a signal forced a run or a skip, too many signals had no data so the job ran, the weighted vote decided, or the workflow cannot remove this matrix variation."
+        "description": "How the agent decided: a signal forced a run or a skip, too many signals had no data so the job ran, the weighted vote decided, or the workflow cannot remove this matrix variation."
       },
       "DecisionOutcome": {
         "type": "string",
@@ -2108,7 +2108,7 @@
         "operationId": "dynamicCi.listDecisions",
         "tags": ["dynamicCi"],
         "summary": "List Dynamic CI's decisions",
-        "description": "**Beta.** This endpoint and its spec can change at any time, without notice. Fetch the spec again at least every 5 minutes (`GET /v2beta/dynamic-ci/openapi.json`), and do not commit a script or integration that depends on this shape.\n\nEvery job decision Dynamic CI made, newest first, as the Decisions page lists them: what Dynamic CI decided, which part of Dynamic CI decided it (the model, a rule or a safety run), and what the job then did. Only a decision that the model made has the model's reason and signal votes. Every repository in the organization unless `owner` and `name` name one, over the last 7 days unless `since` and `until` say otherwise.\n\nA decision can change after it is listed: `outcome` fills in when the job finishes, and `falseSkip` can become true hours later. To keep a copy, read the window again with some overlap and replace each decision by `id`. The cursor holds the window the first page used, so a decision made while you page does not move a page, and a cursor whose window starts more than a day past the 90-day limit is refused.",
+        "description": "**Beta.** This endpoint and its spec can change at any time, without notice. Fetch the spec again at least every 5 minutes (`GET /v2beta/dynamic-ci/openapi.json`), and do not commit a script or integration that depends on this shape.\n\nEvery job decision Dynamic CI made, newest first, as the Decisions page lists them: what Dynamic CI decided, which part of Dynamic CI decided it (the agent, a rule or a safety run), and what the job then did. Only a decision that the agent made has the agent's reason and signal votes. Every repository in the organization unless `owner` and `name` name one, over the last 7 days unless `since` and `until` say otherwise.\n\nA decision can change after it is listed: `outcome` fills in when the job finishes, and `falseSkip` can become true hours later. To keep a copy, read the window again with some overlap and replace each decision by `id`. The cursor holds the window the first page used, so a decision made while you page does not move a page, and a cursor whose window starts more than a day past the 90-day limit is refused.",
         "parameters": [
           {
             "schema": {
@@ -2266,33 +2266,33 @@
           {
             "schema": {
               "type": "string",
-              "description": "Comma-separated; a decision matching any of them is kept. What the job did (`passed`, `failed`, `skipped`), or what that showed about the decision: `falseSkip` (a model skip whose job later failed), `skipNotHonored` (a skip sent in Enforced or Evolving mode whose job ran anyway, as `skipNotHonored` in the response). `skipNotTaken` is a deprecated name for `skipNotHonored`.",
+              "description": "Comma-separated; a decision matching any of them is kept. What the job did (`passed`, `failed`, `skipped`), or what that showed about the decision: `falseSkip` (an agentic skip whose job later failed), `skipNotHonored` (a skip sent in Enforced or Evolving mode whose job ran anyway, as `skipNotHonored` in the response). `skipNotTaken` is a deprecated name for `skipNotHonored`.",
               "example": "falseSkip,skipNotHonored"
             },
             "required": false,
-            "description": "Comma-separated; a decision matching any of them is kept. What the job did (`passed`, `failed`, `skipped`), or what that showed about the decision: `falseSkip` (a model skip whose job later failed), `skipNotHonored` (a skip sent in Enforced or Evolving mode whose job ran anyway, as `skipNotHonored` in the response). `skipNotTaken` is a deprecated name for `skipNotHonored`.",
+            "description": "Comma-separated; a decision matching any of them is kept. What the job did (`passed`, `failed`, `skipped`), or what that showed about the decision: `falseSkip` (an agentic skip whose job later failed), `skipNotHonored` (a skip sent in Enforced or Evolving mode whose job ran anyway, as `skipNotHonored` in the response). `skipNotTaken` is a deprecated name for `skipNotHonored`.",
             "name": "jobOutcome",
             "in": "query"
           },
           {
             "schema": {
               "type": "string",
-              "description": "Comma-separated; a decision that any of them made is kept. The values are those of `decidedBy` in the response.",
+              "description": "Comma-separated; a decision that any of them made is kept. The values are those of `decidedBy` in the response. `model` is a deprecated name for `agent`.",
               "example": "pathsFilter,alwaysSkip"
             },
             "required": false,
-            "description": "Comma-separated; a decision that any of them made is kept. The values are those of `decidedBy` in the response.",
+            "description": "Comma-separated; a decision that any of them made is kept. The values are those of `decidedBy` in the response. `model` is a deprecated name for `agent`.",
             "name": "decidedBy",
             "in": "query"
           },
           {
             "schema": {
               "type": "string",
-              "description": "Comma-separated `<signal>:<run|skip>` pairs; a decision that the model made is kept when every pair holds. Other decisions have no signal votes, so this filter does not keep them.",
+              "description": "Comma-separated `<signal>:<run|skip>` pairs; a decision that the agent made is kept when every pair holds. Other decisions have no signal votes, so this filter does not keep them.",
               "example": "paths-filter:skip"
             },
             "required": false,
-            "description": "Comma-separated `<signal>:<run|skip>` pairs; a decision that the model made is kept when every pair holds. Other decisions have no signal votes, so this filter does not keep them.",
+            "description": "Comma-separated `<signal>:<run|skip>` pairs; a decision that the agent made is kept when every pair holds. Other decisions have no signal votes, so this filter does not keep them.",
             "name": "signalVote",
             "in": "query"
           },
@@ -2337,11 +2337,11 @@
             "schema": {
               "type": "string",
               "enum": ["signals"],
-              "description": "`signals` adds the signal votes of each decision that the model made.",
+              "description": "`signals` adds the signal votes of each decision that the agent made.",
               "example": "signals"
             },
             "required": false,
-            "description": "`signals` adds the signal votes of each decision that the model made.",
+            "description": "`signals` adds the signal votes of each decision that the agent made.",
             "name": "include",
             "in": "query"
           }
