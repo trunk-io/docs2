@@ -1,0 +1,109 @@
+---
+title: "Hold CI on draft pull requests with gating signals"
+sidebarTitle: "Gating signals"
+description: "Use the Draft PR gate to stop Dynamic CI jobs on a draft pull request. Trunk starts the jobs when the pull request is ready for review."
+og:title: "Trunk Dynamic CI gating signals"
+---
+
+A **gate** holds the CI of a pull request until a condition is true. While a
+gate holds a pull request, Dynamic CI skips every job that it decides on that
+pull request. When the gate clears, Trunk starts the jobs again on the same
+commit. You do not have to push.
+
+The **Draft PR** gate holds a pull request while it is a draft. It clears when
+the pull request is ready for review.
+
+<Note>
+  Gating signals are in **beta**. Reach out on [Slack](https://slack.trunk.io) to have them turned on for your organization.
+</Note>
+
+## Prerequisites
+
+- **Dynamic CI on** for the repository. See [Getting started](/dynamic-ci/getting-started).
+- **Both Trunk GitHub apps** on the repository:
+  - The [Trunk app](/setup/integrations/github/trunk-app), with **Actions: read & write**. Trunk gets the draft status of a pull request from this app, and it uses this app to start the jobs again. This is also necessary on Buildkite.
+  - The [Trunk CI app](/setup/integrations/github/trunk-ci), which Dynamic CI needs for all repositories.
+- **An organization admin** to change the setting.
+
+## Turn on the Draft PR gate
+
+1. Open [Dynamic CI](https://app.trunk.io/dynamic-ci) in the Trunk web app.
+2. Go to **Configuration → Mode** and select the repository.
+3. In **Gating signals**, turn on **Draft PR**.
+4. Click the confirmation.
+
+If the Trunk app does not have access to the repository, Trunk does not turn on
+the gate. Install the Trunk app on the repository, then try again.
+
+To turn off the gate, turn off **Draft PR**. Trunk does not ask you to confirm.
+
+## What the gate does
+
+| Mode | While the pull request is a draft | When the pull request is ready for review |
+| --- | --- | --- |
+| **Enforced** | Dynamic CI skips every job that it decides. This includes jobs set to **Always run**. | Trunk reruns the workflow on the head commit. Dynamic CI then decides each job as usual. |
+| **Learning** | Every job runs. Dynamic CI records that the gate would skip the jobs. | Dynamic CI records what it would decide for the same run without the gate. Nothing runs again. |
+
+A pull request on the [allow list](/dynamic-ci/configuration/mode#allow-list)
+of a Learning repository gets the Enforced behavior.
+
+The gate does not apply in these conditions:
+
+- **Force Run.** A job that you [force](/dynamic-ci/force-run) runs while the gate holds the pull request. To run it now, click **Run N jobs now**.
+- **The merge queue.** When you submit a pull request to the merge queue, its gates clear, also for a draft. [Run Before Queue](/dynamic-ci/run-before-queue) runs as usual. If the pull request leaves the queue, the gate applies to the next runs again.
+- **Merge queue runs.** Dynamic CI never holds a job in the merge queue.
+- **Missing information.** If Trunk cannot read the draft status of a pull request, the gate does not hold it, and every job runs.
+
+### How Trunk starts the jobs
+
+When the gate clears, Trunk starts the jobs on the head commit:
+
+- Trunk waits for runs on the head commit that are in progress. It does not cancel them.
+- Trunk reruns the newest pull request run of the workflow. GitHub cannot start only the skipped jobs, so jobs that Dynamic CI does not decide also run again.
+- If you push a new commit before Trunk starts the jobs, Trunk does not start them. The new commit runs its CI with the gate clear.
+- If the pull request is closed or merged, Trunk does not start the jobs.
+
+<Warning>
+  On Buildkite, Trunk does not start the jobs again when the gate clears. To run the jobs, push a commit, or [force](/dynamic-ci/force-run#trunk-web-app) the jobs.
+</Warning>
+
+## What you see
+
+| Where | While the gate holds the pull request | If Trunk cannot start the jobs |
+| --- | --- | --- |
+| **Dynamic CI step in the CI log** | **Jobs are skipped: the Draft PR gate holds this pull request until it is ready for review.** | Nothing new. |
+| **Browser extension**, on the pull request checks | **Draft PR: CI starts when the PR is ready for review or submitted to the merge queue.** | **Could not start** and the reason. |
+| **Decisions page** in the Trunk web app | Each held job, with **Draft PR** as the reason. | **Could not start** and the reason, on the held jobs. |
+
+When Trunk starts the jobs, the new run shows on the Decisions page as a new
+decision for the same commit.
+
+Trunk does not add a check to the pull request when it cannot start the jobs.
+
+## If Trunk cannot start the jobs
+
+These are the usual causes:
+
+- **The Trunk app does not have Actions: read & write.** The repository also shows on the **Issues** tab of Dynamic CI.
+- **GitHub does not let Trunk rerun the workflow.** For example, the run is too old, or it has too many attempts.
+- **The workflow did not run on the head commit for the pull request.**
+- **GitHub refused or delayed the rerun for one hour.**
+- **A run on the head commit did not finish in 24 hours.**
+
+To start the jobs, do one of these:
+
+- **Push a commit.** The push runs CI with the gate clear.
+- **Force the jobs and rerun.** [Force Run](/dynamic-ci/force-run) the jobs, then click **Run N jobs now**.
+- **Rerun the workflow** in GitHub.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Mode" icon="sliders" href="/dynamic-ci/configuration/mode">
+    Learning and Enforced modes, and the allow list.
+  </Card>
+
+  <Card title="Force Run" icon="circle-play" href="/dynamic-ci/force-run">
+    Run a job while a gate holds the pull request.
+  </Card>
+</CardGroup>
