@@ -1,0 +1,17 @@
+---
+title: "Dynamic CI: Paths filters, forced runs and decisions in the beta API"
+description: "Read and set paths filters in bulk, force jobs to run on a pull request, and list every decision Dynamic CI made through the v2beta API."
+date: 2026-12-03
+category: Dynamic CI
+type: new-feature
+---
+
+**You can now manage Dynamic CI from scripts and agents with the beta API.** These endpoints are in beta and can change without notice, so don't build a lasting integration on them yet.
+
+### New features
+
+- **Paths filters in bulk.** [List a repository's paths filters](/api/beta/dynamic-ci/dynamicci/list-a-repositorys-paths-filters) with the jobs each one gates, and [set or clear filters on up to 500 jobs](/api/beta/dynamic-ci/dynamicci/set-or-clear-paths-filters-on-jobs) in one request. Each filter applies to pull requests and the merge queue. Setting filters needs the **Update Dynamic CI settings** API key permission.
+- **Force jobs to run.** [List the jobs Dynamic CI sees](/api/beta/dynamic-ci/dynamicci/list-the-jobs-dynamic-ci-sees) on a pull request, then [replace the pull request's force overrides](/api/beta/dynamic-ci/dynamicci/replace-a-pull-requests-force-overrides) so those jobs run whatever the signals say. The list you send replaces the current one. Forces apply the next time Dynamic CI plans the pull request. This needs the **Force CI jobs to run** permission.
+- **Decisions.** [List Dynamic CI's decisions](/api/beta/dynamic-ci/dynamicci/list-dynamic-cis-decisions), newest first, with what was decided, who decided it and what the job then did. Use it to [audit your savings](/dynamic-ci/audit-savings).
+
+See the [API reference](/api) for authentication and rate limits.
