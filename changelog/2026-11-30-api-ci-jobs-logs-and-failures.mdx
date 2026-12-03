@@ -1,0 +1,24 @@
+---
+title: "API: Read CI jobs, logs and failures"
+description: "Read a pull request's CI jobs, workflow runs, logs, annotations and failure clusters through the v2 API."
+date: 2026-11-30
+category: Web App
+type: new-feature
+---
+
+**You can now read a pull request's CI results from the v2 API, down to the failing log lines.**
+
+### New features
+
+- **CI on a pull request.** [Get a pull request](/api/pullrequests/get-a-pull-request) now returns its head commit's CI jobs, counted, with links to the full lists. [List the commits that ran CI](/api/pullrequests/list-the-commits-that-ran-ci-on-a-pull-request) to see every commit's jobs and workflow runs.
+- **Jobs and workflow runs.** [List the CI jobs](/api/cijobs/list-the-ci-jobs-on-a-commit) or [workflow runs](/api/ciworkflowruns/list-the-ci-workflow-runs-on-a-commit) on a commit. Each matrix leg is its own job, and a re-run folds into the job it re-ran. A failed job includes its failing step, the AI analysis and a log excerpt.
+- **Logs.** [Read a job's log lines](/api/cijobs/list-a-ci-jobs-log-lines), or only the failing lines. This needs the new **Read CI logs** API key permission. Trunk keeps logs for 30 days.
+- **Annotations.** [List a failed job's check-run annotations](/api/cijobs/list-a-ci-jobs-check-run-annotations) when no log step explains the failure, such as a disconnected runner.
+- **Failure clusters.** [Get a failure cluster](/api/cifailureclusters/get-a-ci-failure-cluster) to see how often the same failure happened and its analysis.
+
+### Updates
+
+- **Poll less.** Send the last `ETag` in `If-None-Match` to get `304` when nothing changed, or `updatedAfter` to read only the jobs that changed.
+- **Look up repositories and pull requests.** [Resolve a repository](/api/repositories/resolve-a-repository-by-its-provider-url) by its URL, and [resolve pull requests](/api/pullrequests/resolve-pull-requests-by-repository-coordinates) by number or branch.
+
+See the [API reference](/api) for all v2 endpoints.
