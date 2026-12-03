@@ -1,0 +1,16 @@
+---
+title: "Dynamic CI: Enforced mode pauses without a Buildkite API key"
+description: "On a Buildkite pipeline, Enforced mode now pauses and runs every job until Trunk has a working Buildkite API key, and the v2 API tells you why."
+date: 2026-12-03
+category: Dynamic CI
+type: update
+---
+
+**Dynamic CI now tells you when a missing Buildkite API key is stopping it from skipping jobs.**
+
+### Updates
+
+- **Enforced mode needs a working Buildkite API key.** Buildkite does not report jobs that did not run, so Trunk needs the key to see which jobs Dynamic CI skipped. If your Buildkite organization has no working key, Enforced mode pauses on its pipelines and every job runs. The mode stays Enforced. Dynamic CI skips jobs again once you connect a key in [Settings → Buildkite](https://app.trunk.io/settings/organization/buildkite). See [Get started](/dynamic-ci/getting-started).
+- **New plan notice in the v2 API.** While Enforced mode is paused this way, [Generate a CI skip plan for a Buildkite pipeline](/api/dynamicci/generate-a-ci-skip-plan-for-a-buildkite-pipeline) returns the notice code `BUILDKITE_API_KEY_REQUIRED`. Each job's summary still shows the recommendation it would have received.
+
+See the [API reference](/api) for all v2 endpoints.
