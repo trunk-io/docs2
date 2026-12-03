@@ -1,0 +1,21 @@
+---
+title: "Dynamic CI: Works with your existing job selection"
+description: "Ask Dynamic CI only about the jobs your workflow or pipeline keeps, and see which skips count as savings."
+date: 2026-12-02
+category: Dynamic CI
+type: update
+---
+
+**Dynamic CI now fits on top of the job selection you already have, and its savings count only the skips it made.**
+
+### New features
+
+- **Ask only about the jobs you keep on GitHub Actions.** If your workflow already selects jobs with its own conditions, pass the jobs it keeps in the `job-keys` input. An empty `job-keys` means every job. See [If your workflow already selects jobs](/dynamic-ci/getting-started/github-actions#if-your-workflow-already-selects-jobs) and the [action reference](/dynamic-ci/dynamic-ci-action-reference).
+- **Ask only about the steps you keep on Buildkite.** Export the kept step keys as `BUILDKITE_PLUGIN_DYNAMIC_CI_ONLY_KEYS` before the filter runs. Steps your pipeline generator leaves out are never asked about. See [If your pipeline already selects steps](/dynamic-ci/getting-started/buildkite#if-your-pipeline-already-selects-steps).
+
+### Updates
+
+- **Path filters are rules.** When a change touches none of a job's path filters, Dynamic CI skips the job without consulting its model. These rule skips are free. See [How filters affect a decision](/dynamic-ci/configuration/path-filters#how-filters-affect-a-decision).
+- **Savings count model skips only.** Skips from path filters, job schedules and Force Run show beside the model's skips but never count as CI hours or cost saved. See [What counts as savings](/dynamic-ci#what-counts-as-savings).
+- **Exclude patterns and limits.** A path filter pattern that starts with `!` excludes the files it matches. Each job's filter holds up to 64 patterns and 64 `!` patterns, each up to 256 characters. See [Path filters](/dynamic-ci/configuration/path-filters).
+- **Moving your paths filters into Trunk.** Learning mode skips nothing, rule skips included, so keep your workflow's own conditions until the repository is Enforced. See [Move your paths filters from your workflow](/dynamic-ci/configuration/path-filters#move-your-paths-filters-from-your-workflow) and the [FAQ](/dynamic-ci/faq).
