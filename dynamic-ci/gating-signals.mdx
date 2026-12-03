@@ -11,7 +11,7 @@ pull request. When the gate clears, Trunk starts the jobs again on the same
 commit. You do not have to push.
 
 The **Draft PR** gate holds a pull request while it is a draft. It clears when
-the pull request is ready for review.
+the pull request is ready for review, or when you submit it to the merge queue.
 
 <Note>
   Gating signals are in **beta**. Reach out on [Slack](https://slack.trunk.io) to have them turned on for your organization.
@@ -21,7 +21,7 @@ the pull request is ready for review.
 
 - **Dynamic CI on** for the repository. See [Getting started](/dynamic-ci/getting-started).
 - **Both Trunk GitHub apps** on the repository:
-  - The [Trunk app](/setup/integrations/github/trunk-app), with **Actions: read & write**. Trunk gets the draft status of a pull request from this app, and it uses this app to start the jobs again. This is also necessary on Buildkite.
+  - The [Trunk app](/setup/integrations/github/trunk-app), with **Actions: read & write**. Trunk gets the draft status of a pull request from this app, and it uses this app to start the jobs again on GitHub Actions. Buildkite repositories also need the Trunk app, for the draft status.
   - The [Trunk CI app](/setup/integrations/github/trunk-ci), which Dynamic CI needs for all repositories.
 - **An organization admin** to change the setting.
 
@@ -71,7 +71,7 @@ When the gate clears, Trunk starts the jobs on the head commit:
 
 | Where | While the gate holds the pull request | If Trunk cannot start the jobs |
 | --- | --- | --- |
-| **Dynamic CI step in the CI log** | **Jobs are skipped: the Draft PR gate holds this pull request until it is ready for review.** | Nothing new. |
+| **Dynamic CI step in the CI log** | **Jobs are skipped: the Draft PR gate holds this pull request until it is ready for review. Submitting it to the merge queue clears every gate.** | Nothing new. |
 | **Browser extension**, on the pull request checks | **Draft PR: CI starts when the PR is ready for review or submitted to the merge queue.** | **Could not start** and the reason. |
 | **Decisions page** in the Trunk web app | Each held job, with **Draft PR** as the reason. | **Could not start** and the reason, on the held jobs. |
 
@@ -84,7 +84,7 @@ Trunk does not add a check to the pull request when it cannot start the jobs.
 
 These are the usual causes:
 
-- **The Trunk app does not have Actions: read & write.** The repository also shows on the **Issues** tab of Dynamic CI.
+- **The Trunk app does not have Actions: read & write.**
 - **GitHub does not let Trunk rerun the workflow.** For example, the run is too old, or it has too many attempts.
 - **The workflow did not run on the head commit for the pull request.**
 - **GitHub refused or delayed the rerun for one hour.**
