@@ -861,6 +861,25 @@
             ],
             "description": "The job's estimated cost, present whatever was decided: it is not a saving by itself. Dynamic CI's time saved counts `durationMs` only for a decision with `decisionKind` `agent`, `decision` `skip`, `outcome` `skipped`, `mode` `enforced` or `evolving`, and `falseSkip` false. Null when there is no estimate: the job had no runs to estimate from, or the decision is older than Trunk's stored estimates. A skip with no estimate counts as no time saved."
           },
+          "gates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DecisionGate"
+            },
+            "maxItems": 2,
+            "description": "Every gate that was active when Dynamic CI decided. `decidedBy` names only the first. Empty when no gate was active."
+          },
+          "couldNotStart": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DecisionCouldNotStart"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Present on a gate's decision when its release could not start CI again. Null otherwise."
+          },
           "links": {
             "$ref": "#/components/schemas/DecisionLinks"
           },
@@ -894,13 +913,15 @@
           "skipNotHonored",
           "falseSkip",
           "estimate",
+          "gates",
+          "couldNotStart",
           "links"
         ]
       },
       "DecisionLane": {
         "type": "string",
-        "enum": ["pullRequest", "mergeQueue", "runBeforeQueue"],
-        "description": "Where the job ran: a pull request's CI, a merge-queue test run, or a run Trunk started before the pull request entered the queue."
+        "enum": ["pullRequest", "mergeQueue", "runBeforeQueue", "gateCleared"],
+        "description": "Where the job ran: a pull request's CI, a merge-queue test run, or a run Trunk started before the pull request entered the queue. `gateCleared` is a Learning decision that Dynamic CI recorded on the commit when its gates cleared: what it would decide for the gated run with no gate. The figures do not count these."
       },
       "DecisionMode": {
         "type": "string",
@@ -964,6 +985,23 @@
         },
         "required": ["durationMs", "legCount"],
         "description": "What running the job costs, as Dynamic CI estimated it when it decided, from the job's own runs (the variation's runs, for a decision per matrix variation). Recorded with the decision and never recomputed."
+      },
+      "DecisionGate": {
+        "type": "string",
+        "enum": ["draftPr", "reviewApproval"],
+        "description": "A gating signal: the pull request is a draft (`draftPr`), or it has no approval (`reviewApproval`)."
+      },
+      "DecisionCouldNotStart": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": ["string", "null"],
+            "description": "Why Trunk could not start the jobs, as Run Before Queue names its reasons (`setup`, `rerun_refused`, `in_flight_timeout`, …). New values can arrive. Null when no reason was recorded.",
+            "example": "rerun_refused"
+          }
+        },
+        "required": ["reason"],
+        "description": "The gates cleared, but Trunk could not start the gated jobs again on this commit. Run the workflow again, or push a commit."
       },
       "DecisionLinks": {
         "type": "object",
