@@ -1,0 +1,22 @@
+---
+title: "Dynamic CI: Run Before Queue on any commit, rule skips and savings audits"
+description: "Run a job once per pull request before it enters the queue, skip jobs with paths filters as free rule skips, ask Dynamic CI only about the jobs you keep, and audit savings with the Decisions API."
+date: 2026-12-04
+category: Dynamic CI
+type: new-feature
+---
+
+**Skip more aggressively and still trust every number Dynamic CI reports.**
+
+### New features
+
+- **Run Before Queue: On any commit.** Set a job's **Run Before Queue** to **On any commit**, and Trunk runs it before the pull request enters the queue only if it hasn't already passed on a commit of the pull request. Use it for jobs that need to pass once, such as an AI code review or a Docker build, or as a safety check for narrow paths filters and **Always Skip**. See [Run Before Queue](/dynamic-ci/run-before-queue#use-on-any-commit-as-a-safety-check).
+- **Ask only about the jobs you keep.** If your workflow already selects jobs on its own conditions, pass only the jobs it keeps with the action's new `job-keys` input, or `BUILDKITE_PLUGIN_DYNAMIC_CI_ONLY_KEYS` on Buildkite plugin v0.1.11. See [GitHub Actions](/dynamic-ci/getting-started/github-actions#if-your-workflow-already-selects-jobs) and [Buildkite](/dynamic-ci/getting-started/buildkite#if-your-pipeline-already-selects-steps).
+- **Audit savings.** Measure the CI hours and dollars Dynamic CI saved, or would save in Learning mode, from the Decisions API. See [Audit savings](/dynamic-ci/audit-savings).
+
+### Updates
+
+- **Paths filters are rules.** When a change touches none of a job's paths filters, Dynamic CI skips the job without asking its model. These rule skips are free and never count as savings. See [What counts as savings](/dynamic-ci#what-counts-as-savings).
+- **Exclude files from a filter.** Start a pattern with `!` to exclude the files it matches. See [Path filters](/dynamic-ci/configuration/path-filters).
+- **Decisions API (beta).** Each decision now lists its active gates, such as a draft pull request or a missing approval. `decidedBy` value `model` is now `agent`, and outcome `skipNotTaken` is now `skipNotHonored`. The old names still work as filters. See [List Dynamic CI's decisions](/api/beta/dynamic-ci/dynamicci/list-dynamic-cis-decisions).
+
