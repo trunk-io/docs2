@@ -22,7 +22,7 @@ commit** is not started if it already passed on a commit of the pull request.
 - **Dynamic CI on** for the repository: **Enforced**, or **Learning** with the pull request on the [allow list](/dynamic-ci/configuration/mode#allow-list). In Learning mode, a pull request that isn't on the allow list enters the queue without Run Before Queue.
 - **GitHub Actions:** the [Trunk app](/setup/integrations/github/trunk-app) installed with **Actions: read & write**, and `trunk-io/dynamic-ci@v1`.
 - **Buildkite:**
-  - A Buildkite API token in [Buildkite settings](https://app.trunk.io/settings/organization/buildkite) with the scopes in [the Buildkite setup](/dynamic-ci/getting-started/buildkite). If you connected Buildkite before, reconnect with a new token that has them.
+  - A Buildkite API token in [Buildkite settings](https://app.trunk.io/settings/organization/buildkite) with the scopes in [the Buildkite setup](/dynamic-ci/getting-started/buildkite).
   - The Dynamic CI plugin v0.1.10 or later.
 - **The job's setting.** In [Configuration → Jobs](/dynamic-ci/configuration/jobs#run-before-queue), set **Run Before Queue** to **On the head commit** or **On any commit**.
 
@@ -35,7 +35,7 @@ commit** is not started if it already passed on a commit of the pull request.
 ## Use On any commit as a safety check
 
 Use **On the head commit** for a job whose result depends on the exact code that
-enters the queue, such as tests.
+enters the queue, such as lightweight freshness checks.
 
 Use **On any commit** as insurance for a more aggressive skip configuration. You
 can let Dynamic CI skip a job on most pushes, with narrow
@@ -65,77 +65,9 @@ pull request's branch, such as a trigger step's child build or a build started
 from the API or the UI, when the pipeline's **Prefix third-party fork branch
 names** setting is on.
 
-## Run the Dynamic CI gate once, ahead of every job
-
-Run Before Queue supports only the fan-out gate: one Dynamic CI job (GitHub
-Actions) or upload step (Buildkite) ahead of the others, whose plan request
-covers every job. This is the setup the
-[getting started](/dynamic-ci/getting-started) pages describe.
-
-A gate step inside each job is not supported. On Buildkite, that is the
-plugin's `mode: step`.
-
-<Tabs>
-  <Tab title="GitHub Actions">
-    ```yaml
-    jobs:
-      dynamic-ci:
-        runs-on: ubuntu-latest
-        outputs:
-          build: ${{ steps.dynamic-ci.outputs.build }}
-          integration-tests: ${{ steps.dynamic-ci.outputs.integration-tests }}
-        steps:
-          - uses: actions/checkout@v7
-            with:
-              clean: false
-          - id: dynamic-ci
-            uses: trunk-io/dynamic-ci@v1
-            with:
-              token: ${{ secrets.TRUNK_API_TOKEN }}
-
-      build:
-        needs: [dynamic-ci]
-        if: >-
-          !cancelled() &&
-          needs.dynamic-ci.outputs.build != 'false'
-        runs-on: ubuntu-latest
-        steps:
-          - run: make build
-
-      integration-tests:
-        needs: [dynamic-ci, build]
-        if: >-
-          !cancelled() &&
-          needs.dynamic-ci.outputs.integration-tests != 'false'
-        runs-on: ubuntu-latest
-        steps:
-          - run: make integration-test
-    ```
-
-    Every job that reads the gate's output must list `dynamic-ci` in `needs:`.
-    A job that doesn't is never skipped, so it runs again in every rerun Trunk
-    starts.
-  </Tab>
-
-  <Tab title="Buildkite">
-    ```yaml
-    steps:
-      - label: ":pipeline: upload"
-        secrets:
-          - TRUNK_API_TOKEN
-        command: |
-          cat .buildkite/pipeline.yml \
-            | trunk-dynamic-ci-filter \
-            | buildkite-agent pipeline upload
-        plugins:
-          - trunk-io/dynamic-ci#v0.1.11:
-              token-env: TRUNK_API_TOKEN
-    ```
-
-    Give every step a `key:`. A step without one is never skipped, so it runs
-    again in every build Trunk creates.
-  </Tab>
-</Tabs>
+<Note>
+  Run Before Queue needs the Dynamic CI job (GitHub Actions) or upload step (Buildkite) from [getting started](/dynamic-ci/getting-started). The Buildkite plugin's `mode: step` is not supported.
+</Note>
 
 ## How Trunk runs the jobs
 
