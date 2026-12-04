@@ -116,6 +116,39 @@ stubs. Don't add pages for them. The Flaky Tests migration guide
   `/api/v1/...`) is a generated endpoint page with no `.mdx` file. The check
   accepts it without looking for a file.
 
+## Agent setup prompts
+
+`dynamic-ci/setup.mdx` and `runners/setup.mdx` are prompts a customer gives
+their own coding agent. The agent fetches them, signed out, as markdown:
+`https://docs.trunk.io/dynamic-ci/setup.md` and
+`https://docs.trunk.io/runners/setup.md`. Each is `hidden: true` and not in
+`docs.json`. Do not move or rename them: the Trunk app and the Dynamic CI
+Getting started page give these URLs to customers. They moved here from
+trunk2 (TRUNK-24915); this is now the only copy.
+
+- Static files in this repo are not public (they go through the sign-in), so
+  a prompt must be a page. Its `.md` export is the prompt.
+- The title is the frontmatter `title`; the body has no `#` heading.
+- Write to the customer's agent, in the order it acts: reply first with
+  questions, then access, edits, checks, pull request, report. End with the
+  agent opening a pull request.
+- State only what the docs and the published action already promise. A prompt
+  that runs ahead of a release breaks a customer's CI. Where public sources
+  disagree, follow what the service does (trunk2
+  `docs/trd/dynamic-ci-configuration.md`).
+- The agent has no Trunk session. App links are for the user; the agent
+  fetches only docs links. Write app links with no org slug
+  (`https://app.trunk.io/dynamic-ci/...`). Link docs pages by their `.md` URL.
+- Every Dynamic CI YAML example must pass the setup checks in trunk2
+  `rs/crates/github-actions-parser` (`dynamic_ci.rs`, `matrix_wiring.rs`).
+  When the action's inputs, outputs or wiring rules change, update the prompt
+  with the docs.
+- Runners prompt decisions (Eli Schleifer, 2026-11-21/22): the shadow run is a
+  new workflow file beside each existing one (`ci.trunk-shadow.yml`), never
+  copied jobs; only x86-64 Linux jobs are supported; labels set no `memory`
+  (only a job that fails for memory adds `..memory=high`); no rollback switch
+  (revert the pull request, or delete the shadow files).
+
 ## Gated sections
 
 Workspaces is restricted per page with `groups:` frontmatter (`["firewatch"]`).
