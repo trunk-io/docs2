@@ -1,0 +1,19 @@
+---
+title: "Runners: Go build cache"
+description: "Trunk Runners can keep Go build results in the shared cache, so later jobs compile only the packages that changed."
+date: 2026-12-04
+category: Runners
+type: new-feature
+---
+
+**Go builds on Trunk Runners can now reuse results from earlier jobs.**
+
+### New features
+
+- **Shared Go build cache.** Results of `go build`, `go test` and `go vet` go into the Trunk shared cache. A later job reads them, and Go compiles only the packages that changed.
+- **Turn it on per organization or repository.** The Go cache is off by default. An admin turns it on in the **Shared cache** tab on the **Runners** page. It needs Go 1.24 or later.
+- **Docker steps.** Your own `docker run` steps can use the cache too. Container jobs and Docker actions build with their local cache only.
+- **golangci-lint.** golangci-lint can keep its analysis cache in the shared cache through `GOLANGCI_LINT_CACHEPROG`.
+- **Safe by default.** A cache problem never stops the build. A failed or slow read counts as a miss, and Go compiles the package.
+
+See [Go build cache](/runners/cache/go) to get started, and [Cache settings](/runners/cache/settings) for branch rules.
