@@ -1,0 +1,27 @@
+---
+title: "Dynamic CI: Run Before Queue on any commit, and your own job selection"
+description: "Run a skipped job before the merge queue only if it hasn't passed on the pull request, ask Dynamic CI only about the jobs your workflow keeps, and see gates in the Decisions API."
+date: 2026-12-04
+category: Dynamic CI
+type: new-feature
+---
+
+**You can now skip jobs more aggressively and still have them run once before the merge queue.**
+
+### New features
+
+- **Run Before Queue: On any commit.** Set a job's **Run Before Queue** to **On any commit** in [Configuration → Jobs](/dynamic-ci/configuration/jobs#run-before-queue). Trunk runs the job on the head commit only if it hasn't already passed on a commit of the pull request. Use it as a safety net for narrow path filters or **Always Skip**. See [Use On any commit as a safety check](/dynamic-ci/run-before-queue#use-on-any-commit-as-a-safety-check).
+- **Keep your own job selection.** If your workflow already skips jobs on its own conditions, ask Dynamic CI only about the jobs it keeps. On GitHub Actions, pass them in the action's `job-keys` input. On Buildkite, export `BUILDKITE_PLUGIN_DYNAMIC_CI_ONLY_KEYS`. See [GitHub Actions](/dynamic-ci/getting-started/github-actions#if-your-workflow-already-selects-jobs) and [Buildkite](/dynamic-ci/getting-started/buildkite#if-your-pipeline-already-selects-steps).
+- **Gates in the Decisions API (beta).** Each decision in the [Decisions endpoint](/api/beta/dynamic-ci/dynamicci/list-dynamic-cis-decisions) now lists every active gate (draft pull request or missing approval). It also says when Trunk couldn't restart CI after the gates cleared, and why.
+
+### Updates
+
+- **"Agent" replaces "model" in the Decisions API.** `decidedBy` and `decisionKind` now return `agent`. `model` still works as a filter value but is deprecated.
+- **`skipNotHonored` replaces `skipNotTaken`.** The outcome filter now uses `skipNotHonored` for a skip sent in Enforced or Evolving mode whose job ran anyway. `skipNotTaken` is deprecated. The flag no longer clears 24 hours after the decision.
+- **Buildkite API key required for Enforced mode.** If Trunk has no working Buildkite API key for a pipeline's Buildkite organization, Enforced mode pauses on that pipeline. The plan is served as in Learning mode with the new `BUILDKITE_API_KEY_REQUIRED` reason. See [Generate a CI skip plan for a Buildkite pipeline](/api/dynamicci/generate-a-ci-skip-plan-for-a-buildkite-pipeline).
+- **Buildkite plugin v0.1.11.** The [Buildkite guide](/dynamic-ci/getting-started/buildkite) now uses `trunk-io/dynamic-ci#v0.1.11`.
+- **Audit your savings.** A new guide shows how to [measure Dynamic CI savings with the Decisions API](/dynamic-ci/audit-savings).
+
+### Bug fixes
+
+- **Learning mode allow list on Buildkite.** Buildkite reports a build's creator by display name, not login. Trunk now matches the allow list against the pull request's author instead. A build with no pull request number can't match the allow list.
