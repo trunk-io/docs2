@@ -25,7 +25,8 @@ jobs:
       - uses: actions/checkout@v7
         with:
           clean: false
-      - uses: trunk-io/dynamic-ci@v1
+      - id: dynamic-ci
+        uses: trunk-io/dynamic-ci@v1
         with:
            # A Trunk API key with the Generate Dynamic CI plans permission.
            # Create one at https://app.trunk.io/settings/developer/api-tokens.
@@ -76,7 +77,7 @@ The action is built so a problem never causes a job to be skipped by mistake. It
 
 ## Checkout
 
-The action compares the pull request's base and head commits to find the changed files.`actions/checkout` with `clean: false` is enough. When the checkout does not contain both commits, the action falls back to `github-token` to read the changed files.
+The action compares the pull request's base and head commits to find the changed files. `actions/checkout` with `clean: false` is enough. When the checkout does not contain both commits, the action falls back to `github-token` to read the changed files.
 
 ## Versioning
 
