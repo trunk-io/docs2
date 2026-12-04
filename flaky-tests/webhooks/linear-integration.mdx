@@ -171,7 +171,7 @@ Transformations are custom code snippets you can write to customize the Linear i
 
 1. In the endpoint configuration view, navigate to the **Advanced** tab. Under **Transformation**, toggle the **Enabled** switch.
 2. Click **Edit transformation** to update your transformation code, and click **Save** to update the transformation.
-3. You can test the transformation by selecting the `v2.test_case.status_changed` payload and clicking **Run Test**. This will test the transformation but not send a message. You will learn to send a test message[ in step 6](./linear-integration#6-test-your-webhook).
+3. You can test the transformation by selecting the `v2.test_case.status_changed` payload and clicking **Run Test**. This will test the transformation but not send a message. You will learn to send a test message [in step 6](./linear-integration#6-test-your-webhook).
 
 The generated webhook template contains several configurable constants out of the box:
 
@@ -181,7 +181,7 @@ The generated webhook template contains several configurable constants out of th
 | `LINEAR_PROJECT_ID` | **(Optional)** The Linear project ID assigned to new issues. [Learn more about finding your project ID](#project-id). |
 | `LINEAR_LABEL_IDS` | (**Optional)** Array of label IDs assigned to new issues. [Learn about finding your label IDs](#label-id). |
 
-Here is the provided transformation for context. You can customize your Linear Issues integration by following the[ Linear API](https://studio.apollographql.com/public/Linear-API/variant/current/schema/reference) and [Svix transformations](https://docs.svix.com/transformations#using-transformations) documentation.
+Here is the provided transformation for context. You can customize your Linear Issues integration by following the [Linear API](https://studio.apollographql.com/public/Linear-API/variant/current/schema/reference) and [Svix transformations](https://docs.svix.com/transformations#using-transformations) documentation.
 
 <Info>
 The default transformation only creates issues when `new_status === "FLAKY"`. If you also want to create issues for tests marked as **Broken** (consistently failing at a high rate), update the filter condition. For example, change `new_status !== "FLAKY"` to `new_status !== "FLAKY" && new_status !== "BROKEN"` to handle both statuses.
