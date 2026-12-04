@@ -28,7 +28,7 @@ When Trunk support turns on directory sync, Trunk cancels the pending invitation
 - Trunk applies your directory as it is. If a mistake in your IdP setup removes people from the Trunk app, Trunk removes them from your organization. To fix this, correct the setup in your IdP.
 
 <Warning>
-5 minutes after the first person gets to Trunk from your directory, Trunk removes every member that your directory does not include. This includes service accounts and contractors that exist only in Trunk, and members whose email is not on a verified domain. A pilot group of one person starts the 5 minutes too, so assign everyone who must keep access before or with your first group.
+5 minutes after the first person gets to Trunk from your directory, Trunk removes every member that your directory does not include. This includes service accounts and contractors that exist only in Trunk, and members whose email is not on a verified domain. A pilot group of one person starts the 5 minutes too. So do not assign some people first and the others later: assign everyone who must keep access at the same time.
 </Warning>
 
 ## Set up directory sync
@@ -36,19 +36,16 @@ When Trunk support turns on directory sync, Trunk cancels the pending invitation
 Do these steps in this order. Your directory connects when the first person gets to Trunk, and Trunk starts to apply it then.
 
 <Steps>
-<Step title="Open the setup link">
-Open the directory setup link from Trunk support, and follow the steps to connect your IdP to Trunk.
+<Step title="Connect your directory">
+Open the directory setup link from Trunk support, and follow the steps to connect your IdP to Trunk. Do not map groups yet: the group mapping step shows no groups until people get to Trunk.
 </Step>
-<Step title="Assign yourself in an Admin group">
-In your IdP, make a group for the people who administer Trunk, and put yourself in it. Assign that group to the Trunk app.
-
-The group mapping step shows no groups until the first person gets to Trunk, so this step comes before you map groups.
+<Step title="Assign every group at the same time">
+In your IdP, put the people who administer Trunk, yourself included, in one group. Then assign that group and every other group whose people use Trunk to the Trunk app, all at the same time. Assign only these people: everyone that you assign becomes a member of your Trunk organization.
 </Step>
 <Step title="Map groups to roles">
-In the setup, map your Admin group to the **Admin** role, and your other groups to the **Member** role. If a person is in groups that map to Admin and to Member, they get Admin.
-</Step>
-<Step title="Assign everyone else">
-Assign the other people who use Trunk to the Trunk app. Assign only these people: everyone that you assign becomes a member of your Trunk organization. Trunk adds them and gives them their roles in a minute or two.
+Open the setup link again. When your groups show, map your Admin group to the **Admin** role, and your other groups to the **Member** role. If a person is in groups that map to Admin and to Member, they get Admin.
+
+Until you map the groups, Trunk gives everyone the Member role, so your Admins are Members for those minutes. After you map the groups, Trunk gives everyone their role in a minute or two.
 </Step>
 </Steps>
 
