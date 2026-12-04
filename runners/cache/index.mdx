@@ -15,7 +15,7 @@ Trunk Runners provides support for the following cache services. Caching is enab
 | Bazel           | Yes           | Sets the shared cache as Bazel's remote cache.                           |
 | sccache         | No            | Builds Rust code through `sccache`, with the shared cache as storage.    |
 | Nix             | No            | Adds the shared cache as a Nix binary cache, and uploads what you build. |
-| Go              | No            | Sets `GOCACHEPROG`, so Go reads and writes build results in the shared cache. See [Go build cache](/runners/cache/go). |
+| Go              | No            | Sets `GOCACHEPROG`. Go then reads and writes its build results in the shared cache. See [Go build cache](/runners/cache/go). |
 
 Cache configuration requires admin privileges. See [Cache settings](/runners/cache/settings) for more options.
 
@@ -50,10 +50,9 @@ The default Trunk runner image does not include Nix. Install it with a
 ### Go
 
 When the Go cache is on, Trunk sets `GOCACHEPROG` and `TRUNK_GOCACHEPROG_URL` for
-steps on the runner host. You need Go 1.24 or later. A job that runs in a
-container (`container:`) or a Docker action builds without the Go cache. See
-[Go build cache](/runners/cache/go) for the variables, Docker steps and
-golangci-lint.
+steps on the runner host. You must use Go 1.24 or later. A job in a container
+(`container:`) and a Docker action do not use the Go cache. For the variables,
+Docker steps and golangci-lint, see [Go build cache](/runners/cache/go).
 
 ## Overriding cache behavior
 
