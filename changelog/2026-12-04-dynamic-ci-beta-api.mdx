@@ -1,0 +1,15 @@
+---
+title: "Dynamic CI: Read decisions and manage paths filters and force runs in the beta API"
+description: "List every job decision Dynamic CI made, set paths filters in bulk, and force jobs to run on a pull request through the Dynamic CI beta API."
+date: 2026-12-04
+category: Dynamic CI
+type: new-feature
+---
+
+**Your scripts and agents can now read what Dynamic CI decided and change its settings through the API.** These endpoints are in beta and can change without notice, so don't build a lasting integration on them yet.
+
+### New features
+
+- **Decisions.** [List Dynamic CI's decisions](/api/beta/dynamic-ci/dynamicci/list-dynamic-cis-decisions) across your organization or one repository. Each decision shows what Dynamic CI decided, why, what the job then did, and an estimate of the job's cost. Filter by pull request, commit, job, mode, outcome or signal vote, over up to 90 days. To work out what Dynamic CI saved, see [Audit savings](/dynamic-ci/audit-savings).
+- **Paths filters.** [List a repository's paths filters](/api/beta/dynamic-ci/dynamicci/list-a-repositorys-paths-filters), or [set or clear them on up to 500 jobs](/api/beta/dynamic-ci/dynamicci/set-or-clear-paths-filters-on-jobs) in one request. Setting filters needs the **Update Dynamic CI settings** API key permission. See [Path filters](/dynamic-ci/configuration/path-filters).
+- **Force runs.** [List the jobs Dynamic CI sees](/api/beta/dynamic-ci/dynamicci/list-the-jobs-dynamic-ci-sees), then [replace a pull request's force overrides](/api/beta/dynamic-ci/dynamicci/replace-a-pull-requests-force-overrides) to make a job, a workflow or the whole pull request run. Forcing needs the **Force CI jobs to run** API key permission. See [Force Run](/dynamic-ci/force-run).
