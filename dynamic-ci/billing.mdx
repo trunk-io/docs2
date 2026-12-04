@@ -1,0 +1,43 @@
+---
+title: "Billing"
+description: "What Dynamic CI costs, what is free, and what happens without a payment method."
+og:title: "Trunk Dynamic CI billing"
+---
+
+Dynamic CI costs **30% of the CI cost it saves** in Enforced mode. You pay only
+for jobs the agent skipped that would otherwise have run.
+
+## What is free
+
+- **Learning mode**, including pull requests on the
+  [allow list](/dynamic-ci/configuration/mode#allow-list). Billing starts when
+  the repository is set to **Enforced**.
+- **Rule skips**: jobs skipped by a [path filter](/dynamic-ci/configuration/path-filters),
+  an **Always Skip** schedule or the Draft PR gate. You would have skipped those
+  jobs on your own.
+- **False skips**: a skipped job that then failed is not counted as a saving.
+- **The free period.** Enforced mode is free until December 22, 2026, or until
+  14 days after your organization adds its first payment method, whichever is
+  later.
+
+The [Dynamic CI page](https://app.trunk.io/dynamic-ci) shows what Dynamic CI
+saved, with rule skips beside agentic skips. See
+[What counts as savings](/dynamic-ci#what-counts-as-savings).
+
+## Add a payment method
+
+An organization admin adds a card in
+[Billing](https://app.trunk.io/settings/organization/billing). Invoices are
+under [Billing → Invoices](https://app.trunk.io/settings/organization/billing/invoices),
+and Dynamic CI's usage is on the Dynamic CI tab of
+[Usage](https://app.trunk.io/settings/organization/usage).
+
+## If Enforced mode pauses
+
+After the free period, Enforced mode pauses when your organization has no
+payment method, or when an invoice stays unpaid. While it is paused, every job
+runs, and the Dynamic CI step in your CI log says why and links to Billing. The
+repository stays **Enforced**, and Dynamic CI skips jobs again on the next run
+after you fix it.
+
+If your contract with Trunk includes Dynamic CI, its terms apply instead.

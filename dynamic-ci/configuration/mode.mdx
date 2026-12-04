@@ -24,7 +24,7 @@ To change a repository's mode, pick **Learning** or **Enforced** from the **Mode
 Any repository can use Learning mode. Enforced mode needs two things:
 
 - **A merge queue on the repository's default branch.** Use [Trunk Merge Queue](/merge-queue/getting-started) or [GitHub's merge queue](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-a-merge-queue). Enforced mode skips jobs on pull requests. The merge queue runs the required checks again before each merge, so a skipped job cannot merge a break into your default branch. Branch protection is not needed.
-- **A payment method on your organization.** The first 14 days after you add the first card are free.
+- **A payment method on your organization**, once the free period ends. See [Billing](/dynamic-ci/billing).
 
 If a repository in Enforced mode loses its merge queue, or the organization has no valid payment method, Enforced mode pauses: every job runs, and the Dynamic CI step in your CI log says why. The mode stays Enforced, and Dynamic CI skips jobs again on the next run after you fix it.
 
