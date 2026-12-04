@@ -1,0 +1,18 @@
+---
+title: "Dynamic CI: Per-repository configuration tabs"
+description: "Dynamic CI's Jobs, Path Filters and Mode settings now each have their own tab, scoped to one repository at a time."
+date: 2026-12-04
+category: Dynamic CI
+type: update
+---
+
+**Dynamic CI settings are now split into tabs, one repository at a time.**
+
+### Updates
+
+- **One tab per setting.** [Jobs](https://app.trunk.io/dynamic-ci/configuration/jobs), [Path Filters](https://app.trunk.io/dynamic-ci/configuration/paths-filters) and [Mode](https://app.trunk.io/dynamic-ci/configuration/mode) each have their own page in the Trunk web app. See [Jobs](/dynamic-ci/configuration/jobs), [Path filters](/dynamic-ci/configuration/path-filters) and [Mode](/dynamic-ci/configuration/mode).
+- **Pick a repository.** Choose the repository from the menu in the page title. Mode no longer lists every repository on one page.
+
+If you bookmarked the old Dynamic CI configuration or settings pages, update your bookmarks. Those pages no longer exist.
+
+Check that your Dynamic CI API key has the **Generate Dynamic CI plans** permission. Without it, every plan request is refused and every job runs. The [Force Run API](/dynamic-ci/force-run) needs the **Force CI jobs to run** permission. Manage keys on [API Keys](https://app.trunk.io/settings/developer/api-tokens).
