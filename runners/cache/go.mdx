@@ -95,16 +95,13 @@ container, and give the container the cache address:
 
 ```bash
 helper="$(readlink -f "$GOCACHEPROG")"
-# The cache listener on the runner uses two addresses: 127.0.0.1 and 172.17.0.1.
-# 172.17.0.1 is the Docker bridge. A container can use only this address.
-url="${TRUNK_GOCACHEPROG_URL/127.0.0.1/172.17.0.1}"
 mkdir -p "$RUNNER_TEMP/go-cache-local"
 
 docker run --rm \
   --volume "$helper:/usr/local/bin/trunk-go-cache:ro" \
   --volume "$RUNNER_TEMP/go-cache-local:/go-cache-local" \
   --env GOCACHEPROG=/usr/local/bin/trunk-go-cache \
-  --env TRUNK_GOCACHEPROG_URL="$url" \
+  --env TRUNK_GOCACHEPROG_URL \
   --env TRUNK_GOCACHEPROG_DIR=/go-cache-local \
   --volume "$PWD:$PWD" --workdir "$PWD" \
   my-go-image go build ./...
@@ -113,9 +110,6 @@ docker run --rm \
 - The helper is a static binary. It runs in all Linux images, Alpine too.
 - Put the real file in the container (`readlink -f`). `$GOCACHEPROG` can be a
   symbolic link.
-- The cache address has no credential. The runner adds the credential. Thus
-  the container gets no secret.
-- When `TRUNK_GOCACHEPROG_URL` starts with `https://`, do not change it.
 
 ## Helper output on stderr
 
@@ -128,8 +122,8 @@ writes the lines to a file. Set the wrapper as `GOCACHEPROG` for that step only:
 - name: Test
   run: |
     wrapper="$RUNNER_TEMP/trunk-go-cache.sh"
-    printf '#!/bin/sh\nexec /usr/local/bin/kiln-gocacheprog "$@" 2>>"%s"\n' \
-      "$RUNNER_TEMP/trunk-go-cache.log" > "$wrapper"
+    printf '#!/bin/sh\nexec %s "$@" 2>>"%s"\n' \
+      "$GOCACHEPROG" "$RUNNER_TEMP/trunk-go-cache.log" > "$wrapper"
     chmod +x "$wrapper"
     GOCACHEPROG="$wrapper" gotestsum ./...
     cat "$RUNNER_TEMP/trunk-go-cache.log"
