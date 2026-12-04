@@ -12,6 +12,12 @@ in **Not Ready**, starts each Run Before Queue job that did not run on the head
 commit, and lets it in once those jobs have started. A job set to **On any
 commit** is not started if it already passed on a commit of the pull request.
 
+**The tradeoff is time to the queue.** A submitted pull request waits in **Not
+Ready** until its Run Before Queue jobs start, and Trunk first waits for any run
+already in progress on the head commit to finish. So the pull request is tested
+in the merge queue later than it would be without Run Before Queue. Use it for
+jobs that are quick to run, and leave slow suites to the merge queue.
+
 <Note>
   Run Before Queue is in **beta**. Reach out on [Slack](https://slack.trunk.io) to have it turned on for your organization.
 </Note>
