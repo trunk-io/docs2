@@ -1,0 +1,27 @@
+---
+title: "Dynamic CI: Run Before Queue on any commit, path filter rules and job selection"
+description: "Run a job before the queue only if it hasn't passed on the pull request, skip jobs for free with path filter rules, and ask Dynamic CI only about the jobs your CI keeps."
+date: 2026-12-04
+category: Dynamic CI
+type: new-feature
+---
+
+**Dynamic CI now works on top of the job selection you already have, and your savings count only the skips Dynamic CI made.**
+
+### New features
+
+- **Run Before Queue: On any commit.** Trunk runs the job before the pull request enters the queue only if it hasn't already passed on a commit of the pull request. Use it as a safety check when you skip a job aggressively. Run Before Queue is in beta. See [Run Before Queue](/dynamic-ci/run-before-queue#use-on-any-commit-as-a-safety-check).
+- **Ask only about the jobs you keep.** If your CI already skips jobs on its own conditions, pass the jobs it keeps in the action's new `job-keys` input, or in `BUILDKITE_PLUGIN_DYNAMIC_CI_ONLY_KEYS` on Buildkite. See [GitHub Actions](/dynamic-ci/getting-started/github-actions#if-your-workflow-already-selects-jobs) and [Buildkite](/dynamic-ci/getting-started/buildkite#if-your-pipeline-already-selects-steps).
+- **Exclude files from a path filter.** A pattern that starts with `!` excludes the files it matches. See [Path filters](/dynamic-ci/configuration/path-filters#syntax).
+- **Gates in the Decisions API.** Each decision lists the gates that were active, such as a draft pull request or a missing approval, and why Trunk could not start CI again when a gate cleared. See [List Dynamic CI's decisions](/api/beta/dynamic-ci/dynamicci/list-dynamic-cis-decisions).
+
+### Updates
+
+- **Path filters are rules.** When a change touches none of a job's path filters, Dynamic CI skips the job without consulting its model. Rule skips are free and never count as savings. See [What counts as savings](/dynamic-ci#what-counts-as-savings).
+- **Move your paths filters into Trunk.** Keep your workflow's own conditions while the repository is in Learning mode, then remove them when you switch to Enforced. See [Move your paths filters](/dynamic-ci/configuration/path-filters#move-your-paths-filters-from-your-workflow).
+- **Audit your savings.** Measure the CI hours and dollars Dynamic CI saved, or would save in Learning mode, with the Decisions API. See [Audit savings](/dynamic-ci/audit-savings).
+- **Decisions API names.** `decidedBy` value `model` is now `agent`, and outcome `skipNotTaken` is now `skipNotHonored`. The old names still work but are deprecated. A skip whose job ran anyway is now flagged at any time, not only within 24 hours.
+- **Buildkite API key required for Enforced mode.** Without a working Buildkite API key, Trunk pauses Enforced mode on a Buildkite pipeline and runs every job, because it can't see which jobs were skipped. Connect a key in [Buildkite settings](https://app.trunk.io/settings/organization/buildkite).
+- **Configuration tabs.** Dynamic CI settings now live on the [Jobs](https://app.trunk.io/dynamic-ci/configuration/jobs), [Path Filters](https://app.trunk.io/dynamic-ci/configuration/paths-filters) and [Mode](https://app.trunk.io/dynamic-ci/configuration/mode) tabs.
+- **Force Run permission.** [Force Run](/dynamic-ci/force-run) through the API needs an API key with the **Force CI jobs to run** permission.
+- **Buildkite plugin v0.1.11.** The [Buildkite guide](/dynamic-ci/getting-started/buildkite) now uses `trunk-io/dynamic-ci#v0.1.11`.

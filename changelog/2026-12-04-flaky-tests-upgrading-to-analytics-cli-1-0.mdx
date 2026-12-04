@@ -1,0 +1,14 @@
+---
+title: "Flaky Tests: Upgrade guide for Analytics CLI 1.0 and 0.17.x support date"
+description: "Follow the new guide to move uploads to Trunk Analytics CLI 1.0. Version 0.17.x keeps working with the organization token until December 31, 2027."
+date: 2026-12-04
+category: Flaky Tests
+type: update
+---
+
+**You can now plan your move to Trunk Analytics CLI 1.0 with a clear support date for 0.17.x.**
+
+### Updates
+
+- **0.17.x supported until December 31, 2027.** The Trunk Analytics CLI 0.17.x keeps working with the organization token until then. It gets important fixes, but no new features.
+- **Upgrade guide.** Switch each upload to an API key and a test collection ID, and remove flags 1.0 no longer accepts. Change the credential and the CLI version together: 0.17.x refuses an API key, and 1.0 refuses the organization token. See [Upgrading to Analytics CLI 1.0](/flaky-tests/get-started/upgrading-to-v1).
