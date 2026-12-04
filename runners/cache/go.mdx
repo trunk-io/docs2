@@ -91,7 +91,7 @@ A cache problem does not stop the build.
 ## Docker steps
 
 A Go build in your own container can also use the cache. Put the helper in the
-container, and give the container the same cache address:
+container, and give the container the cache address:
 
 ```bash
 helper="$(readlink -f "$GOCACHEPROG")"
