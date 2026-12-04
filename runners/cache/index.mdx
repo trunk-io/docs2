@@ -15,6 +15,7 @@ Trunk Runners provides support for the following cache services. Caching is enab
 | Bazel           | Yes           | Sets the shared cache as Bazel's remote cache.                           |
 | sccache         | No            | Builds Rust code through `sccache`, with the shared cache as storage.    |
 | Nix             | No            | Adds the shared cache as a Nix binary cache, and uploads what you build. |
+| Go              | No            | Sets `GOCACHEPROG`, so Go reads and writes build results in the shared cache. See [Go build cache](/runners/cache/go). |
 
 Cache configuration requires admin privileges. See [Cache settings](/runners/cache/settings) for more options.
 
@@ -46,6 +47,14 @@ The default Trunk runner image does not include Nix. Install it with a
 - Trunk does not cache a single store path that is larger than 2 GiB.
 - A job that runs in a container (`container:`) does not get the Nix setup.
 
+### Go
+
+When the Go cache is on, Trunk sets `GOCACHEPROG` and `TRUNK_GOCACHEPROG_URL` for
+steps on the runner host. You need Go 1.24 or later. A job that runs in a
+container (`container:`) or a Docker action builds without the Go cache. See
+[Go build cache](/runners/cache/go) for the variables, Docker steps and
+golangci-lint.
+
 ## Overriding cache behavior
 
 Add `cache` to the `runs-on` label to override the default cache behavior for that repo:
@@ -59,7 +68,7 @@ Add `cache` to the `runs-on` label to override the default cache behavior for th
 runs-on: trunk=${{ github.run_id }}-${{ github.run_attempt }}..size=medium..cache=github
 ```
 
-The `cache` option changes only `actions/cache`. Bazel, sccache, and Nix follow
+The `cache` option changes only `actions/cache`. Bazel, sccache, Nix, and Go follow
 your [cache settings](/runners/cache/settings). `cache=trunk` does not turn on
 `actions/cache` for a repository where the setting is off.
 
@@ -68,7 +77,7 @@ your [cache settings](/runners/cache/settings). `cache=trunk` does not turn on
 By default, a job uses cache entries from its own branch and from the default
 branch. A job writes only to its own branch.
 
-For Bazel, sccache, and Nix, an admin can let a job also use entries from all
+For Bazel, sccache, Nix, and Go, an admin can let a job also use entries from all
 branches in the repository. See
 [Which branches a job uses cache from](/runners/cache/settings#which-branches-a-job-uses-cache-from).
 
