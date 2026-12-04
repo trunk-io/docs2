@@ -1,14 +1,16 @@
 ---
-title: "BuildKite"
+title: "Buildkite"
 description: "Add the Dynamic CI plugin to a Buildkite pipeline."
 og:title: "Set up Trunk Dynamic CI for Buildkite"
 ---
 
 <Steps>
-  <Step title="Configure Secrets in BuildKite:  [Create a Trunk API Key](/api/authentication) and add it to BuildKite's secret store named `TRUNK_API_TOKEN`">
+  <Step title="Store a Trunk API key in Buildkite">
+    [Create a Trunk API key](/api/authentication) and add it to Buildkite's secret store as `TRUNK_API_TOKEN`.
     When you create it, select the **Generate Dynamic CI plans** permission. A new key has no permissions, and without this one Trunk refuses every plan request and every job runs.
   </Step>
-  <Step title="Setup OpenTelemetry Export from BuildKite: Provides span data to the Dynamic CI system so we can learn about your pipelines and jobs. [Configure BuildKite to export CI data to Trunk](/setup/integrations/buildkite)">
+  <Step title="Export Buildkite's CI data to Trunk">
+    [Turn on Buildkite's OpenTelemetry export to Trunk](/setup/integrations/buildkite). Dynamic CI learns about your pipelines and steps from it.
   </Step>
 </Steps>
 
@@ -75,8 +77,7 @@ plugins:
       exclude-keys: deploy-master,publish-release
 ```
 
-Or set them to **Always run** in [Dynamic CI](https://app.trunk.io/dynamic-ci) →
-your repository → **Configuration**.
+Or set them to **Always run** on the [Jobs tab](https://app.trunk.io/dynamic-ci/configuration/jobs).
 
 <AccordionGroup>
   <Accordion title="Run it beside your pipeline (dry run)">
@@ -107,26 +108,6 @@ your repository → **Configuration**.
     because the agent has already started, and a skipped step reports as passed.
   </Accordion>
 
-  <Accordion title="Send your build tool's impact (v0.1.8 or later)">
-    If your build tool measures how much of the codebase a change affects,
-    such as a count of affected packages, send it so Trunk runs broad changes.
-    Export it as a JSON list in the upload step's command, before the filter
-    runs:
-
-    ```bash
-    export BUILDKITE_PLUGIN_DYNAMIC_CI_IMPACTS='[{"source":"tainted-packages","count":734}]'
-    ```
-
-    - `source`: your name for the measure (lowercase letters, digits, `.`,
-      `_`, `-`). Keep it the same on every build.
-    - `count`: a whole number. Send `0` when nothing is affected.
-    - `all: true` in place of `count` when everything is affected.
-
-    Leave the variable unset when your tool computed nothing. A bad entry is
-    dropped with a warning, and the build continues. Ask us to turn the
-    signal on and set each step's limit.
-  </Accordion>
-
   <Accordion title="All options">
     | Option           | Default       | Description                                                          |
     | ---------------- | ------------- | -------------------------------------------------------------------- |
@@ -136,9 +117,13 @@ your repository → **Configuration**.
     | `exclude-keys`   | unset         | Comma-separated step keys to never skip. Wins over `only-keys`.      |
     | `debug`          | `false`       | Print the requested keys, the request and the plan to the build log. |
     | `ignore-signals` | unset         | Comma-separated signal identifiers to leave out. Ask us for the list. |
-    | `impacts`        | unset         | A list of `source`, `count` and `all` known when the pipeline is written. For a count computed during the build, use `BUILDKITE_PLUGIN_DYNAMIC_CI_IMPACTS` (above). |
+    | `impacts`        | unset         | A list of `source`, `count` and `all` known when the pipeline is written. For a count computed during the build, see [Send your build tool's impact](/dynamic-ci/guides/reduce-false-skips#send-your-build-tools-impact). |
   </Accordion>
 </AccordionGroup>
+
+## Reduce false skips
+
+If your build tool knows how much of the codebase a change reaches, send it to Dynamic CI. See [Reduce false skips](/dynamic-ci/guides/reduce-false-skips).
 
 ## Matrix steps
 
@@ -157,18 +142,7 @@ environment variables filled in, so don't put a secret in a matrix value.
 
 ## Troubleshooting
 
-Set `debug: true` to print what the plugin asked for and the plan it got back.
-
-- **Nothing is skipped.** Check the repository is **Enforced**, the steps have a
-  `key:`, and Trunk has a couple of days of builds for them.
-- **The plan request returns 404.** The pipeline's remote doesn't match a
-  repository in your Trunk organization with CI data.
-- **`baseSha` is null on a pull request build.** Fetch the target branch before
-  the upload step.
-
-Builds without a pull request, such as pushes to your default branch, can be
-skipped. To force a step, use [Force Run](/ci/dynamic-ci/force-run#trunk-web-app)
-in the Trunk web app; the browser extension's controls are for GitHub Actions.
+Set `debug: true` to print what the plugin asked for and the plan it got back. See [Troubleshooting](/dynamic-ci/guides/troubleshooting) for what to check next.
 
 ## Next
 

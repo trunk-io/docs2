@@ -28,10 +28,14 @@ This guide takes you from no Trunk account to Dynamic CI skipping jobs on your p
     - **Trunk CI**: sends Trunk your CI job history and reads your workflow files.
 
     Dynamic CI needs both apps. Trunk starts to collect CI data from a repository as soon as both apps cover it. See [Trunk GitHub Apps](/setup/integrations/github) for what each app can read.
+
+    <Note>
+      **If you use Buildkite**, also [turn on Buildkite's OpenTelemetry export to Trunk](/setup/integrations/buildkite). Dynamic CI learns from this job history.
+    </Note>
   </Step>
 
   <Step title="Make an API key with the Generate Dynamic CI plans permission">
-    [Create an API key](/api/authentication#create-an-api-key) in [Settings → Developer → API Keys](https://app.trunk.io/settings/developer/api-tokens), and select the **Generate Dynamic CI plans** permission. A new key has no permissions, and without this one every plan request fails and every job runs.
+    [Create an API key](/api/authentication#create-an-api-key) at [API Keys](https://app.trunk.io/settings/developer/api-tokens), and select the **Generate Dynamic CI plans** permission. A new key has no permissions, and without this one every plan request fails and every job runs.
 
     Store the key as a repository or organization secret named `TRUNK_API_TOKEN` (GitHub Actions), or in Buildkite's secret store with the same name.
   </Step>
@@ -41,33 +45,31 @@ This guide takes you from no Trunk account to Dynamic CI skipping jobs on your p
 
     <Columns cols={2}>
       <Card title="GitHub Actions" icon="github" href="/dynamic-ci/getting-started/github-actions" cta="Set up">
-        Add the filter job, and an `if:` on each job Dynamic CI can skip.
+        Add the Dynamic CI job, and an `if:` on each job Dynamic CI can skip.
       </Card>
       <Card title="Buildkite" icon="/assets/icons/buildkite.svg" href="/dynamic-ci/getting-started/buildkite" cta="Set up">
         Add the plugin to your pipeline upload, and give your steps keys.
       </Card>
     </Columns>
-
-    **Buildkite:** also [turn on Buildkite's OpenTelemetry export to Trunk](/setup/integrations/buildkite). Dynamic CI learns from this job history.
   </Step>
 
   <Step title="Check the first plan">
     Open a pull request. The Dynamic CI step in the CI log prints a plan: a verdict for each job. Your repository starts in **Learning** mode, so Dynamic CI records what it would skip and every job runs. You can see each decision on the [Dynamic CI page](https://app.trunk.io/dynamic-ci).
 
-    If the step prints **Every job will run** and a reason, no plan was made. Do what the message says:
+    If the step prints **Every job will run** and a reason, no plan was made. Follow the instructions in the output:
 
     - **Trunk has no CI data for the repository yet:** check that both GitHub apps cover the repository (on Buildkite, that the OpenTelemetry export works), then let one workflow run finish and push again.
     - **The API key does not have the Generate Dynamic CI plans permission:** make a new key with that permission (step 2) and replace the secret.
   </Step>
 
   <Step title="Add a payment method">
-    Add a card in [Settings → Billing](https://app.trunk.io/settings/organization/billing). Learning mode is free. Enforced mode needs a payment method, and the first 14 days after you add the first card are free.
+    Add a card in [Billing](https://app.trunk.io/settings/organization/billing). Learning mode is free. Enforced mode needs a payment method, and the first 14 days after you add the first card are free.
   </Step>
 
   <Step title="Set up a merge queue">
     Turn on [Trunk Merge Queue](/merge-queue/getting-started) or [GitHub's merge queue](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-a-merge-queue) for the repository's default branch. Enforced mode skips jobs on pull requests, and the merge queue runs the required checks again before each merge, so a skipped job cannot merge a break into your default branch. See [What Enforced mode needs](/dynamic-ci/configuration/mode#what-enforced-mode-needs).
 
-    **Buildkite:** also connect a Buildkite API key in [Settings → Buildkite](https://app.trunk.io/settings/organization/buildkite). Buildkite does not report jobs that did not run, and Trunk reads them with the key to show what Dynamic CI saved.
+    **Buildkite:** also connect a Buildkite API key in [Buildkite settings](https://app.trunk.io/settings/organization/buildkite). Buildkite does not report jobs that did not run, and Trunk reads them with the key to show what Dynamic CI saved.
   </Step>
 
   <Step title="Turn on Enforced mode">

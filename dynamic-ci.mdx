@@ -32,7 +32,7 @@ spend less on CI and wait less on each push.
 
 Traditional CI was built on a zero-trust model. Engineers couldn't be trusted to run the right tests before pushing, and reviewers wanted a green run before they would look at the code. So every push ran everything.
 
-Agentic engineering has rewritten those rules. Agents happily run tests locally, but they also iterate on pull requests constantly. Under the old model, every one of those pushes restarts your full CI suite, and you pay for it in runner time and wait time.
+Agentic engineering has rewritten those rules. Agents happily run tests locally, but they also iterate on pull requests constantly. Under the old model, every one of those pushes restarts your full CI suite, and you pay for it in runner time and wait time. This compounds with stacks, where repushes and rebases retrigger a wave of new, and largely unnecessary, CI.
 
 The ideal CI run executes only the tests that are going to fail. Short of precognition, Dynamic CI gets as close as it can by deciding, push by push, which jobs a pull request still needs:
 
@@ -50,9 +50,9 @@ With a Trunk [merge queue](/merge-queue/merge-queue), your `main` is protected: 
 tests the exact commit about to land, and it holds a higher bar than the pull
 request.
 
-- **The merge queue skips nothing by default.** On a merge-queue run, Dynamic CI
-  skips a job only when a paths filter you configured says the change does not
-  touch it. With no paths filter, every job runs.
+- **The merge queue skips nothing by default.** Every job runs in the queue
+  unless you set its merge queue schedule to **Paths** and its paths filter says
+  the change does not touch it.
 - **The engine learns from the queue.** When a job the pull request skipped fails in the merge queue, Trunk records it as a false skip. The engine learns from those outcomes, so its skip recommendations get more accurate over time. A job that rejected a pull request from the queue always runs on that pull request's next push. See [Merge queues](/dynamic-ci/merge-queue).
 
 ## How it decides
@@ -76,7 +76,7 @@ several independent kinds of evidence into one verdict:
   went.
 - **Where the pull request sits**: whether other pull requests are stacked on top
   of it, and whether the job gates the merge.
-- **What the merge queue found**: recent merge-queue failures for this pull
+- **What the merge queue found**: recent merge queue failures for this pull
   request, and skips the queue later caught.
 
 A job the agent decides to skip is an **agentic skip**. Everything the agent learns
