@@ -1,0 +1,22 @@
+---
+title: "Dynamic CI: Run Before Queue on any commit and a beta API"
+description: "Run a skipped job once before the queue only if it hasn't passed on the pull request, keep your own job selection, and manage paths filters, force runs and decisions through a beta API."
+date: 2026-12-04
+category: Dynamic CI
+type: new-feature
+---
+
+**Skip more on pull requests and still check every job before it merges.** Dynamic CI also gets a beta API this week.
+
+### New features
+
+- **Run Before Queue on any commit.** Set a job's **Run Before Queue** to **On any commit**. Trunk runs it before the pull request enters the queue only if it hasn't already passed on a commit of the pull request. Pair it with narrow path filters to skip more on each push. See [Run Before Queue](/dynamic-ci/run-before-queue#use-on-any-commit-as-a-safety-check).
+- **Keep your own job selection.** If your workflow already picks jobs with its own conditions, pass only the jobs it keeps in the action's `job-keys` input. Dynamic CI then decides only those jobs, and doesn't count your own skips as its savings. See [If your workflow already selects jobs](/dynamic-ci/getting-started/github-actions#if-your-workflow-already-selects-jobs).
+- **Dynamic CI beta API.** [Read and set paths filters](/api/beta/dynamic-ci/dynamicci/set-or-clear-paths-filters-on-jobs), list and replace a pull request's force runs, and [list Dynamic CI's decisions](/api/beta/dynamic-ci/dynamicci/list-dynamic-cis-decisions). Writes need the new **Update Dynamic CI settings** or **Force CI jobs to run** API key permissions.
+- **Audit your savings.** Use the Decisions API to measure the CI hours and dollars Dynamic CI saved, or would save in Learning mode. See [Audit savings](/dynamic-ci/audit-savings).
+
+### Updates
+
+- **Move path filters into Trunk.** A job whose Trunk path filter excludes the change gets a rule skip, which is free. `!` patterns exclude files, and a filter holds up to 64 patterns and 64 `!` patterns. See [Path filters](/dynamic-ci/configuration/path-filters#move-your-paths-filters-from-your-workflow).
+- **Buildkite needs an API key to enforce.** Connect a Buildkite API key with the `read_builds` scope in **Settings** → **Buildkite**. Until you do, every job runs and the plugin reports `BUILDKITE_API_KEY_REQUIRED`. See [Troubleshooting](/dynamic-ci/guides/troubleshooting).
+- **Flaky Tests: RSpec plugin 1.0.** `rspec_trunk_flaky_tests` 1.0 is now the latest gem. It needs an API key and a test collection ID. The 0.17.x uploaders keep working with the organization token until December 31, 2027. See [Upgrading to Analytics CLI 1.0](/flaky-tests/get-started/upgrading-to-v1).
