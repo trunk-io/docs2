@@ -1,0 +1,14 @@
+---
+title: "Dynamic CI: Model skips are now agentic skips"
+description: "Dynamic CI calls the skips its agent decides agentic skips, and the Decisions API names that decider agent."
+date: 2026-12-04
+category: Dynamic CI
+type: update
+---
+
+**A skip that Dynamic CI decides on its own, rather than by one of your rules, is now called an agentic skip.** Only the name changes. What counts as a saving, how skips are decided and what you are billed stay the same.
+
+### Updates
+
+- **Web app.** The Overview, Health, Decisions, Signals and Configuration pages, and the pull request pane, say **agentic skip** and **the agent** where they said model skip and the model. On Decisions, the **Decided by** filter's **Model** option is now **Agent**.
+- **Decisions API.** In the [Decisions endpoint](/api/beta/dynamic-ci/dynamicci/list-dynamic-cis-decisions), `decidedBy` and `decisionKind` are `agent` where they were `model`. The `decidedBy` filter takes `agent`. It still accepts `model` as a deprecated name, so existing scripts keep working, but a script that compares a response's `decidedBy` or `decisionKind` to `"model"` must compare it to `"agent"`. See [Audit savings](/dynamic-ci/audit-savings).

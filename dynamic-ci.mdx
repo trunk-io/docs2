@@ -66,7 +66,7 @@ and [Force Run](/dynamic-ci/force-run) overrides. A job skipped because a paths
 filter says the change does not touch it, or because its schedule is
 **Always Skip**, is a **rule skip**.
 
-**Then the model.** For every job no rule decided, Dynamic CI's model combines
+**Then the agent.** For every job no rule decided, Dynamic CI's agent combines
 several independent kinds of evidence into one verdict:
 
 - **The job's own track record**: how often it fails, and how much it costs to run.
@@ -79,14 +79,14 @@ several independent kinds of evidence into one verdict:
 - **What the merge queue found**: recent merge queue failures for this pull
   request, and skips the queue later caught.
 
-A job the model decides to skip is a **model skip**. Everything the model learns
+A job the agent decides to skip is an **agentic skip**. Everything the agent learns
 comes from your organization's own CI history. The system evolves to keep your
 pull requests moving quickly.
 
 ### What counts as savings
 
-Dynamic CI counts CI hours and cost saved only for **model skips**. Rule skips
-are free: they are shown beside the model's skips, but they never count as
+Dynamic CI counts CI hours and cost saved only for **agentic skips**. Rule skips
+are free: they are shown beside the agentic skips, but they never count as
 savings, because you would have skipped those jobs with paths filters or a
 schedule on your own.
 

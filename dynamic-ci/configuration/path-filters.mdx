@@ -24,9 +24,9 @@ A job's filter holds at most 64 patterns and 64 `!` patterns, each up to 256 cha
 
 ## How filters affect a decision
 
-A path filter is a rule. When a change touches none of a job's filters, Dynamic CI skips the job without consulting its model: that is a **rule skip**. When the change touches the filters, or Trunk could not read the whole change (for example, a change to more than 300 files), the job is decided as usual by its [schedule](/dynamic-ci/configuration/jobs) and the model.
+A path filter is a rule. When a change touches none of a job's filters, Dynamic CI skips the job without consulting its agent: that is a **rule skip**. When the change touches the filters, or Trunk could not read the whole change (for example, a change to more than 300 files), the job is decided as usual by its [schedule](/dynamic-ci/configuration/jobs) and the agent.
 
-Rule skips are free. Dynamic CI shows them beside the model's skips, but never counts them as CI hours or cost saved. See [What counts as savings](/dynamic-ci#what-counts-as-savings).
+Rule skips are free. Dynamic CI shows them beside the agentic skips, but never counts them as CI hours or cost saved. See [What counts as savings](/dynamic-ci#what-counts-as-savings).
 
 **A rule skip is never reported as a false skip.** If a filter leaves out a path the job depends on, Dynamic CI skips the job when that path changes, with no warning. Make each filter list every path its job depends on.
 

@@ -12,13 +12,13 @@ The [Decisions endpoint](/api/beta/dynamic-ci/dynamicci/list-dynamic-cis-decisio
 - The start of the period to measure.
 - Your repository's workflow files, to price each job by the runner it uses.
 
-## Read the model's skips
+## Read the agentic skips
 
-Only a skip that Dynamic CI's model decided can save time. A skip that a rule decided, such as a [paths filter](/dynamic-ci/configuration/path-filters), is never counted as a saving. So ask only for the model's skips:
+Only a skip that Dynamic CI's agent decided can save time. A skip that a rule decided, such as a [paths filter](/dynamic-ci/configuration/path-filters), is never counted as a saving. So ask only for the agentic skips:
 
 ```bash
 curl -H "Authorization: Bearer $TRUNK_API_KEY" \
-  "https://api.trunk.io/v2beta/dynamic-ci/decisions?since=2026-11-01T00:00:00Z&decidedBy=model&decision=skip&limit=100"
+  "https://api.trunk.io/v2beta/dynamic-ci/decisions?since=2026-11-01T00:00:00Z&decidedBy=agent&decision=skip&limit=100"
 ```
 
 Add `owner` and `name` to read one repository. Then follow `nextCursor` while `hasMore` is true. Trunk keeps 90 days of decisions.
