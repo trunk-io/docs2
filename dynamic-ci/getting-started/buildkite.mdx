@@ -142,18 +142,7 @@ environment variables filled in, so don't put a secret in a matrix value.
 
 ## Troubleshooting
 
-Set `debug: true` to print what the plugin asked for and the plan it got back.
-
-- **Nothing is skipped.** Check the repository is **Enforced**, the steps have a
-  `key:`, and Trunk has a couple of days of builds for them.
-- **The plan request returns 404.** The pipeline's remote doesn't match a
-  repository in your Trunk organization with CI data.
-- **`baseSha` is null on a pull request build.** Fetch the target branch before
-  the upload step.
-
-Builds without a pull request, such as pushes to your default branch, can be
-skipped. To force a step, use [Force Run](/dynamic-ci/force-run#trunk-web-app)
-in the Trunk web app; the browser extension's controls are for GitHub Actions.
+Set `debug: true` to print what the plugin asked for and the plan it got back. See [Troubleshooting](/dynamic-ci/guides/troubleshooting) for what to check next.
 
 ## Next
 
