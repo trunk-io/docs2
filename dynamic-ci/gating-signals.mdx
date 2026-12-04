@@ -23,6 +23,7 @@ the pull request is ready for review, or when you submit it to the merge queue.
 - **Both Trunk GitHub apps** on the repository:
   - The [Trunk app](/setup/integrations/github/trunk-app), with **Actions: read & write**. Trunk gets the draft status of a pull request from this app, and it uses this app to start the jobs again on GitHub Actions. Buildkite repositories also need the Trunk app, for the draft status.
   - The [Trunk CI app](/setup/integrations/github/trunk-ci), which Dynamic CI needs for all repositories.
+- **On Buildkite, a Buildkite API token with `write_builds`**, so that Trunk can start a new build when the gate clears.
 - **An organization admin** to change the setting.
 
 ## Turn on the Draft PR gate
@@ -59,13 +60,14 @@ The gate does not apply in these conditions:
 When the gate clears, Trunk starts the jobs on the head commit:
 
 - Trunk waits for runs on the head commit that are in progress. It does not cancel them.
-- Trunk reruns the newest pull request run of the workflow. GitHub cannot start only the skipped jobs, so jobs that Dynamic CI does not decide also run again.
+- **GitHub Actions:** Trunk reruns the newest pull request run of the workflow. GitHub cannot start only the skipped jobs, so jobs that Dynamic CI does not decide also run again.
+- **Buildkite:** Trunk creates a new build of the pipeline on the head commit of the pull request. The build shows on the pull request, and the user of your Buildkite API token creates it. Pipelines that a trigger step starts run again with the build that triggers them.
 - If you push a new commit before Trunk starts the jobs, Trunk does not start them. The new commit runs its CI with the gate clear.
 - If the pull request is closed or merged, Trunk does not start the jobs.
 
-<Warning>
-  On Buildkite, Trunk does not start the jobs again when the gate clears. To run the jobs, push a commit, or [force](/dynamic-ci/force-run#trunk-web-app) the jobs.
-</Warning>
+<Note>
+  On Buildkite, the gate can hold a draft pull request only if Buildkite builds the draft. Make sure that **Build when pull request is opened or updated** is on. If **Skip when pull request has existing build for commit and branch** and **Build branches** are both on, a branch build that skips its steps can stop the pull request build when you push and then open the pull request at once.
+</Note>
 
 ## What you see
 
@@ -89,12 +91,16 @@ These are the usual causes:
 - **The workflow did not run on the head commit for the pull request.**
 - **GitHub refused or delayed the rerun for one hour.**
 - **A run on the head commit did not finish in 24 hours.**
+- **Buildkite: the Buildkite API token is not valid, or it does not have `write_builds`.**
+- **Buildkite: the pull request is from a fork.** Trunk does not start a build for a fork, because the build would run the fork's code with the pipeline's secrets.
+- **Buildkite: Trunk could not find the repository of the head commit.**
+- **Buildkite: the pipeline is started by a trigger step, and the pipeline that triggers it is not held.**
 
 To start the jobs, do one of these:
 
 - **Push a commit.** The push runs CI with the gate clear.
 - **Force the jobs and rerun.** [Force Run](/dynamic-ci/force-run) the jobs, then click **Run N jobs now**.
-- **Rerun the workflow** in GitHub.
+- **Rerun the workflow** in GitHub, or **start a new build** in Buildkite.
 
 ## Related
 
