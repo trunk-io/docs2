@@ -30,8 +30,8 @@ If a repository in Enforced mode loses its merge queue, or the organization has 
 
 | The repository has | On pull requests, Dynamic CI | In the merge queue |
 | --- | --- | --- |
-| Trunk Merge Queue | Can skip any job, including required jobs | Runs every job, unless a [paths filter](/dynamic-ci/configuration/path-filters) excludes it |
-| GitHub's merge queue | Can skip any job, including required jobs | Runs every job, unless a paths filter excludes it |
+| Trunk Merge Queue | Can skip any job, including required jobs | Runs every job, unless a job set to **Paths** has a [paths filter](/dynamic-ci/configuration/path-filters#in-the-merge-queue) that excludes the change |
+| GitHub's merge queue | Can skip any job, including required jobs | Runs every job, unless a job set to **Paths** has a paths filter that excludes the change |
 | No merge queue | Learning mode only: skips nothing | No queue |
 
 See [Merge queues](/dynamic-ci/merge-queue) for how Dynamic CI runs in the queue.

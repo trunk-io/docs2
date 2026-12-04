@@ -10,8 +10,10 @@ merge queue, and runs the two differently:
 - **Pull requests** are scored by the Dynamic CI engine, which skips jobs with
   nothing left to check.
 - **Merge queues** (Trunk Merge Queue's `trunk-merge/` branches, and GitHub's
-  merge queue's `gh-readonly-queue/` branches) use your paths filters only. A job is skipped only when a
-  paths filter excludes it. With no paths filter, every job runs.
+  merge queue's `gh-readonly-queue/` branches) run every job by default. A job
+  is skipped there only when you set its merge queue schedule to **Paths** and
+  its [paths filter](/dynamic-ci/configuration/path-filters#in-the-merge-queue)
+  excludes the change.
 
 Enforced mode needs a merge queue on the repository's default branch, because
 the queue runs the required checks again before each merge. See
