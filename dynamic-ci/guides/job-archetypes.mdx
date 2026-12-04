@@ -14,7 +14,7 @@ manages it, its [schedule](/dynamic-ci/configuration/jobs#schedule), its
 
 | Kind of job | Managed | Pull requests | Run Before Queue | Path filter |
 | --- | --- | --- | --- | --- |
-| [Unit tests](#unit-tests) | Yes | Automatic | Off | If it scopes cleanly |
+| [Unit tests](#unit-tests) | Yes | Automatic | On any commit | If it scopes cleanly |
 | [Integration and end-to-end suites](#integration-and-end-to-end-suites) | Yes | Automatic | On any commit | Yes, where possible |
 | [Lightweight freshness checks](#lightweight-freshness-checks) | Yes | Automatic | On the head commit | Optional |
 | [Lint, format and typecheck](#lint-format-and-typecheck) | No | — | — | — |
@@ -37,7 +37,8 @@ depends on.
 
 Fast to medium suites that cover most changes. Let the agent decide
 (**Automatic**): it reruns them when a change touches code they have failed on,
-and skips them on pushes that only address review comments. Add a path filter
+and skips them on pushes that only address review comments. Set **Run Before
+Queue: On any commit** so each has passed once before the merge queue. Add a path filter
 only when a suite maps cleanly to a directory, such as one package's tests in a
 monorepo.
 
