@@ -98,16 +98,18 @@ Jobs that fail often for reasons unrelated to the change.
 
 Nothing else needs to change on your side.
 
-## Leave a job out of Dynamic CI
+## New jobs
 
-- **GitHub Actions:** leave the job's output out of the Dynamic CI job, and
-  don't read it in the job's `if:`.
-- **Buildkite:** list the step's key in the plugin's `exclude-keys`.
+A new job runs on every push until Dynamic CI has enough history to decide it.
+To try Dynamic CI on a job you add while the repository is already Enforced,
+list the job's output in the Dynamic CI job, but leave the job's `if:`
+unchanged. Dynamic CI then records a verdict for it, as in Learning mode, and
+the job keeps running every time. Add the `!= 'false'` check once its verdicts
+look right.
 
-To try Dynamic CI on a job you add later, while the repository is already
-Enforced, list its output in the Dynamic CI job but leave its `if:` unchanged.
-Dynamic CI records verdicts for it, as in Learning mode, and the job keeps
-running every time. Add the `!= 'false'` check once its verdicts look right.
+To keep a job out of Dynamic CI, as for some of the kinds above, don't add the
+check: on GitHub Actions, leave its output out of the Dynamic CI job; on
+Buildkite, list the step's key in the plugin's `exclude-keys`.
 
 ## Tuning
 
