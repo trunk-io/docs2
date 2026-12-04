@@ -23,7 +23,9 @@ pull request rather than evicting it from the queue and restarting tests on othe
 merge items.
 
 - **On any commit** runs the job once unless it already passed on a commit of
-  the pull request. Use it for most jobs.
+  the pull request. Use it for quick jobs such as unit tests. Slow suites
+  hold the pull request longer before the queue tests it; see
+  [Set up each kind of job](/dynamic-ci/guides/job-archetypes).
 - **On the head commit** runs the job on the exact commit that enters the queue.
   Use it for lightweight freshness checks.
 

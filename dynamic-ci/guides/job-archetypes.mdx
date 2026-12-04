@@ -5,120 +5,111 @@ og:title: "Recommended Trunk Dynamic CI settings for each kind of job"
 ---
 
 Most CI jobs fall into a few kinds, and each kind has a setup that works well
-with Dynamic CI. Use this page to choose, for each job, whether Dynamic CI
-manages it, its [schedule](/dynamic-ci/configuration/jobs#schedule), its
-[Run Before Queue](/dynamic-ci/run-before-queue) setting and whether a
-[path filter](/dynamic-ci/configuration/path-filters) fits.
+with Dynamic CI. For each kind, this page gives the pull request
+[schedule](/dynamic-ci/configuration/jobs#schedule), the
+[Run Before Queue](/dynamic-ci/run-before-queue) setting, and whether the job
+should be a required status check, in GitHub or in Trunk Merge Queue.
 
-## At a glance
-
-| Kind of job | Managed | Pull requests | Run Before Queue | Path filter |
-| --- | --- | --- | --- | --- |
-| [Unit tests](#unit-tests) | Yes | Automatic | On any commit | If it scopes cleanly |
-| [Integration and end-to-end suites](#integration-and-end-to-end-suites) | Yes | Automatic | On any commit | Yes, where possible |
-| [Lightweight freshness checks](#lightweight-freshness-checks) | Yes | Automatic | On the head commit | Optional |
-| [Lint, format and typecheck](#lint-format-and-typecheck) | No | — | — | — |
-| [Builds other jobs need](#builds-other-jobs-need) | No | — | — | — |
-| [Once-per-PR checks](#once-per-pr-checks) | Yes | Always Skip | On any commit | No |
-| [Merge-queue-only jobs](#merge-queue-only-jobs) | Yes | Always Skip | Off | No |
-| [Deploys, previews and publishing](#deploys-previews-and-publishing) | No | — | — | — |
-| [Fan-in checks](#fan-in-checks) | No | — | — | — |
-
-"Managed" means the job reads Dynamic CI's verdict: on GitHub Actions, its
-`if:` reads the Dynamic CI job's output; on Buildkite, it has a `key:` and is
-not in `exclude-keys`. Leave a job unmanaged by leaving its output out of the
-Dynamic CI job (GitHub Actions) or listing it in `exclude-keys` (Buildkite).
-
-In the merge queue, keep each job's schedule at the default, **Always run**.
-Set it to **Paths** only for a job whose path filter lists every path the job
-depends on.
+Dynamic CI decides every job unless a section below says to leave it out. In the
+merge queue, every kind keeps the default schedule, **Always run**.
 
 ## Unit tests
 
-Fast to medium suites that cover most changes. Let the agent decide
-(**Automatic**): it reruns them when a change touches code they have failed on,
-and skips them on pushes that only address review comments. Set **Run Before
-Queue: On any commit** so each has passed once before the merge queue. Add a path filter
-only when a suite maps cleanly to a directory, such as one package's tests in a
-monorepo.
+- **Schedule:** Automatic. Dynamic CI skips unit tests aggressively once they
+  have passed on the pull request, and runs them again when a change touches
+  code they have failed on.
+- **Run Before Queue:** On any commit. It usually dovetails nicely: the suite
+  has passed once on the pull request before it enters the queue.
+- **Required check:** Yes.
 
-## Integration and end-to-end suites
+## Integration and end-to-end tests
 
-Slow, expensive and often flaky, so this is where Dynamic CI saves the most.
-Set them to **Automatic** and **Run Before Queue: On any commit**: the agent
-skips them on most pushes, and Trunk makes sure each has passed on the pull
-request once before it enters the merge queue. A suite for one app or service
-should also get a path filter.
-
-## Lightweight freshness checks
-
-Checks whose result depends on the exact code that enters the queue, such as
-generated files being up to date or migrations being in order. Set them to
-**Automatic** and **Run Before Queue: On the head commit**, so they run on the
-commit the queue will test.
+- **Schedule:** Automatic. Dynamic CI skips these more cautiously than unit
+  tests.
+- **Run Before Queue:** Off. These suites are slow, and Run Before Queue would
+  hold the pull request longer before the merge queue tests it. The merge queue
+  runs them.
+- **Required check:** Yes.
 
 ## Lint, format and typecheck
 
-Cheap and fast, and their feedback is most useful on every push. Leave them
-unmanaged: the savings are small, and a skip costs the author a quick signal.
+- **Schedule:** Automatic, where Dynamic CI skips them aggressively, or
+  **Always skip**, depending on the check.
+- **Run Before Queue:** On the head commit, so the commit that enters the queue
+  is checked.
+- **Required check:** Yes.
+
+## Freshness checks
+
+Checks whose result depends on the exact commit that enters the queue, such as
+generated files being up to date, a lockfile in sync, or migrations in order.
+
+- **Schedule:** Always skip, or Automatic.
+- **Run Before Queue:** On the head commit.
+- **Required check:** Yes.
 
 ## Builds other jobs need
 
-A build whose output other jobs use, such as a compile step that later test jobs
-`needs:`. Leave it unmanaged so a job that runs always has what it needs.
-Manage the jobs that use it instead.
+A build whose output other jobs use, such as a compile step or an image that
+later test jobs `needs:`.
 
-## Once-per-PR checks
-
-Checks that only need to pass once before merge, such as AI code review,
-license scans or security scans. Set the pull request schedule to
-**Always Skip** and **Run Before Queue: On any commit**: they don't run on each
-push, and Trunk runs them once before the pull request enters the queue unless
-they already passed. Make the check required if a failure should keep the pull
-request out of the queue.
-
-## Merge-queue-only jobs
-
-Jobs that only matter on the exact commit about to land, such as a full
-cross-platform build. Set the pull request schedule to **Always Skip** and leave
-the merge queue schedule at **Always run**.
+- **Schedule:** Always run, or leave the job out of Dynamic CI.
+- **Run Before Queue:** Off.
+- **Required check:** Not needed when the jobs that use it are required.
 
 ## Deploys, previews and publishing
 
 Jobs with side effects, such as deploy previews, pushing images or artifacts,
-and release steps. Leave them unmanaged, so Dynamic CI never decides whether a
-side effect happens.
+and release steps.
+
+- **Schedule:** Always run, or leave the job out of Dynamic CI.
+- **Run Before Queue:** Off.
+- **Required check:** Usually not.
+
+## Matrix suites
+
+A job that runs one variation per OS, version or shard.
+
+- **Schedule:** as for its kind of test, decided
+  [by variation](/dynamic-ci/configuration/matrices), so Dynamic CI can skip
+  some variations and run others.
+- **Run Before Queue:** as for its kind of test.
+- **Required check:** Require a
+  [fan-in job](/dynamic-ci/getting-started/github-actions#require-a-fan-in-job),
+  not each variation. A skipped variation reports no status.
 
 ## Fan-in checks
 
-A job that collects other jobs' results into one required check, such as the
-[fan-in job for a matrix](/dynamic-ci/getting-started/github-actions#require-a-fan-in-job).
-Never manage it: it must always run, so that it reports a status.
+A job that collects other jobs' results into one required check.
 
-## Roll out
+- **Schedule:** Always run, or leave the job out of Dynamic CI. It must always
+  run, so that it reports a status.
+- **Run Before Queue:** Off.
+- **Required check:** Yes. This is the check to require.
 
-1. **Start in Learning mode.** Dynamic CI records a verdict for every job and
-   skips nothing.
-2. **Add a few people to the allow list**, and watch the skip rate and false
-   skip rate for a day or two. See [Mode](/dynamic-ci/configuration/mode#suggested-rollout).
-3. **Switch to Enforced** once the recommendations look right.
+## Flaky jobs
 
-To roll out a job you add later, while the repository is already Enforced, list
-its output in the Dynamic CI job but leave its `if:` unchanged. Dynamic CI
-records verdicts for it, as in Learning mode, and the job keeps running every
-time. Add the `!= 'false'` check once its verdicts look right.
+Jobs that fail often for reasons unrelated to the change.
 
-## What not to do
+- **Schedule:** Automatic. Their skip rate is usually lower anyway, because
+  they pass less often.
+- **Run Before Queue:** On any commit.
+- **Required check:** Yes, as for any other test.
 
-- **Don't manage a fan-in check.** A skipped fan-in check reports no status, and
-  the pull request waits on it forever.
-- **Don't select a job twice.** If your workflow already skips a job with its
-  own paths filter, move the filter into Trunk or pass only the jobs it keeps.
-  See [If your workflow already selects jobs](/dynamic-ci/getting-started/github-actions#if-your-workflow-already-selects-jobs).
-- **Don't Always Skip a job that matters without Run Before Queue.** Without it,
-  the job first runs in the merge queue, and a failure there evicts the pull
-  request.
-- **Don't skip Learning mode.** A few days of verdicts with nothing skipped show
-  you what Dynamic CI would do before it does it.
-- **Don't manage a job with side effects.** Skipping a deploy or a publish
-  changes more than CI time.
+Nothing else needs to change on your side.
+
+## Leave a job out of Dynamic CI
+
+- **GitHub Actions:** leave the job's output out of the Dynamic CI job, and
+  don't read it in the job's `if:`.
+- **Buildkite:** list the step's key in the plugin's `exclude-keys`.
+
+To try Dynamic CI on a job you add later, while the repository is already
+Enforced, list its output in the Dynamic CI job but leave its `if:` unchanged.
+Dynamic CI records verdicts for it, as in Learning mode, and the job keeps
+running every time. Add the `!= 'false'` check once its verdicts look right.
+
+## Tuning
+
+Trunk tunes skip rate and false skips for you. [Reach out on Slack](https://slack.trunk.io)
+with specific requests or questions.
