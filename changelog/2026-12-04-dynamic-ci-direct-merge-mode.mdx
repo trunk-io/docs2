@@ -1,0 +1,16 @@
+---
+title: "Dynamic CI: Enforced mode with Direct Merge Mode"
+description: "Enforced mode works with a Trunk Merge Queue that has Direct Merge Mode on, and the Issues tab flags pull requests that can merge without their skipped jobs running."
+date: 2026-12-04
+category: Dynamic CI
+type: update
+---
+
+**Dynamic CI now tells you when a skipped job can reach your default branch untested.**
+
+### Updates
+
+- **Direct Merge Mode counts as a merge queue.** A Trunk Merge Queue with [Direct Merge Mode](/merge-queue/optimizations/direct-merge-to-main) on meets the merge queue requirement, so Enforced mode does not pause for it.
+- **Issues tab warning.** When the queue is empty, Direct Merge Mode merges a pull request without a test run, so the jobs Dynamic CI skipped on it don't run before the merge. While Direct Merge Mode is on for a repository that skips jobs, the Dynamic CI [Issues](https://app.trunk.io/dynamic-ci/issues) tab shows a high-priority issue.
+
+To make sure every skipped job runs before the merge, turn off Direct Merge Mode in your queue's **Settings**. See [What Enforced mode needs](/dynamic-ci/configuration/mode#what-enforced-mode-needs).
