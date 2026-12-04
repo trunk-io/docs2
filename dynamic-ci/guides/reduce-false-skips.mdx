@@ -19,7 +19,8 @@ With Trunk Merge Queue, set the job to [Run Before Queue](/dynamic-ci/run-before
 (beta) in [Configuration → Jobs](/dynamic-ci/configuration/jobs#run-before-queue).
 Dynamic CI still skips it on most pushes, but Trunk makes sure it has run
 before the pull request enters the merge queue, so a break is caught on the
-pull request rather than evicting it from the queue.
+pull request rather than evicting it from the queue and restarting tests on other
+merge items.
 
 - **On any commit** runs the job once unless it already passed on a commit of
   the pull request. Use it for most jobs.
