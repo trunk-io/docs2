@@ -1,0 +1,27 @@
+---
+title: "Dynamic CI: Run Before Queue On any commit, reusable path filters and a Go build cache"
+description: "Run a job once per pull request before the merge queue, share path filters across jobs, choose when filters skip jobs in the queue, and cache Go builds on Trunk Runners."
+date: 2026-12-04
+category: Dynamic CI
+type: new-feature
+---
+
+**Skip more aggressively on pull requests and still be sure each job runs before the merge queue.**
+
+### New features
+
+- **Run Before Queue: On any commit.** Trunk runs the job before the pull request enters the queue, unless it already ran on the head commit or passed on any commit of the pull request. Use it as a safety net for narrow path filters or **Always Skip**. See [Run Before Queue](/dynamic-ci/run-before-queue#use-on-any-commit-as-a-safety-check).
+- **Path Filters tab.** Create a filter once and apply it to many jobs. Paste your dorny/paths-filter YAML as is, including `!` patterns and change types such as `added|modified`. Trunk lists any pattern it can't read under **Problems**. See [Path filters](/dynamic-ci/configuration/path-filters).
+- **Paths schedule for the merge queue.** Set a job's merge queue schedule to **Paths** to let its path filter skip it in the queue. See [In the merge queue](/dynamic-ci/configuration/path-filters#in-the-merge-queue).
+- **Decide only the jobs your pipeline keeps.** If your workflow already selects jobs, pass only those to Dynamic CI. Use the `job-keys` input on [GitHub Actions](/dynamic-ci/dynamic-ci-action-reference), or `BUILDKITE_PLUGIN_DYNAMIC_CI_ONLY_KEYS` with Buildkite plugin v0.1.11. See [If your pipeline already selects steps](/dynamic-ci/getting-started/buildkite#if-your-pipeline-already-selects-steps).
+- **Go build cache on Trunk Runners.** Store `go build`, `go test` and `go vet` results in the Trunk shared cache, so later jobs compile only what changed. Requires Go 1.24 or later. An admin turns it on in **Runners** → **Shared cache**. See [Go build cache](/runners/cache/go).
+
+### Updates
+
+- **Path filters in the merge queue.** Every job now runs in the queue by default, whatever its filter says. To keep skipping a job there by path, set its merge queue schedule to **Paths**. See [Merge queues](/dynamic-ci/merge-queue).
+- **New Configuration tabs.** Manage settings on the [Jobs](/dynamic-ci/configuration/jobs), [Path Filters](/dynamic-ci/configuration/path-filters) and [Mode](/dynamic-ci/configuration/mode) tabs. Pick the repository from the menu in the page title.
+- **Direct Merge Mode warning.** If Direct Merge Mode is on for a repository that skips jobs, the Dynamic CI **Issues** tab shows a high-priority issue. Pull requests that merge directly skip the queue, so their skipped jobs never run. See [Mode](/dynamic-ci/configuration/mode).
+- **Buildkite API key required for Enforced mode.** Without a working Buildkite API key, Enforced mode pauses on that pipeline and nothing is skipped. See [Get started](/dynamic-ci/getting-started).
+- **Allow list matching.** On Buildkite, the allow list now matches the pull request's author. On GitHub Actions, a run started by someone on the list also counts. See [Allow list](/dynamic-ci/configuration/mode#allow-list).
+- **Potential savings.** **Potential** replaces **Prospective**. It also counts Enforced skips that your workflow ran anyway. See [Audit savings](/dynamic-ci/audit-savings).
+- **Decisions API (beta).** `model` is now `agent`, and `skipNotTaken` is now `skipNotHonored`. The old names still work as filters. Decisions also list every active gate in `gates`, and `couldNotStart` when Trunk couldn't restart gated jobs. See [List Dynamic CI's decisions](/api/beta/dynamic-ci/dynamicci/list-dynamic-cis-decisions).
