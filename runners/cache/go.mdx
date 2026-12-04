@@ -110,8 +110,6 @@ docker run --rm \
 - The helper is a static binary. It runs in all Linux images, Alpine too.
 - Put the real file in the container (`readlink -f`). `$GOCACHEPROG` can be a
   symbolic link.
-- The cache address has no credential. Trunk adds the credential outside the
-  container. Thus the container gets no secret.
 
 ## Helper output on stderr
 
