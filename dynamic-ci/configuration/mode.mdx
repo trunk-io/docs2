@@ -40,7 +40,7 @@ See [Merge queues](/dynamic-ci/merge-queue) for how Dynamic CI runs in the queue
 
 In Learning mode, use the allow list to have Dynamic CI enforced on selected pull requests while the rest of the repository keeps running every job. A pull request is enforced if it matches either kind of entry:
 
-- **Engineers**: pull requests opened by these GitHub users.
+- **Engineers**: pull requests opened by these GitHub users. On GitHub Actions, a run started by one of them counts too. On Buildkite, only the pull request's author counts.
 - **GitHub labels**: pull requests that have this label, for example `trunk:dynamic-ci`.
 
 Click the pencil icon in the **Allow list** column to add or remove entries. A repository with no entries shows **Empty**, and no pull requests in it are enforced.

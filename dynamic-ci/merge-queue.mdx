@@ -19,6 +19,17 @@ Enforced mode needs a merge queue on the repository's default branch, because
 the queue runs the required checks again before each merge. See
 [What Enforced mode needs](/dynamic-ci/configuration/mode#what-enforced-mode-needs).
 
+## Required jobs and GitHub's merge queue
+
+A required job, and every job a required job `needs:`, can be skipped on a pull
+request only when a merge queue will run it again before merge. With Trunk Merge
+Queue, that is any branch the queue covers. With GitHub's merge queue, it is
+only a pull request to the default branch, with the queue turned on in a
+ruleset there. A queue set up only in classic branch protection, or a pull
+request to another branch, runs its required jobs every time.
+
+## Other conditions
+
 If you want other conditions on when a job runs, add them to the job's `if`:
 
 ```yaml

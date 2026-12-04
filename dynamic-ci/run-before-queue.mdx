@@ -87,6 +87,19 @@ Before Queue jobs that still need to run in its own CI.
 
 Pull requests from forks aren't supported. Dynamic CI runs every job on them.
 
+## Before you turn it on
+
+- **GitHub Actions:** a workflow `concurrency` group with `cancel-in-progress`
+  cancels Trunk's run when someone pushes. The push's own run then runs the
+  jobs.
+- **Buildkite:** Trunk doesn't follow `depends_on`. If a Run Before Queue step
+  needs another step's results, set that step to Run Before Queue too.
+- **Buildkite:** Trunk's build reports `buildkite/<pipeline>` on the head commit
+  and replaces the earlier build's status. Don't require the pipeline status
+  unless every step in it is set to Run Before Queue.
+- **Buildkite:** with **Skip intermediate builds** on, a push right after Trunk
+  creates its build can skip it. The push's own build runs the steps.
+
 ## While the pull request is held
 
 The pull request stays in **Not Ready**, and its readiness says **Starting Run
