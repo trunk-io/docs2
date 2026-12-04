@@ -10,12 +10,25 @@ merge queue, and runs the two differently:
 - **Pull requests** are scored by the Dynamic CI engine, which skips jobs with
   nothing left to check.
 - **Merge queues** (Trunk Merge Queue's `trunk-merge/` branches, and GitHub's
-  `merge_group` runs) use your paths filters only. A job is skipped only when a
-  paths filter excludes it. With no paths filter, every job runs.
+  merge queue's `gh-readonly-queue/` branches) run every job by default. A job
+  is skipped there only when you set its merge queue schedule to **Paths** and
+  its [paths filter](/dynamic-ci/configuration/path-filters#in-the-merge-queue)
+  excludes the change.
 
 Enforced mode needs a merge queue on the repository's default branch, because
 the queue runs the required checks again before each merge. See
 [What Enforced mode needs](/dynamic-ci/configuration/mode#what-enforced-mode-needs).
+
+## Required jobs and GitHub's merge queue
+
+A required job, and every job a required job `needs:`, can be skipped on a pull
+request only when a merge queue will run it again before merge. With Trunk Merge
+Queue, that is any branch the queue covers. With GitHub's merge queue, it is
+only a pull request to the default branch, with the queue turned on in a
+ruleset there. A queue set up only in classic branch protection, or a pull
+request to another branch, runs its required jobs every time.
+
+## Other conditions
 
 If you want other conditions on when a job runs, add them to the job's `if`:
 

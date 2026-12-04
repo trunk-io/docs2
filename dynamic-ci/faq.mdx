@@ -17,12 +17,13 @@ og:title: "Trunk Dynamic CI FAQ"
   </Accordion>
 
   <Accordion title="What happens to a job Trunk has never seen?">
-    It runs. A job needs a couple of days of history before Trunk will
-    recommend skipping it.
+    It runs. A job with fewer than about 10 runs in the last 7 days usually
+    runs, because Dynamic CI doesn't have enough history to skip it.
   </Accordion>
 
   <Accordion title="Can Dynamic CI skip a job in my merge queue?">
-    Only when a paths filter you configured excludes it. See [Merge queues](/dynamic-ci/merge-queue).
+    Only when you set the job's merge queue schedule to **Paths** and its paths
+    filter excludes the change. See [Merge queues](/dynamic-ci/merge-queue).
   </Accordion>
 </AccordionGroup>
 
@@ -48,6 +49,6 @@ og:title: "Trunk Dynamic CI FAQ"
 <AccordionGroup>
   <Accordion title="What happens on pull requests from forks?">
     A pull request from a fork has no access to your repository's secrets, so
-    the filter job has no token and every job runs.
+    the Dynamic CI job has no token and every job runs.
   </Accordion>
 </AccordionGroup>
