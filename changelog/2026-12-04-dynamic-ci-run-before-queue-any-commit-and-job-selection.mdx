@@ -1,0 +1,22 @@
+---
+title: "Dynamic CI: Run Before Queue on any commit and job selection updates"
+description: "Run a job before the queue only if it hasn't passed on the pull request yet, ask Dynamic CI only about the jobs your workflow keeps, and reuse your dorny/paths-filter filters in Trunk."
+date: 2026-12-04
+category: Dynamic CI
+type: new-feature
+---
+
+**Run Before Queue can now skip jobs that already passed, and Dynamic CI works alongside the job selection you already have.**
+
+### New features
+
+- **Run Before Queue: On any commit.** A new job setting runs the job before the pull request enters the queue, unless it already ran on the head commit or passed on any commit of the pull request. Use it as a safety net for aggressive skip settings. See [Use On any commit as a safety check](/dynamic-ci/run-before-queue#use-on-any-commit-as-a-safety-check).
+- **Ask only about the jobs your workflow keeps.** If your workflow already selects jobs with its own conditions, pass just the jobs it keeps. On GitHub Actions, use the action's new `job-keys` input. On Buildkite, set `BUILDKITE_PLUGIN_DYNAMIC_CI_ONLY_KEYS`. Every skip Dynamic CI reports is then one it made. See the guides for [GitHub Actions](/dynamic-ci/getting-started/github-actions#if-your-workflow-already-selects-jobs) and [Buildkite](/dynamic-ci/getting-started/buildkite#if-your-pipeline-already-selects-steps).
+- **Send your build tool's impact from GitHub Actions.** The action's `impacts` input sends how much of the codebase a change affects, so Trunk runs broad changes. See [Send your build tool's impact](/dynamic-ci/guides/reduce-false-skips#send-your-build-tools-impact).
+
+### Updates
+
+- **Reusable path filters.** Create a filter on the Path Filters tab and apply it to one or more jobs. Trunk reads dorny/paths-filter syntax, including `!` patterns and change types such as `added|modified`, and lists any pattern it can't read under **Problems**. See [Move your paths filters from your workflow](/dynamic-ci/configuration/path-filters#move-your-paths-filters-from-your-workflow).
+- **Path filters in the merge queue are opt-in.** Every job runs in the merge queue by default. To let a path filter skip a job there, set the job's merge queue schedule to **Paths**. See [In the merge queue](/dynamic-ci/configuration/path-filters#in-the-merge-queue).
+- **Decisions API.** Each decision now lists its active `gates`, and `couldNotStart` when Trunk could not start gated jobs again. The `model` value of `decidedBy` is now `agent`, and the `skipNotTaken` outcome filter is now `skipNotHonored`. The old names still work. See the [Decisions endpoint](/api/beta/dynamic-ci/dynamicci/list-dynamic-cis-decisions).
+- **Required jobs with GitHub's merge queue.** Dynamic CI skips a required job on a pull request only when GitHub's merge queue will run it again. That means a pull request to the default branch, with the queue turned on in a ruleset. See [Required jobs and GitHub's merge queue](/dynamic-ci/merge-queue#required-jobs-and-githubs-merge-queue).
