@@ -7,7 +7,7 @@ The Go cache keeps the results of Go commands in the Trunk shared cache. This
 includes `go build`, `go test` and `go vet`. A later job reads these results.
 Then Go compiles only the packages that changed.
 
-## Set the Go cache to on
+## Setup
 
 The Go cache is **off** by default, because it changes how `go` runs. An admin
 sets it to on in the **Shared cache** tab on the **Runners** page of the Trunk
@@ -19,7 +19,7 @@ web app. The admin can set it for the organization or for one repository. See
   It uses only its local build cache.
 </Note>
 
-## Variables that Trunk sets
+## Environment variables and log lines
 
 When the Go cache is on, the runner starts with these environment variables:
 
@@ -50,14 +50,14 @@ trunk-go-cache: gets: 6706 local hits, 3825 remote hits, 488 misses; puts: 434; 
 - A `put` is an entry that Go wrote.
 - An `upload` sends a `put` to the shared cache.
 
-## Where the cache applies
+## Steps that use the cache
 
 | Where the Go command runs           | Does it use the Go cache?                                                      |
 | ----------------------------------- | ------------------------------------------------------------------------------ |
 | A step on the runner host           | Yes.                                                                           |
 | A job in a container (`container:`) | No. It uses only its local cache.                                              |
 | A Docker action                     | No. It uses only its local cache.                                              |
-| Your own `docker run` in a step     | Only when you give it the helper. See [Docker steps](#use-the-cache-in-a-docker-run-step). |
+| Your own `docker run` in a step     | Only when you give it the helper. See [Docker steps](#docker-steps). |
 
 Trunk sets the variables in the environment of the runner, not in
 `$GITHUB_ENV`. Thus a container step does not get a `GOCACHEPROG` that it
@@ -76,7 +76,9 @@ To run one step without the cache, set an empty value for that step:
     GOCACHEPROG: ""
 ```
 
-## A cache problem does not stop the build
+## Failure behavior
+
+A cache problem does not stop the build.
 
 - When a read fails, is too slow or finds no entry, it is a miss. Go then
   compiles the package.
@@ -86,7 +88,7 @@ To run one step without the cache, set an empty value for that step:
 - A read waits for a maximum of 10 seconds.
 - The helper does not upload an entry that is larger than 2 GiB.
 
-## Use the cache in a `docker run` step
+## Docker steps
 
 A Go build in your own container can also use the cache. Put the helper in the
 container, and give the container the cache address:
@@ -115,7 +117,7 @@ docker run --rm \
   the container gets no secret.
 - When `TRUNK_GOCACHEPROG_URL` starts with `https://`, do not change it.
 
-## Keep the helper lines out of stderr
+## Helper output on stderr
 
 The helper writes its `trunk-go-cache:` lines to stderr, and `go` sends them on.
 Some tools read each stderr line of `go test` as an error. For example,
@@ -133,11 +135,11 @@ writes the lines to a file. Set the wrapper as `GOCACHEPROG` for that step only:
     cat "$RUNNER_TEMP/trunk-go-cache.log"
 ```
 
-## Use the cache for golangci-lint
+## golangci-lint
 
 golangci-lint can also keep its analysis cache in the shared cache. It reads
 `GOLANGCI_LINT_CACHEPROG`. This variable uses the same protocol as
-`GOCACHEPROG`. Trunk tested it with golangci-lint v2.14.0.
+`GOCACHEPROG`.
 
 ```yaml
 - name: Lint
@@ -153,7 +155,7 @@ golangci-lint can also keep its analysis cache in the shared cache. It reads
 Give golangci-lint its own local directory, as in the example. Then its
 entries and the Go build entries stay in different directories.
 
-### Add a key prefix
+### Key prefixes
 
 The cache uses all the text after `/cache/v1/go/` in the address as the key of
 the entry. Thus, when you add a path segment to `TRUNK_GOCACHEPROG_URL`, you
@@ -175,7 +177,7 @@ printf '#!/bin/sh\nexport TRUNK_GOCACHEPROG_DIR=%s\nexport TRUNK_GOCACHEPROG_URL
 
 A key can have a maximum of 1,024 characters.
 
-## What to expect
+## Behavior and limits
 
 - **Some misses occur in each job.** Go keeps an index of each package
   directory of your module in the build cache. The key of the index includes
