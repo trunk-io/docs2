@@ -1,0 +1,17 @@
+---
+title: "Dynamic CI: Setup prompt helps repositories with no CI"
+description: "When a repository has no CI yet, the Dynamic CI setup prompt now has your coding agent suggest the first workflow to add."
+date: 2026-12-05
+category: Dynamic CI
+type: update
+---
+
+**The Dynamic CI setup prompt now handles repositories that have no CI yet.** Dynamic CI decides which CI jobs to skip, so it needs automated CI to start from.
+
+### Updates
+
+- **Guidance for repositories without CI.** If your repository has no GitHub Actions workflow that runs on pull requests and no Buildkite pipeline, your coding agent stops and tells you Dynamic CI needs CI first. It then suggests one workflow to add:
+  - **You have automated tests:** it offers to add a pull request workflow that runs them, using the test commands your repository already uses.
+  - **You have no automated tests:** it suggests tests for your most important app or component and offers to write them.
+
+  Once that workflow runs on pull requests, run the setup prompt again. See [Getting started](/dynamic-ci/getting-started).
