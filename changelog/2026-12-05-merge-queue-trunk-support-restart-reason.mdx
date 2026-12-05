@@ -1,0 +1,16 @@
+---
+title: "Merge Queue: See when Trunk support restarted tests"
+description: "Queue entry history in the v2 API now marks test restarts made by Trunk support with their own reason."
+date: 2026-12-05
+category: Merge Queue
+type: update
+---
+
+**You can now tell when Trunk support restarted a pull request's tests in the queue.**
+
+### Updates
+
+- **New restart reason.** In [queue entry history](/api/pullrequests/list-a-pull-requests-queue-entry-state-history), a restart by Trunk support now has the reason `TESTS_RESTARTED_BY_TRUNK_SUPPORT`. Restarts by a person (`TESTS_RESTARTED_BY_USER`) and through the API (`TESTS_RESTARTED_BY_API_REQUEST`) keep their reasons.
+- **Treat reasons as an open set.** New values can appear within v2. Match the ones you care about and treat others as unclassified.
+
+See [Merge Queue API](/merge-queue/using-the-queue/api) for more.
