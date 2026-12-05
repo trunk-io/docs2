@@ -280,6 +280,15 @@ If a workflow already uses `trunk-io/dynamic-ci`, do not add a second filter job
 
 Keep `dorny/paths-filter` jobs, `paths:` triggers and the conditions that read them. Join the Dynamic CI condition to them with `&&`, so a job runs only when both agree.
 
+## If the repository has no CI
+
+If no GitHub Actions workflow runs on pull requests and there is no Buildkite pipeline, stop here. Dynamic CI chooses which CI jobs to skip, so it needs automated CI first. Tell the user this, and suggest the one workflow that helps most:
+
+- **The repository has automated tests:** offer to add a pull request workflow that runs them, with the test commands the repository already uses.
+- **The repository has no automated tests:** suggest tests for its most important app or component, and offer to write them.
+
+When that workflow runs on pull requests, start this setup again.
+
 ## Help
 
 - [How Dynamic CI decides](https://docs.trunk.io/dynamic-ci/configuration/signals.md)
