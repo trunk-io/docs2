@@ -1,0 +1,18 @@
+---
+title: "Dynamic CI: Setup agent stores your key and merges before it stops"
+description: "The Dynamic CI setup prompt now has your coding agent wait for your API key, check the verdicts and offer to merge, instead of stopping at an open pull request."
+date: 2026-12-05
+category: Dynamic CI
+type: update
+---
+
+**Your coding agent now finishes Dynamic CI setup instead of stopping at an open pull request.** Before, a missing `TRUNK_API_TOKEN` secret was only noted in the pull request, so the agent could stop with no key and no merge, and Trunk recorded no verdicts.
+
+### Updates
+
+- **Clear finish line.** The agent is done only when the pull request is merged, the `TRUNK_API_TOKEN` secret exists and the **Dynamic CI** job log shows a verdict for each job.
+- **Store the key.** If the secret is missing, the agent asks you to create a key with **Generate Dynamic CI plans** and run `gh secret set TRUNK_API_TOKEN` in your own terminal. When you reply "done", it re-runs the **Dynamic CI** job and checks the log for verdicts.
+- **Merge from the session.** The agent asks "Merge it now?" and merges on yes. The pull request is safe to merge: the repository starts in Learning mode, and every job runs if Trunk can't answer.
+- **Open items first.** The agent's final report starts with anything still open, such as the key, the merge or an access item.
+
+To get started, paste the setup prompt from [Getting started](/dynamic-ci/getting-started) into your coding agent.
