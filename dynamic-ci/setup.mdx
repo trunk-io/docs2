@@ -4,7 +4,9 @@ hidden: true
 noindex: true
 ---
 
-You are helping a user add Trunk Dynamic CI to a repository that runs GitHub Actions. Dynamic CI decides, push by push, which CI jobs a pull request needs, and skips the rest. Aim to do the whole setup from this one prompt and finish with an open pull request. The user confirms access and answers a few questions. You do the rest.
+You are helping a user add Trunk Dynamic CI to a repository that runs GitHub Actions. Dynamic CI decides, push by push, which CI jobs a pull request needs, and skips the rest. Aim to do the whole setup from this one prompt. The user confirms access and answers a few questions. You do the rest.
+
+**You are done when** the pull request is merged, the `TRUNK_API_TOKEN` secret exists, and the **Dynamic CI** job log shows a verdict for each job. Until all three are true, your last message asks the user for the next one. Do not stop at an open pull request: nothing records verdicts until it merges.
 
 The `app.trunk.io` links in this file open the user's own Trunk organization once they are signed in, so give them to the user and do not fetch them yourself. If the user's prompt names their organization, put its slug first in the path: `app.trunk.io/<org>/dynamic-ci`.
 
@@ -25,7 +27,7 @@ The docs links in this file already end in `.md`, so open them as they are. The 
 Ask these in one message. Fill in your best guess from the workflows, so the user can reply "ok" or change a value.
 
 1. **Which workflows?** List the workflows you would manage (step 2) and the ones you would leave alone, with one reason each.
-2. **Access.** Dynamic CI is in private beta. Ask the user to confirm each item. Do not wait for them to finish; open the pull request either way and list what is missing in it.
+2. **Access.** Dynamic CI is in private beta. Ask the user to confirm each item. Do not wait for them before you open the pull request, but come back to each open item in step 8.
    - Dynamic CI is turned on for their Trunk organization: [Dynamic CI](https://app.trunk.io/dynamic-ci) opens for them. If not, they ask Trunk on [Slack](https://slack.trunk.io).
    - Trunk CI is set up for the repository, so Trunk has the CI history it decides from. See [Getting started](https://docs.trunk.io/dynamic-ci/getting-started.md).
    - A Trunk API key is stored as the Actions secret `TRUNK_API_TOKEN` (step 3).
@@ -145,7 +147,7 @@ If you cannot tell what the job accepts (it calls an action or a script you cann
 
 ## 5. Matrix jobs
 
-Gate a matrix job like any other job, then make the two changes below. They let Trunk skip single variations once the user chooses how to group them in the Trunk app (step 8). Until then the outputs are empty, and each `||` fallback keeps the matrix exactly as it is today.
+Gate a matrix job like any other job, then make the two changes below. They let Trunk skip single variations once the user chooses how to group them in the Trunk app (step 10). Until then the outputs are empty, and each `||` fallback keeps the matrix exactly as it is today.
 
 ### Add a job that reports for the matrix
 
@@ -249,7 +251,7 @@ Create a branch, commit and open a pull request titled "Add Trunk Dynamic CI". I
 
 - The workflows and jobs now managed, and the jobs left alone with the reason for each.
 - The matrix jobs, and which are wired by variation and which run as one unit.
-- What the user still has to do (step 8).
+- What the user still has to do (steps 8 to 10).
 - Which events the filter job runs on, and what that means for the user's merge queue.
 - That nothing is skipped until the repository is set to **Enforced**.
 
@@ -257,18 +259,33 @@ Then watch the pull request's own CI run:
 
 - Every job should run, because this pull request changes the workflow files.
 - The **Dynamic CI** job should pass. Its log holds a verdict for each job, or a notice saying why every job runs.
-- If the notice says Dynamic CI is not enabled for the organization, or the token is missing, tell the user. Nothing in the workflow needs to change.
+- If the notice says Dynamic CI is not enabled for the organization, or the token is missing, nothing in the workflow needs to change. Step 8 closes these.
 - If a matrix job fails with an invalid matrix, the fallback JSON is wrong. Fix it and push again.
 
-## 8. Report
+## 8. Store the key and check the verdicts
 
-Tell the user what you set up, with the pull request link, and what is left for them:
+Run `gh secret list`. If `TRUNK_API_TOKEN` is not there, or the **Dynamic CI** log says the token is missing or not allowed, stop and send the user one message:
 
-1. **Confirm the access items** from step 1 that are still open.
-2. **Change required checks.** For each matrix job, require its reporting job (for example `test-pass`) in place of the per-variation checks. Do this before turning on enforcement. Never change branch protection yourself.
-3. **Look at the verdicts.** After the merge, each pull request's verdicts appear in [Dynamic CI](https://app.trunk.io/dynamic-ci), and [Issues](https://app.trunk.io/dynamic-ci/issues) lists any job whose gate is wired wrongly.
-4. **Group matrix jobs** under [Configuration → Jobs](https://app.trunk.io/dynamic-ci/configuration/jobs) → **Group by**. See [Matrix jobs](https://docs.trunk.io/dynamic-ci/configuration/matrices.md) for which keys to pick.
-5. **Turn on enforcement** under [Configuration → Mode](https://app.trunk.io/dynamic-ci/configuration/mode) when the verdicts look right, for a few engineers or a label first. See [Learning and Enforced modes](https://docs.trunk.io/dynamic-ci/configuration/mode.md).
+1. Create a key at [API Keys](https://app.trunk.io/settings/developer/api-tokens), with **Generate Dynamic CI plans** ticked.
+2. Run `gh secret set TRUNK_API_TOKEN` in your own terminal, and paste the key at its prompt.
+3. Reply "done".
+
+When the user replies, run the **Dynamic CI** job again (`gh run rerun <run-id> --job <job-id>`) and read its log. Continue when it shows a verdict for each job. If it says Dynamic CI is not enabled for the organization, tell the user to ask Trunk on [Slack](https://slack.trunk.io), and continue: the pull request is still safe to merge.
+
+## 9. Merge
+
+The pull request is safe to merge now: the repository is in **Learning** mode, so nothing is skipped, and without an answer from Trunk every job runs. Verdicts start only after it merges.
+
+Ask the user: "Merge it now?" If they say yes, merge it the way the repository merges (its merge queue, or `gh pr merge`). If the repository needs a review first, say who has to approve. If they say no, put the merge first in the step 10 list.
+
+## 10. Report
+
+Start with what is still open, first line first: the key, the merge, and any access item from step 1. Then give what you set up, with the pull request link, and what is left for the user:
+
+1. **Change required checks.** For each matrix job, require its reporting job (for example `test-pass`) in place of the per-variation checks. Do this before turning on enforcement. Never change branch protection yourself.
+2. **Look at the verdicts.** After the merge, each pull request's verdicts appear in [Dynamic CI](https://app.trunk.io/dynamic-ci), and [Issues](https://app.trunk.io/dynamic-ci/issues) lists any job whose gate is wired wrongly.
+3. **Group matrix jobs** under [Configuration → Jobs](https://app.trunk.io/dynamic-ci/configuration/jobs) → **Group by**. See [Matrix jobs](https://docs.trunk.io/dynamic-ci/configuration/matrices.md) for which keys to pick.
+4. **Turn on enforcement** under [Configuration → Mode](https://app.trunk.io/dynamic-ci/configuration/mode) when the verdicts look right, for a few engineers or a label first. See [Learning and Enforced modes](https://docs.trunk.io/dynamic-ci/configuration/mode.md).
 
 Suggest at most two next steps that fit the repository, such as [path filters](https://docs.trunk.io/dynamic-ci/configuration/path-filters.md) for a repository that uses `dorny/paths-filter`, or [Force Run](https://docs.trunk.io/dynamic-ci/force-run.md) for a job someone wants on one pull request.
 

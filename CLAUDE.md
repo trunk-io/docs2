@@ -130,8 +130,11 @@ trunk2 (TRUNK-24915); this is now the only copy.
   a prompt must be a page. Its `.md` export is the prompt.
 - The title is the frontmatter `title`; the body has no `#` heading.
 - Write to the customer's agent, in the order it acts: reply first with
-  questions, then access, edits, checks, pull request, report. End with the
-  agent opening a pull request.
+  questions, then access, edits, checks, pull request, report. The Runners
+  prompt ends with the agent opening a pull request. The Dynamic CI prompt
+  goes on until the `TRUNK_API_TOKEN` secret exists and the pull request is
+  merged, because it is safe to merge (Learning mode, fail open) and records
+  nothing until it merges.
 - State only what the docs and the published action already promise. A prompt
   that runs ahead of a release breaks a customer's CI. Where public sources
   disagree, follow what the service does (trunk2
