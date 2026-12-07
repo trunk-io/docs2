@@ -1,0 +1,16 @@
+---
+title: "Flaky Tests: JSON output from the Analytics CLI"
+description: "Print the Trunk Analytics CLI's run summary as JSON on stdout with --output-format json, and read its full schema with summary-output-schema."
+date: 2026-12-07
+category: Flaky Tests
+type: feature
+---
+
+**Read a run's results from a script instead of parsing CLI logs.**
+
+### New features
+
+- **`--output-format json`.** `upload` and `validate` print the run summary as JSON on stdout instead of text. Logs and progress stay on stderr, so you can pipe stdout straight to a file or `jq`. You can also set `TRUNK_OUTPUT_FORMAT=json`. Requires Analytics CLI 1.0.0 or later.
+- **Summary schema.** `trunk-analytics-cli summary-output-schema` prints the summary's full JSON Schema, with a description of every field.
+
+See [Machine-Readable Output](/flaky-tests/reference/summary-output) for what the summary holds, and the [CLI reference](/flaky-tests/reference/cli-reference) for every option.
