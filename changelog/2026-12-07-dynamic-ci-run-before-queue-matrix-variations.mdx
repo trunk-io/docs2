@@ -1,0 +1,17 @@
+---
+title: "Dynamic CI: Run Before Queue skips matrix variations that already passed"
+description: "For a matrix job decided by variation, Run Before Queue now reruns only the decision groups that still need to run."
+date: 2026-12-07
+category: Dynamic CI
+type: update
+---
+
+**Run Before Queue no longer reruns every variation of a matrix job decided by variation.** On GitHub Actions, Trunk now checks each variation Dynamic CI decided on the head commit, so your pull requests reach the queue with less CI.
+
+### Updates
+
+- **Skips groups that already passed.** If each decided variation already ran on the head commit, Trunk doesn't run the job. Otherwise, Trunk's run skips each decision group whose variations passed and runs every other group whole. A group with a failed, canceled, timed-out or skipped variation runs again.
+- **On any commit counts each variation.** For a job set to **On any commit**, each variation can pass in a different attempt on any commit of the pull request.
+- **When every variation still runs.** Trunk runs the whole matrix when the job is a required check by its own name, another job `needs:` it, it is in a reusable workflow, or every group would be skipped. Every variation also runs on each later push, and on Buildkite.
+
+See [Run Before Queue](/dynamic-ci/run-before-queue#how-trunk-runs-the-jobs) and [Matrices](/dynamic-ci/configuration/matrices).
