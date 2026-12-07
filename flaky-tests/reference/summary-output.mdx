@@ -1,0 +1,104 @@
+---
+title: "Machine-Readable Output"
+description: "Read the Trunk Analytics CLI's JSON summary of a run: test counts, failed and quarantined tests, and the exit code."
+og:title: "Trunk Flaky Tests CLI machine-readable output"
+---
+The Trunk Analytics CLI can summarize each run as JSON, so a later CI step or script can read the results instead of parsing logs. The summary has the test counts, every failed test with its Trunk test ID and whether it was [quarantined](/flaky-tests/quarantining), and the code the CLI exits with.
+
+## Get the summary
+
+| Option | Commands | Output |
+| --- | --- | --- |
+| `--summary-output-file <PATH>` | `upload`, `test` | Writes the summary to the file. Also set with `TRUNK_SUMMARY_OUTPUT_FILE`. |
+| `--output-format json` | `upload`, `validate` | Prints the summary on stdout instead of the text summary. Logs and progress stay on stderr. Also set with `TRUNK_OUTPUT_FORMAT=json`. |
+
+```sh
+trunk flakytests upload --junit-paths "test-results/*.xml" --summary-output-file trunk-summary.json
+```
+
+```sh
+trunk flakytests upload --junit-paths "test-results/*.xml" --output-format json > trunk-summary.json
+```
+
+`test` writes only to a file, because its test command already writes to stdout. The RSpec gem writes the summary to `TRUNK_SUMMARY_OUTPUT_FILE` when it is set.
+
+In GitHub Actions, the [Analytics Uploader Action](https://github.com/trunk-io/analytics-uploader) writes the summary for you and gives its path as the `summary-output-file` output.
+
+## Read the summary
+
+Every summary has a `schemaVersion` and a `type`:
+
+| `type` | Written by | Holds |
+| --- | --- | --- |
+| `UPLOAD` | `upload`, `test`, the RSpec gem | The run's test counts, failed and quarantined tests, and the upload. |
+| `VALIDATE` | `validate` | Each report file's errors and warnings. |
+| `ERROR` | Any command | The error that stopped the run before it could summarize any tests. |
+
+An `UPLOAD` summary:
+
+```json expandable
+{
+  "schemaVersion": 2,
+  "type": "UPLOAD",
+  "command": "UPLOAD",
+  "error": null,
+  "dryRun": false,
+  "bundleUploadId": "0b6c2f6e-4a7e-4f3a-9d2b-5c1e8a7f3d21",
+  "uploadUrl": "https://app.trunk.io/acme/flaky-tests/collections/aB3xY9kQ/uploads/eyJpZCI6IjBiNmMyZjZlLTRhN2UtNGYzYS05ZDJiLTVjMWU4YTdmM2QyMSIsImNyZWF0ZWRBdCI6MTc5NjY0MDAwMDAwMH0",
+  "validations": [ ... ],
+  "filesWithOldTimestamps": 0,
+  "counts": {
+    "total": 120,
+    "passed": 118,
+    "failed": 1,
+    "quarantined": 1,
+    "passRatio": 0.9833
+  },
+  "quarantining": "CHECKED",
+  "failures": [
+    {
+      "key": { "type": "FILE", "name": "src/checkout.test.ts" },
+      "tests": [
+        {
+          "name": "applies discount",
+          "suite": "CheckoutTotal",
+          "className": null,
+          "file": "src/checkout.test.ts",
+          "id": "8f14e45f-ceea-467a-9575-7a2b5c1d3e90",
+          "variant": null,
+          "failureMessage": "expected 90 to equal 81",
+          "failureText": "AssertionError: expected 90 to equal 81\n    at ...",
+          "quarantined": false,
+          "link": "https://app.trunk.io/acme/flaky-tests/collections/aB3xY9kQ/tests/8f14e45f-ceea-467a-9575-7a2b5c1d3e90"
+        }
+      ]
+    }
+  ],
+  "quarantined": [ ... ],
+  "outcome": "FAILURES_NOT_QUARANTINED",
+  "exitCode": 1,
+  "notices": []
+}
+```
+
+- `failures` holds the failed tests that weren't quarantined, so they fail the run. `quarantined` holds the failed tests that were quarantined. Both are grouped by file, else by suite.
+- A test's `id` is its Trunk test ID, the `testId` the [API](/api) takes. It is `null` when Trunk couldn't identify the run's test collection, for example when a dry run couldn't reach Trunk.
+- `quarantining` says whether Trunk was asked which tests are quarantined. When it is `LOOKUP_FAILED`, no test is marked quarantined.
+- `outcome` is one of `NO_FAILURES`, `ALL_FAILURES_QUARANTINED`, `FAILURES_NOT_QUARANTINED`, `NO_TESTS_FOUND` and `NO_FAILURES_BUT_NON_ZERO_EXIT_CODE`.
+- `exitCode` is the code the CLI exits with. See [Upload failure vs test failure](/flaky-tests/reference/cli-reference#upload-failure-vs-test-failure).
+- `error` is set when the tests were summarized but uploading them failed.
+
+For example, to list the failed tests that weren't quarantined:
+
+```sh
+jq -r '.failures[].tests[] | "\(.file // .suite): \(.name) \(.link // "")"' trunk-summary.json
+```
+
+## Schema
+
+`trunk-analytics-cli summary-output-schema` prints the summary's full JSON Schema, with a description of every field. `schemaVersion` goes up when a change could break a reader, such as a renamed or removed field.
+
+## Next steps
+
+- [Explain a Failed Pull Request](/flaky-tests/recipes/explain-failed-pr-tests). Comment on a pull request with each failed test's history, read from the summary.
+- [CLI reference](/flaky-tests/reference/cli-reference). All of the CLI's options.
