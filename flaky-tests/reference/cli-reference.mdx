@@ -308,7 +308,7 @@ The `upload` and `test` commands accept the following options:
 
 | Argument | Description |
 |---|---|
-| `--junit-paths <JUNIT_PATHS>` | Path to the test output files. File globs are supported. Remember to wrap globs in `""` quotes |
+| `--junit-paths <JUNIT_PATHS>` | Path to the test output files. File globs are supported. Remember to wrap globs in `""` quotes. |
 | `--bazel-bep-path <BEP_JSON_PATH>` | Path to a JSON serialized [Bazel Build Event Protocol](https://bazel.build/remote/bep). Trunk will use the BEP file to locate test reports. Your test frameworks must still output [compatible report formats](/flaky-tests/get-started/frameworks/). |
 | `--xcresult-path <XCRESULT_PATH>` | Path to a `.xcresult` directory, which contains test reports from `xcodebuild`. macOS only. |
 | `--swift-test-xunit-paths <PATHS>` | Comma-separated list of glob patterns to files written by `swift test --xunit-output`, resolved against the repository root like `--junit-paths`. This XML carries no file path, so each test is attributed to the file it is declared in, resolved from your checkout. Can also be set with the `TRUNK_SWIFT_TEST_XUNIT_PATHS` environment variable. See [Swift Testing](/flaky-tests/get-started/frameworks/swift-testing). |
