@@ -1,0 +1,16 @@
+---
+title: "Dynamic CI: Setup agent sees setup through, and approval gate takes listed reviewers"
+description: "The Dynamic CI setup agent stores your API key, checks verdicts and merges before it stops. The Review approval gate can count only listed reviewers."
+date: 2026-12-07
+category: Dynamic CI
+type: update
+---
+
+**The Dynamic CI setup agent now takes you from first prompt to merged setup, and the Review approval gate can wait for specific reviewers.**
+
+### Updates
+
+- **Setup agent finishes the setup.** The [agent setup prompt](/dynamic-ci/setup) no longer stops at an open pull request. It asks you to store the `TRUNK_API_TOKEN` secret, re-runs the **Dynamic CI** job to confirm a verdict for each job, and then offers to merge.
+- **Repositories without CI.** If a repository has no pull request workflow or Buildkite pipeline, the setup agent stops and offers to add a workflow for your existing tests, or to write tests first.
+- **Review approval gate with listed reviewers.** Set the Review approval gate to **Listed reviewers** to skip jobs until a listed reviewer approves. In the [Decisions API](/api/beta/dynamic-ci/dynamicci/list-dynamic-cis-decisions), these skips show `decidedBy: reviewApprovalGate`.
+- **Merge Queue: Trunk support restarts.** [Queue-entry state history](/api/pullrequests/list-a-pull-requests-queue-entry-state-history) now reports `TESTS_RESTARTED_BY_TRUNK_SUPPORT` when Trunk support restarts a pull request's tests.
