@@ -5,6 +5,10 @@ og:title: "Trunk Flaky Tests CLI machine-readable output"
 ---
 The Trunk Analytics CLI can summarize each run as JSON, so a later CI step or script can read the results instead of parsing logs. The summary has the test counts, every failed test with its Trunk test ID and whether it was [quarantined](/flaky-tests/quarantining), and the code the CLI exits with.
 
+<Note>
+Machine-readable output requires the Trunk Analytics CLI 1.0.0 or later. See [Upgrading to v1](/flaky-tests/get-started/upgrading-to-v1).
+</Note>
+
 ## Get the summary
 
 | Option | Commands | Output |
