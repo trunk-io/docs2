@@ -50,9 +50,11 @@ instructions in the output. The code in brackets at the end names the case:
 - **A path filter skipped it.** A rule skip never counts as a false skip, so a
   filter that leaves out a path the job needs skips it with no warning. Check
   the job's [path filters](/dynamic-ci/configuration/path-filters).
-- **The pull request is a draft.** With the Draft PR gate on, jobs are skipped
-  until the pull request is ready for review, and the step says so. Mark it
-  ready, submit it to the merge queue, or Force Run the job.
+- **A gate held the pull request.** With the Draft PR or Review approval gate
+  on, jobs are skipped until the pull request is ready for review or approved,
+  and the step says so. Mark it ready, get an approval, submit it to the merge
+  queue, or Force Run the job. See
+  [Gating signals](/dynamic-ci/configuration/gating-signals).
 - **The agent skipped it.** See [Reduce false skips](/dynamic-ci/guides/reduce-false-skips).
 
 ## A job is missing from Configuration → Jobs

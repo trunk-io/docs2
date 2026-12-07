@@ -1,0 +1,23 @@
+---
+title: "Dynamic CI: Gating signals"
+description: "Hold CI on draft or unapproved pull requests, and have Trunk start it once the pull request is ready for review or approved."
+date: 2026-12-07
+category: Dynamic CI
+type: new-feature
+---
+
+**Dynamic CI can now hold a pull request's CI until it is ready, and start it again on its own when it is.** Turn on a gate for a repository on the [Mode tab](https://app.trunk.io/dynamic-ci/configuration/mode), under **Gating signals**.
+
+### New features
+
+- **Draft PR gate.** While a pull request is a draft, Dynamic CI skips every job it decides. When the pull request is marked ready for review, Trunk starts CI on its head commit, with no push needed.
+- **Review approval gate.** Dynamic CI skips every job until one reviewer approves the pull request. Choose **Any reviewer** (anyone but the author, bots included) or **Listed reviewers** (only the GitHub users you list).
+- **Starts CI for you.** When the last gate clears, Trunk reruns the held workflow run on GitHub Actions, or creates a new build on Buildkite. It waits for runs in progress and never cancels one.
+- **The merge queue is never held.** Submitting a pull request to the merge queue clears its gates, and Run Before Queue and the merge queue run as usual. A Force Run override still runs a held job.
+
+### Updates
+
+- **Gating signals in the figures.** A job a gate skipped, whose run Trunk never started again, is a rule skip listed as **Gating signals**. Rule skips are free and never count as savings.
+- **Learning mode.** A gate holds nothing in Learning mode, except on allow-listed pull requests. The Decisions page shows what it would have skipped.
+
+The gates need the [Trunk app](/setup/integrations/github/trunk-app) on the repository, whatever your CI provider. See [Gating signals](/dynamic-ci/configuration/gating-signals).
