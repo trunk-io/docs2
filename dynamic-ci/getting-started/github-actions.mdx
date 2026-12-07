@@ -37,6 +37,7 @@ jobs:
         with:
           clean: false
       - id: dynamic-ci
+        name: Trunk Dynamic CI
         uses: trunk-io/dynamic-ci@v1
         with:
           token: ${{ secrets.TRUNK_API_TOKEN }}
@@ -140,6 +141,7 @@ jobs:
         with:
           clean: false
       - id: dynamic-ci
+        name: Trunk Dynamic CI
         uses: trunk-io/dynamic-ci@v1
         with:
           token: ${{ secrets.TRUNK_API_TOKEN }}
@@ -287,6 +289,7 @@ how the matrix is written. When nothing is skipped, the output is empty and the
         steps:
           # ...
           - id: dynamic-ci
+            name: Trunk Dynamic CI
             uses: trunk-io/dynamic-ci@v1
             with:
               token: ${{ secrets.TRUNK_API_TOKEN }}

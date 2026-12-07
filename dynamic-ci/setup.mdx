@@ -92,6 +92,7 @@ dynamic-ci:
       with:
         clean: false
     - id: dynamic-ci
+      name: Trunk Dynamic CI
       uses: trunk-io/dynamic-ci@v1
       with:
         token: ${{ secrets.TRUNK_API_TOKEN }}
@@ -208,6 +209,7 @@ dynamic-ci:
     tests-include: ${{ steps.dynamic-ci.outputs.tests-include }}
   steps:
     - id: dynamic-ci
+      name: Trunk Dynamic CI
       uses: trunk-io/dynamic-ci@v1
       with:
         token: ${{ secrets.TRUNK_API_TOKEN }}
