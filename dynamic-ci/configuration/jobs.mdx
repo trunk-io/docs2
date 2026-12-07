@@ -41,13 +41,15 @@ A matrix job runs or skips as a whole by default. To skip some of its variations
 
 ## Run Before Queue
 
-**Run Before Queue** makes sure a job runs before a pull request enters the merge queue. It does not make sure the job passes. Select one of three settings:
+**Run Before Queue** makes sure a job runs before a pull request enters the merge queue. It does not make sure the job passes. Click the job's Run Before Queue line to open its settings, and select one of three settings:
 
 | Setting | Behavior |
 | --- | --- |
 | **Off** | Dynamic CI decides the job normally. |
 | **On the head commit** | Trunk runs the job on the head commit, unless it already ran there. |
 | **On any commit** | Trunk runs the job unless it already ran on the head commit or passed on a commit of the pull request. |
+
+While the setting is on, **In a stack** selects the pull requests of a stack that the job runs on: **Top PR only** (the default) or **Every PR**.
 
 See [Run Before Queue](/dynamic-ci/run-before-queue) for what it needs and when to choose each setting.
 

@@ -30,7 +30,7 @@ jobs that are quick to run, and leave slow suites to the merge queue.
 - **Buildkite:**
   - A Buildkite API token in [Buildkite settings](https://app.trunk.io/settings/organization/buildkite) with the scopes in [the Buildkite setup](/dynamic-ci/getting-started/buildkite).
   - The Dynamic CI plugin v0.1.10 or later.
-- **The job's setting.** In [Configuration → Jobs](/dynamic-ci/configuration/jobs#run-before-queue), set **Run Before Queue** to **On the head commit** or **On any commit**.
+- **The job's setting.** In [Configuration → Jobs](/dynamic-ci/configuration/jobs#run-before-queue), set **Run Before Queue** to **On the head commit** or **On any commit**, and **In a stack** to **Top PR only** or **Every PR**.
 
 | Setting | Behavior |
 | --- | --- |
@@ -55,7 +55,7 @@ the pull request out of the queue.
 A job set to **On any commit** counts as done when either is true:
 
 - It ran on the head commit, as for **On the head commit**. A failed run on the head commit counts.
-- It passed on any commit of the pull request, including a run Trunk started. A pass means every variation of one attempt of the job succeeded.
+- It passed on any commit of the pull request, including a run Trunk started. A pass means every variation of one attempt of the job succeeded. For a job [decided by variation](/dynamic-ci/configuration/matrices), each variation can pass in a different attempt (see [How Trunk runs the jobs](#how-trunk-runs-the-jobs)).
 
 These don't count as a pass:
 
@@ -84,6 +84,24 @@ and the jobs they `needs:`; on Buildkite it creates a new build with those
 steps. Jobs you [forced](/dynamic-ci/force-run) also run; every other job is
 skipped. While the pull request stays submitted, each later push runs the Run
 Before Queue jobs that still need to run in its own CI.
+
+For a stack, Trunk runs every Run Before Queue job on the head commit of the
+top pull request. A job set to **Every PR** also runs on the head commit of
+each pull request below it, and the stack stays in **Not Ready** until it has
+started on each one. Use **Every PR** for a job that each pull request in a
+stack needs, for example a job that uploads impacted targets for a parallel
+queue. A job set to **Top PR only** runs once for the stack.
+
+A matrix job runs every variation, unless it is
+[decided by variation](/dynamic-ci/configuration/matrices) on GitHub Actions.
+Then Trunk doesn't run the job if each variation that Dynamic CI decided on the
+head commit ran there; for **On any commit**, a variation that passed in one
+attempt on a commit of the pull request counts too. Otherwise Trunk's run skips
+each decision group whose variations passed and runs every other group whole.
+A group with a failed, canceled, timed-out or skipped variation runs again.
+Every variation runs when the job is a required check by its own name, another
+job `needs:` it, it is in a reusable workflow, or every group would be skipped,
+and on each later push.
 
 Pull requests from forks aren't supported. Dynamic CI runs every job on them.
 
