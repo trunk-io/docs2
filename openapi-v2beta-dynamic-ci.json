@@ -721,7 +721,7 @@
         "properties": {
           "id": {
             "type": "string",
-            "description": "Stable for the decision. A decision's `outcome`, `falseSkip` and `skipNotHonored` can change after it is first listed, so a copy keyed on this id should be refreshed.",
+            "description": "Stable for the decision. A decision's `outcome`, `falseSkip`, `falseSkipState`, `falseSkipLabel` and `skipNotHonored` can change after it is first listed, so a copy keyed on this id should be refreshed.",
             "example": "6a7b8c9d-0000-4000-8000-000000000006"
           },
           "decidedAt": {
@@ -847,8 +847,30 @@
           },
           "falseSkip": {
             "type": "boolean",
-            "description": "Trunk found the skip wrong: the job failed in its own run, or a merge-queue run that included the skip failed. Only a served or Learning skip that the agent decided can be a false skip, never a skip that a rule decided. It can become true hours after the decision.",
+            "description": "Trunk found the skip wrong: the job failed in its own run, or a merge-queue run that included the skip failed. Only a served or Learning skip that the agent decided can be a false skip, never a skip that a rule decided. It can become true hours after the decision. `falseSkipState` says whether it counts.",
             "example": false
+          },
+          "falseSkipState": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FalseSkipState"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Whether the false skip is subtracted from time saved: `confirmed` and `pending` are, `exonerated` is not. Null unless `falseSkip`. A `pending` one can change for up to 13 days, so a copy should be refreshed."
+          },
+          "falseSkipLabel": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FalseSkipLabel"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why the false skip is in its state. Null unless `falseSkip`, and for a false skip with no label yet."
           },
           "estimate": {
             "anyOf": [
@@ -859,7 +881,7 @@
                 "type": "null"
               }
             ],
-            "description": "The job's estimated cost, present whatever was decided: it is not a saving by itself. Dynamic CI's time saved counts `durationMs` only for a decision with `decisionKind` `agent`, `decision` `skip`, `outcome` `skipped`, `mode` `enforced` or `evolving`, and `falseSkip` false. Null when there is no estimate: the job had no runs to estimate from, or the decision is older than Trunk's stored estimates. A skip with no estimate counts as no time saved."
+            "description": "The job's estimated cost, present whatever was decided: it is not a saving by itself. Dynamic CI's time saved counts `durationMs` only for a decision with `decisionKind` `agent`, `decision` `skip`, `outcome` `skipped`, `mode` `enforced` or `evolving`, and no false skip subtracted from time saved (`falseSkipState` `confirmed` or `pending`). Null when there is no estimate: the job had no runs to estimate from, or the decision is older than Trunk's stored estimates. A skip with no estimate counts as no time saved."
           },
           "gates": {
             "type": "array",
@@ -912,6 +934,8 @@
           "outcome",
           "skipNotHonored",
           "falseSkip",
+          "falseSkipState",
+          "falseSkipLabel",
           "estimate",
           "gates",
           "couldNotStart",
@@ -968,6 +992,28 @@
         "type": "string",
         "enum": ["skipped", "succeeded", "failed", "canceled", "inProgress"],
         "description": "What the job did, whatever was recommended. `failed` includes a timeout. `inProgress` is a job that is running or has not reported yet."
+      },
+      "FalseSkipState": {
+        "type": "string",
+        "enum": ["confirmed", "pending", "exonerated"],
+        "description": "`confirmed`: the evidence settled and nothing else explains the failure. `pending`: the evidence has not settled yet (about 72 hours after the failure, at most 13 days), and the false skip is subtracted from time saved until it does. `exonerated`: another cause explains the failure. A confirmed or pending false skip is subtracted from Dynamic CI's time saved; an exonerated one is not. Every state counts as a false skip."
+      },
+      "FalseSkipLabel": {
+        "type": "string",
+        "enum": [
+          "unsettled",
+          "jobRan",
+          "gateJob",
+          "seenElsewhere",
+          "fixedByAuthor",
+          "passedOnRetry",
+          "runCanceled",
+          "stackedCulprit",
+          "batchCulprit",
+          "failedAlone",
+          "batchUnknown"
+        ],
+        "description": "Why a false skip is in its state. `failedAlone`: failed when retested alone. `fixedByAuthor`: fixed by the author. `unsettled`: no other cause found. `batchUnknown`: a merge queue batch failed and no culprit was named. `passedOnRetry`: passed on retry. `seenElsewhere`: also failed on the default branch or other pull requests. `gateJob`: a job it depends on failed. `runCanceled`: the run was canceled. `stackedCulprit`: a pull request ahead in the queue broke it. `batchCulprit`: another pull request in the batch broke it. `jobRan`: the job ran on the pull request."
       },
       "DecisionEstimate": {
         "type": "object",
