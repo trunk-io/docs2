@@ -1,0 +1,17 @@
+---
+title: "Dynamic CI: Force runs and paths filters in the beta API"
+description: "Set Force Run overrides on a pull request and read or set paths filters in bulk through the Dynamic CI beta API."
+date: 2026-12-07
+category: Dynamic CI
+type: new-feature
+---
+
+**Your scripts and agents can now force Dynamic CI jobs to run and manage paths filters through the API.** These endpoints are in beta and can change without notice.
+
+### New features
+
+- **Jobs on a pull request.** [List the jobs Dynamic CI sees](/api/beta/dynamic-ci/dynamicci/list-the-jobs-dynamic-ci-sees) in a repository, with the workflow and job IDs you need to force a job.
+- **Force runs.** [List a pull request's force overrides](/api/beta/dynamic-ci/dynamicci/list-a-pull-requests-force-overrides), or [replace them](/api/beta/dynamic-ci/dynamicci/replace-a-pull-requests-force-overrides). A replace sets the full list, so any force you leave out is revoked. Forces apply the next time Dynamic CI plans the pull request. This needs the **Force CI jobs to run** API key permission.
+- **Paths filters.** [List a repository's paths filters](/api/beta/dynamic-ci/dynamicci/list-a-repositorys-paths-filters) with the jobs each one gates, or [set or clear them](/api/beta/dynamic-ci/dynamicci/set-or-clear-paths-filters-on-jobs) on up to 500 jobs at once. This needs the **Update Dynamic CI settings** API key permission.
+
+See [Force Run](/dynamic-ci/force-run) and [Path filters](/dynamic-ci/configuration/path-filters).
