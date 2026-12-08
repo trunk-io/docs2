@@ -71,3 +71,9 @@ img.secondary-opacity {
   filter: invert(1) brightness(1.4);
   opacity: 1;
 }
+
+/* Mintlify gives a sidebar link's new-tab arrow flex-1, the same as its
+   label, so the label wraps at half the sidebar width. */
+a[target="_blank"] > .flex-1 > .justify-end {
+  flex: none;
+}
