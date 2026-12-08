@@ -1,0 +1,22 @@
+---
+title: "Dynamic CI: Force Run API"
+description: "Agents and automation can force Dynamic CI jobs to run on a pull request, or clear a force, through the beta API."
+date: 2026-12-08
+category: Dynamic CI
+type: new-feature
+---
+
+**You can now set Force Run overrides through the Trunk API.** An agent fixing a failing job can force that job before it pushes, so the fix is always verified, even if Dynamic CI would skip it.
+
+### New features
+
+- **Force Run endpoints (beta).** List the jobs Dynamic CI sees on a pull request, list its current force overrides, and force or clear jobs in one request. See [Force Run](/dynamic-ci/force-run#api).
+- **Name jobs the way your CI does.** Target a job by its workflow and `jobKey`: the key under `jobs:` in GitHub Actions, or the step `key` in Buildkite. Target a workflow by its path, or a Buildkite pipeline by its organization and pipeline slugs. The ids from the list endpoints work too.
+- **Changes only what you name.** A request leaves every other force on the pull request in place. Each target returns a status: `set`, `unchanged`, `cleared`, or `unresolved` (Trunk has not seen that job run yet).
+
+### Updates
+
+- **New API key permission.** The endpoints need an [API key](/api/authentication#api-keys) with the **Force CI jobs to run** permission.
+- **Applies on the next plan.** A force takes effect on the pull request's next Dynamic CI plan. The API does not start jobs, so push a commit or rerun the workflow to run them.
+
+The endpoints are in beta and their shape can change. See [List the jobs Dynamic CI sees](/api/beta/dynamic-ci/dynamicci/list-the-jobs-dynamic-ci-sees) and [List a pull request's force overrides](/api/beta/dynamic-ci/dynamicci/list-a-pull-requests-force-overrides).
