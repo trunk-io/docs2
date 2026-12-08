@@ -1,0 +1,16 @@
+---
+title: "Dynamic CI: When to turn on Enforced mode"
+description: "Trunk now recommends switching a repository from Learning to Enforced mode once its false skip rate is under 1%."
+date: 2026-12-08
+category: Dynamic CI
+type: update
+---
+
+**You now have a clear number to check before you switch a repository from Learning to Enforced mode.** Trunk recommends Enforced mode once the repository's false skip rate is under 1%.
+
+### Updates
+
+- **A 1% false skip rate target.** Watch the false skip rate on the [Dynamic CI page](https://app.trunk.io/dynamic-ci) while the repository is in Learning mode. Once it is under 1%, set the mode to **Enforced** on the [Mode tab](https://app.trunk.io/dynamic-ci/configuration/mode).
+- **A recommendation, not a requirement.** Your team can choose to switch at a different point. Only an organization admin can change the mode.
+
+If one job's false skip rate stays high, see [Reduce false skips](/dynamic-ci/guides/reduce-false-skips). See [Learning and Enforced modes](/dynamic-ci/configuration/mode#suggested-rollout).
