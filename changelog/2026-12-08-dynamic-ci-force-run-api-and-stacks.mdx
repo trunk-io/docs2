@@ -1,0 +1,20 @@
+---
+title: "Dynamic CI: Force Run API and Run Before Queue for stacks"
+description: "Force or clear Dynamic CI jobs on a pull request through the API, choose which pull requests of a stack a Run Before Queue job runs on, and see why a false skip counts."
+date: 2026-12-08
+category: Dynamic CI
+type: new-feature
+---
+
+**Agents and automation can now force Dynamic CI jobs to run through the API, and Run Before Queue can run a job on every pull request of a stack.**
+
+### New features
+
+- **Force Run API (beta).** List the jobs Dynamic CI sees on a pull request, list its force overrides, and force or clear jobs, workflows or Buildkite pipelines in one request. A request changes only the targets it names. Use an API key with the **Force CI jobs to run** permission. See [Force Run](/dynamic-ci/force-run).
+- **Run Before Queue in a stack.** A new **In a stack** setting picks the pull requests a Run Before Queue job runs on: **Top PR only** (the default) or **Every PR**. Use **Every PR** for a job that each pull request in a stack needs, such as one that uploads impacted targets. See [Run Before Queue](/dynamic-ci/run-before-queue).
+
+### Updates
+
+- **Run Before Queue and matrix jobs.** For a matrix job [decided by variation](/dynamic-ci/configuration/matrices) on GitHub Actions, Trunk runs only the decision groups that still need to run, and skips groups whose variations already passed.
+- **False skip states in the Decisions API.** Each false skip in the [Decisions endpoint](/api/beta/dynamic-ci/dynamicci/list-dynamic-cis-decisions) now has a `falseSkipState` (`confirmed`, `pending` or `exonerated`) and a `falseSkipLabel` that says why. Only a confirmed or pending false skip is subtracted from time saved.
+- **Runner Pricing has moved.** Find it under **Settings** → **Integrations** → **Runner Pricing**. See [Join the beta](/runners/join-the-beta).
