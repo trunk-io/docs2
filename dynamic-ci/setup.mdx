@@ -287,7 +287,7 @@ Start with what is still open, first line first: the key, the merge, and any acc
 1. **Change required checks.** For each matrix job, require its reporting job (for example `test-pass`) in place of the per-variation checks. Do this before turning on enforcement. Never change branch protection yourself.
 2. **Look at the verdicts.** After the merge, each pull request's verdicts appear in [Dynamic CI](https://app.trunk.io/dynamic-ci), and [Issues](https://app.trunk.io/dynamic-ci/issues) lists any job whose gate is wired wrongly.
 3. **Group matrix jobs** under [Configuration → Jobs](https://app.trunk.io/dynamic-ci/configuration/jobs) → **Group by**. See [Matrix jobs](https://docs.trunk.io/dynamic-ci/configuration/matrices.md) for which keys to pick.
-4. **Turn on enforcement** under [Configuration → Mode](https://app.trunk.io/dynamic-ci/configuration/mode) when the verdicts look right, for a few engineers or a label first. See [Learning and Enforced modes](https://docs.trunk.io/dynamic-ci/configuration/mode.md).
+4. **Turn on enforcement** under [Configuration → Mode](https://app.trunk.io/dynamic-ci/configuration/mode) for a few engineers or a label first. We recommend this once the false skip rate is under 1%. See [Learning and Enforced modes](https://docs.trunk.io/dynamic-ci/configuration/mode.md).
 
 Suggest at most two next steps that fit the repository, such as [path filters](https://docs.trunk.io/dynamic-ci/configuration/path-filters.md) for a repository that uses `dorny/paths-filter`, or [Force Run](https://docs.trunk.io/dynamic-ci/force-run.md) for a job someone wants on one pull request.
 

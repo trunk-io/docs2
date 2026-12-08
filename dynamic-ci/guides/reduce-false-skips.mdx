@@ -11,7 +11,8 @@ or an **Always Skip** schedule, is never a false skip.
 The [Health page](https://app.trunk.io/dynamic-ci) shows each repository's
 false skip rate: false skips divided by agentic skips. Dynamic CI learns from
 every false skip, and a job that failed in the merge queue always runs on the
-pull request's next push. When one job's rate stays high, use the fixes below.
+pull request's next push. We recommend turning on Enforced mode once the false
+skip rate is under 1%. When one job's rate stays high, use the fixes below.
 
 ## Run the job before the queue
 
