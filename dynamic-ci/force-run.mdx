@@ -100,8 +100,23 @@ Authenticate with an [API key](/api/authentication#api-keys) that has the **Forc
   API reference details for Force Run are coming soon.
 </Info>
 
+## Force-run labels
+
+A force-run label runs a job on every pull request that carries the label, for
+example a `scale-tier` label that asks for an expensive job. Labels match
+without regard to case.
+
+- **For a repository:** in **Configuration** → **Signals**, add labels under
+  **Force-run label**. They apply to every job in the repository.
+- **For one job:** on the job's **Dynamic CI** tab, under **Pull request
+  signals**, choose **Labels for this job only**, or **No labels** to opt the
+  job out. A job with neither takes the repository's labels.
+
+A label applies when Trunk next reads the pull request. If adding the label
+starts a run before Trunk has seen it, the job runs on the next push.
+
 ## How overrides interact with Dynamic CI
 
-- **Overrides always win.** A job marked Force Run runs regardless of Trunk's recommendation, just like your paths filters and per-job policies.
+- **Overrides always win.** A job marked Force Run, or forced by a force-run label, runs regardless of Trunk's recommendation, its paths filter, an **Always Skip** schedule or a [gating signal](/dynamic-ci/configuration/gating-signals).
 - **Overrides are per pull request.** Forcing a job on one pull request does not change how Dynamic CI treats it anywhere else.
 - **The merge queue is unaffected.** The [merge queue](/dynamic-ci/merge-queue) applies its own, stricter rules no matter which jobs ran on the pull request.

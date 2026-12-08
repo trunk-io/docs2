@@ -62,7 +62,7 @@ Every job gets a decision, **run** or **skip**, made in two stages.
 **Rules first.** What you told Dynamic CI is applied before anything else: your
 [paths filters](/dynamic-ci/configuration/path-filters), each job's
 [schedule](/dynamic-ci/configuration/jobs) (**Always Run** or **Always Skip**)
-[Force Run](/dynamic-ci/force-run) overrides, and
+[Force Run](/dynamic-ci/force-run) overrides and force-run labels, and
 [gating signals](/dynamic-ci/configuration/gating-signals), which hold a draft or
 unapproved pull request's CI. A job skipped because a paths filter says the
 change does not touch it, because its schedule is **Always Skip**, or because a
