@@ -71,3 +71,9 @@ img.secondary-opacity {
   filter: invert(1) brightness(1.4);
   opacity: 1;
 }
+
+/* No sidebar on the Overview page. Mintlify's page modes that drop the
+   sidebar (custom, center) also drop the prose styling. */
+html[data-current-path="/"] #sidebar-content {
+  display: none !important;
+}
