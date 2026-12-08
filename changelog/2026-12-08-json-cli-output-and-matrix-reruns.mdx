@@ -1,0 +1,19 @@
+---
+title: "Web App: JSON CLI output, matrix reruns and more"
+description: "Read the Analytics CLI's summary as JSON, have Run Before Queue rerun only the matrix groups that need it, and find Runner Pricing under Settings."
+date: 2026-12-08
+category: Web App
+type: update
+---
+
+**Here's what shipped across Trunk this week.**
+
+### New features
+
+- **Flaky Tests: JSON output from the Analytics CLI.** Pass `--output-format json` to `upload` or `validate` to print the run's summary as JSON on stdout, or `--summary-output-file` to write it to a file. Your CI steps and scripts can read test counts, failed and quarantined tests, and the exit code without parsing logs. This needs Trunk Analytics CLI 1.0.0 or later. See [Machine-Readable Output](/flaky-tests/reference/summary-output).
+
+### Updates
+
+- **Dynamic CI: Run Before Queue skips matrix groups that passed.** For a matrix job [decided by variation](/dynamic-ci/configuration/matrices) on GitHub Actions, Trunk's run skips each decision group whose variations already passed and reruns only the rest. See [Run Before Queue](/dynamic-ci/run-before-queue).
+- **Runners: Runner Pricing moved to Settings.** Set your runners' sizes and prices under **Settings** › **Integrations** › **Runner Pricing**. See [Join the beta](/runners/join-the-beta).
+- **Merge Queue API: Cursor Origin repositories.** The v2 API lists Cursor Origin as a provider. For a Cursor Origin queue, the queue's and a pull request's verification-run lists return `422 MERGE_QUEUE_FORGE_NOT_SUPPORTED`. See [Errors](/api/errors).
