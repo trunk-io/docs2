@@ -110,9 +110,6 @@ In **Configuration** → **Signals**, add up to 10 labels under **Force-run
 label**. They apply to every job in the repository. To set labels for one job
 only, [ask us](https://slack.trunk.io).
 
-A label applies when Trunk next reads the pull request. If adding the label
-starts a run before Trunk has seen it, the job runs on the next push.
-
 ## How overrides interact with Dynamic CI
 
 - **Overrides always win.** A job marked Force Run, or forced by a force-run label, runs regardless of Trunk's recommendation, its paths filter, an **Always Skip** schedule or a [gating signal](/dynamic-ci/configuration/gating-signals).
