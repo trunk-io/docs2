@@ -1,0 +1,18 @@
+---
+title: "Dynamic CI: Force-run labels and impact limits"
+description: "Run every job on a pull request by adding a label, and set impact limits yourself in the Trunk web app."
+date: 2026-12-08
+category: Dynamic CI
+type: new-feature
+---
+
+**You can now force full CI on a pull request with a label, and set your own impact limits.** Both live in **Configuration** → **Signals** in the Trunk web app.
+
+### New features
+
+- **Force-run labels.** Add up to 10 labels, such as `risky-pr`. Dynamic CI runs every job on a pull request that carries one. Labels match without regard to case and apply to every job in the repository. To set labels for one job only, [ask us](https://slack.trunk.io). See [Force-run labels](/dynamic-ci/force-run#force-run-labels).
+- **Labels beat skips.** Like a Force Run override, a force-run label wins over Trunk's recommendation, a job's paths filter, an **Always Skip** schedule and [gating signals](/dynamic-ci/configuration/gating-signals).
+
+### Updates
+
+- **Set impact limits yourself.** Turn on **Impact reach** and set the largest count for each impact source. A job runs when a count is above its limit. You no longer need to ask us to set limits for each job. To set limits for one job only, [ask us](https://slack.trunk.io). See [Reduce false skips](/dynamic-ci/guides/reduce-false-skips).
