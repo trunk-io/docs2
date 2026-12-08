@@ -2623,12 +2623,12 @@
           }
         },
         "required": ["until", "requestedAt", "checks"],
-        "description": "A re-run of the failed checks, requested while the entry was in `pendingFailure`. `requestedBy` is omitted when no user made the request (an organization API token); `via` and `mode` are omitted when the recorded value is not one this version knows; `ending` is omitted while the queue is still waiting."
+        "description": "A re-run of the failed checks, requested while the entry was in `pendingFailure`. `requestedBy` is omitted when no user made the request (an organization API token, an automatic re-run rule, or Trunk support); `via` and `mode` are omitted when the recorded value is not one this version knows; `ending` is omitted while the queue is still waiting."
       },
       "RerunVia": {
         "type": "string",
-        "enum": ["web", "api", "auto"],
-        "description": "Where the re-run was requested: the Trunk web app, the API, or one of the queue's `autoRerunRules` (`auto`, with no requester).",
+        "enum": ["web", "api", "auto", "trunkSupport"],
+        "description": "Where the re-run was requested: the Trunk web app, the API, one of the queue's `autoRerunRules` (`auto`, with no requester), or Trunk support (`trunkSupport`, with no requester).",
         "example": "api"
       },
       "RerunMode": {
