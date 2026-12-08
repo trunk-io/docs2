@@ -106,11 +106,9 @@ A force-run label runs a job on every pull request that carries the label, for
 example a `scale-tier` label that asks for an expensive job. Labels match
 without regard to case.
 
-- **For a repository:** in **Configuration** → **Signals**, add labels under
-  **Force-run label**. They apply to every job in the repository.
-- **For one job:** on the job's **Dynamic CI** tab, under **Pull request
-  signals**, choose **Labels for this job only**, or **No labels** to opt the
-  job out. A job with neither takes the repository's labels.
+In **Configuration** → **Signals**, add up to 10 labels under **Force-run
+label**. They apply to every job in the repository. To set labels for one job
+only, [ask us](https://slack.trunk.io).
 
 A label applies when Trunk next reads the pull request. If adding the label
 starts a run before Trunk has seen it, the job runs on the next push.
