@@ -10,24 +10,6 @@ Trunk enables continuous delivery: any commit on your main branch could be deplo
 
 Teams start with whichever problem hurts more, then expand. Caseware cut merge time from 6 hours to 90 minutes. Zillow eliminated all pipeline blockages from flaky tests. Faire prevented 20% of main branch failures from green-green conflicts.
 
-<Columns cols={2}>
-  <Card title="Protect your main branch" icon="/assets/icons/product-merge-queue.svg" href="/merge-queue/merge-queue">
-    **Merge Queue** tests PRs in parallel and batches, so main stays green at hundreds of PRs a day.
-  </Card>
-
-  <Card title="Track and quarantine flakes" icon="/assets/icons/product-flaky-tests.svg" href="/flaky-tests/overview">
-    **Flaky Tests** finds flaky tests and quarantines them, so they stop failing your CI.
-  </Card>
-
-  <Card title="Run only the CI you need" icon="/assets/icons/product-dynamic-ci.svg" href="/dynamic-ci">
-    **Dynamic CI** skips the jobs a pull request doesn't need, so you spend less on CI and wait less on each push.
-  </Card>
-
-  <Card title="Speed up your CI" icon="/assets/icons/product-runners.svg" href="/runners">
-    **Runners** give each GitHub Actions job its own VM, a fast SSD and a nearby cache. Change one line to switch.
-  </Card>
-</Columns>
-
 <Accordion title="Want to see how it works? Have questions?">
   [Schedule time here](https://calendly.com/trunk/demo) or email [support@trunk.io](mailto:support@trunk.io)
 </Accordion>
@@ -130,3 +112,15 @@ SOC 2 Type II certified. TLS/HSTS in transit, AES-256 at rest. AWS-hosted in U.S
 <Info>
   **Want to see how it works? Have questions?** [**Schedule time here**](https://calendly.com/trunk/demo) **or email** [**support@trunk.io**](mailto:support@trunk.io)
 </Info>
+
+## Learn More
+
+<Columns cols={2}>
+  <Card title="Merge Queue" href="./merge-queue/merge-queue" img="/assets/_shared/Merge.png">
+    A merge queue to make merging code in GitHub safer and easier
+  </Card>
+
+  <Card title="Flaky Tests" href="./flaky-tests/overview" img="/assets/_shared/FlakyTests.png">
+    Detect, quarantine, and eliminate flaky tests from your codebase
+  </Card>
+</Columns>
