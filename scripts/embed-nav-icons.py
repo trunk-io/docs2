@@ -38,12 +38,14 @@ DOCS_JSON = ROOT / "docs.json"
 GROUP_ICONS = {
     "Merge Queue": "assets/icons/product-merge-queue.svg",
     "Flaky Tests": "assets/icons/product-flaky-tests.svg",
-    "CI": "assets/icons/product-ci.svg",
 }
 
 # Page with an `icon:` in its frontmatter -> the SVG that icon carries.
 PAGE_ICONS = {
-    "index.mdx": "assets/icons/trunk-glyph.svg",
+    "links/merge-queue.mdx": "assets/icons/product-merge-queue.svg",
+    "links/flaky-tests.mdx": "assets/icons/product-flaky-tests.svg",
+    "links/dynamic-ci.mdx": "assets/icons/product-dynamic-ci.svg",
+    "links/runners.mdx": "assets/icons/product-runners.svg",
 }
 
 
