@@ -15,7 +15,7 @@ instructions in the output. The code in brackets at the end names the case:
 
 | Code or message | What to do |
 | --- | --- |
-| `REPO_IN_SHADOW_MODE` | Nothing is wrong: the repository is in [Learning mode](/dynamic-ci/configuration/mode), which records verdicts and skips nothing. Switch it to **Enforced** when the false skip rate is under 1%. |
+| `REPO_IN_SHADOW_MODE` | Nothing is wrong: the repository is in [Learning mode](/dynamic-ci/configuration/mode), which records verdicts and skips nothing. We recommend switching it to **Enforced** once the false skip rate is under 1%. |
 | `WORKFLOW_NOT_RECOGNIZED` | Let one run of the workflow finish, then push again. |
 | `MERGE_QUEUE_REQUIRED` | Set up Trunk Merge Queue or GitHub's merge queue on the default branch. See [What Enforced mode needs](/dynamic-ci/configuration/mode#what-enforced-mode-needs). |
 | `BILLING_PAUSED` | An admin adds a payment method, or pays the open invoice, in [Billing](https://app.trunk.io/settings/organization/billing). |
