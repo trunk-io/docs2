@@ -31,7 +31,7 @@ The schedule controls how Dynamic CI evaluates a job. You set it separately for 
 | **Automatic** | The default. Dynamic CI skips the job when the change doesn't match its [path filter](/dynamic-ci/configuration/path-filters); otherwise the agent decides. | — |
 | **Paths** | — | Dynamic CI skips the job only when the change doesn't match its path filter. |
 | **Always Run** | The job runs every time. | The default. The job runs every time. |
-| **Always Skip** | The job is skipped every time. [Force Run](/dynamic-ci/force-run) and [Run Before Queue](/dynamic-ci/run-before-queue) can still run it. | The job is skipped every time. |
+| **Always Skip** | The job is skipped every time. [Force Run](/dynamic-ci/force-run), a [force-run label](/dynamic-ci/force-run#force-run-labels) and [Run Before Queue](/dynamic-ci/run-before-queue) can still run it. | The job is skipped every time. |
 
 The merge queue is the last check before a change lands, so the agent never skips a job there.
 

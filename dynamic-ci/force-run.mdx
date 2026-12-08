@@ -126,8 +126,18 @@ The response gives a `status` for each target: `set`, `unchanged`, `cleared`, or
 
 A force applies on the next Dynamic CI plan for the pull request. The API does not start the jobs. Push a commit or rerun the workflow to run them.
 
+## Force-run labels
+
+A force-run label runs every job on a pull request that carries the label, for
+example a `risky-pr` label that asks for full CI. Labels match without regard
+to case.
+
+In **Configuration** → **Signals**, add up to 10 labels under **Force-run
+label**. They apply to every job in the repository. To set labels for one job
+only, [ask us](https://slack.trunk.io).
+
 ## How overrides interact with Dynamic CI
 
-- **Overrides always win.** A job marked Force Run runs regardless of Trunk's recommendation, just like your paths filters and per-job policies.
+- **Overrides always win.** A job marked Force Run, or forced by a force-run label, runs regardless of Trunk's recommendation, its paths filter, an **Always Skip** schedule or a [gating signal](/dynamic-ci/configuration/gating-signals).
 - **Overrides are per pull request.** Forcing a job on one pull request does not change how Dynamic CI treats it anywhere else.
 - **The merge queue is unaffected.** The [merge queue](/dynamic-ci/merge-queue) applies its own, stricter rules no matter which jobs ran on the pull request.

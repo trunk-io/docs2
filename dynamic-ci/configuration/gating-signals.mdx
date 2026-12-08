@@ -33,7 +33,7 @@ You can turn on either gate or both. With both on, CI starts once both have clea
 
 ## While a gate holds
 
-A gate is a rule, and it comes before every other rule and signal. In **Enforced** mode, Dynamic CI skips every job it decides on the pull request, including jobs set to **Always Run** and required jobs. The only exception is a [Force Run](/dynamic-ci/force-run) override: a job you force still runs.
+A gate is a rule, and it comes before every other rule and signal. In **Enforced** mode, Dynamic CI skips every job it decides on the pull request, including jobs set to **Always Run** and required jobs. The only exceptions are a [Force Run](/dynamic-ci/force-run) override and a [force-run label](/dynamic-ci/force-run#force-run-labels): a job you force still runs.
 
 The Dynamic CI step in your CI log says which gate holds the pull request and what clears it. The [browser extension](/merge-queue/browser-extensions) shows the same on the pull request, for example "Draft PR: CI starts when the PR is ready for review or submitted to the merge queue".
 
