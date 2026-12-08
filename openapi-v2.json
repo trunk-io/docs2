@@ -1117,6 +1117,9 @@
               }
             ],
             "description": "CI on the head commit. Null when the repository has no CI data. Absent from lists, from a lookup of more than one pull request, and when the CI read failed."
+          },
+          "reviews": {
+            "$ref": "#/components/schemas/PullRequestReviews"
           }
         },
         "required": [
@@ -1476,6 +1479,31 @@
           "abandoned"
         ],
         "description": "The latest attempt of every job, counted. The fields other than `total` sum to `total`."
+      },
+      "PullRequestReviews": {
+        "type": "object",
+        "properties": {
+          "approvedBy": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "description": "Logins of the reviewers whose latest approval, request for changes or dismissal is an approval, oldest first.",
+            "example": ["octocat"]
+          },
+          "changesRequestedBy": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "description": "Logins of the reviewers whose latest decisive review requests changes, oldest first.",
+            "example": []
+          }
+        },
+        "required": ["approvedBy", "changesRequestedBy"],
+        "description": "The reviewers' standing on a GitHub pull request. Provided by `GET /pull-requests/{id}` and `GET /pull-requests`; absent from the queue's list, on a GitLab merge request, and when the review read failed. Each reviewer stands where Trunk's recorded reviews put them. A reviewer counts once, by their latest approval, request for changes or dismissal; a comment does not change it, and a dismissed review drops it. This is not the provider's review decision: it does not know how many approvals a branch requires or which reviewers own the code. Reviews submitted before Trunk started to record them are missing."
       },
       "SubmitPullRequestRequest": {
         "type": "object",
