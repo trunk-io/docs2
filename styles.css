@@ -77,3 +77,19 @@ img.secondary-opacity {
 a[target="_blank"] > .flex-1 > .justify-end {
   flex: none;
 }
+
+/* The same black-SVG convention for sidebar page icons (inlined as data:
+   URIs) and card icons, which Mintlify renders as <img> without the
+   secondary-opacity class. */
+.sidebar-group li img[src^="data:image/svg"]:not(.secondary-opacity) {
+  opacity: 0.6;
+}
+
+.sidebar-group li .group:hover img[src^="data:image/svg"]:not(.secondary-opacity) {
+  opacity: 1;
+}
+
+.dark .sidebar-group li img[src^="data:image/svg"]:not(.secondary-opacity),
+.dark .card img[src*="/assets/icons/"] {
+  filter: invert(1);
+}

@@ -44,6 +44,12 @@ Regenerates the changelog nav across the sites it appears on from each
   mode, so do not add theme variants or use `currentColor` — it resolves to
   black inside an `<img>` and defeats nothing, but the literal color is what the
   stylesheet's comment documents.
+- **The invert rule is per placement.** `styles.css` inverts anchor icons,
+  sidebar page icons and card icons; a custom SVG anywhere else stays black on
+  the dark theme until a selector covers it.
+- **Product icons match the Trunk app's** (`PRODUCT_CONFIG` in trunk2
+  `ts/apps/frontend/src/constants/products.ts`; Lucide icons are drawn from the
+  app's `lucide-react` version). Change them here when the app changes them.
 - **`<Columns cols={n}>` accepts 1-4.** A larger value is not an error and does
   not fail the build; it just does not render that many across.
 
