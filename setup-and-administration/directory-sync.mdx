@@ -1,0 +1,141 @@
+---
+title: "Directory sync (SCIM)"
+description: "Let your identity provider decide who is a member of your Trunk organization and what role each member has."
+hidden: true
+noindex: true
+---
+
+With directory sync, your identity provider (IdP), such as Okta or Microsoft Entra ID, manages the members of your Trunk organization. People that your IdP assigns to Trunk become members. Your IdP groups decide who is an Admin and who is a Member. People that your IdP removes lose access to Trunk.
+
+To use directory sync, contact [support@trunk.io](mailto:support@trunk.io). Trunk support turns it on for you.
+
+## Before you start
+
+- Your organization signs in to Trunk with SSO. To set up SSO, contact [support@trunk.io](mailto:support@trunk.io).
+- Your organization's email domain is verified for SSO. Trunk support verifies it when it sets up SSO.
+- Trunk support turns on directory sync for your organization, and then sends your IT team a directory setup link.
+
+<Warning>
+When Trunk support turns on directory sync, Trunk cancels the pending invitations of your organization. If a person opens an old invitation link, Trunk tells them that your directory manages the members of the organization.
+</Warning>
+
+### What Trunk does with your directory
+
+- Trunk applies your directory as soon as it connects. Nobody in Trunk reviews or confirms the changes.
+- Trunk adds only people whose email is on a verified domain of your organization.
+- Trunk matches each person by email. If a person already uses Trunk with the same email, Trunk uses their existing account. They do not get a second account. Members who already sign in with SSO stay members if your directory includes them, and their role comes from their groups, not from the role that they had in Trunk.
+- If the email in your directory is different from the email that a person uses in Trunk, Trunk makes a new user for them. The same occurs when the email changes in your directory. Trunk removes the old user from your organization.
+- Trunk applies your directory as it is. If a mistake in your IdP setup removes people from the Trunk app, Trunk removes them from your organization. To fix this, correct the setup in your IdP.
+
+<Warning>
+5 minutes after your directory connects, Trunk removes every member that your directory does not include. This includes service accounts and contractors that exist only in Trunk, and members whose email is not on a verified domain. A group of one person connects your directory too. So do not push some groups first and the others later: push every group whose people must keep access at the same time.
+</Warning>
+
+<Warning>
+Your own Trunk account is removed too if its email is not in your directory, for example an account on a personal email or on a different domain. Before you connect your directory, make sure that the people who administer Trunk sign in to Trunk with their directory email.
+</Warning>
+
+## Set up directory sync
+
+Do these steps in this order. The steps below use Okta. Other identity providers have similar steps.
+
+<Steps>
+<Step title="Find the Trunk app">
+Use the Trunk app that you made in your identity provider with the SSO setup link from Trunk support.
+</Step>
+<Step title="Add the provisioning credentials">
+Open the directory setup link from Trunk support. Copy its base URL and token into the Trunk app's provisioning settings. Test the credentials, then save.
+</Step>
+<Step title="Assign and push every group at the same time">
+Put the people who administer Trunk, yourself included, in one group. Assign that group and every other group whose people use Trunk to the Trunk app, and push all of them at the same time (in Okta, **Push Groups**). Assign only these people: everyone that you assign becomes a member of your Trunk organization.
+
+The setup link lists only the groups that you pushed.
+</Step>
+<Step title="Map groups to roles">
+In the setup link, map your Admin group to the **Admin** role, and your other groups to the **Member** role. If a person is in groups that map to Admin and to Member, they get Admin.
+
+When you map the groups, the setup page shows that your directory is connected. Trunk adds your people with their roles in 1 to 2 minutes.
+</Step>
+</Steps>
+
+If you push a group after your directory connects, its people who are already Trunk members are removed first, and then added again as new members when the group gets to Trunk.
+
+## The Team page while directory sync is on
+
+In the Trunk app, navigate to **Settings** → **Organization** → **Team**. While directory sync is on:
+
+- A notice above the member list tells Admins the state of directory sync. Other members see only the notice for an organization with no Admin.
+
+  | Notice | What it means |
+  | --- | --- |
+  | **Connect your directory** | Directory sync is on, and your directory has not connected yet. Use the setup link from Trunk support to connect it. |
+  | **Your identity provider manages the members of this organization** | Your directory is connected, and it decides every member and every role. To change members or roles, change them in your identity provider. |
+  | **This organization has no Admin** | Nobody is in a group with the Admin role. See [An organization with no Admin](#an-organization-with-no-admin). |
+  | **Your directory changed** | Trunk found a new directory. Until Trunk support accepts it, Trunk only adds new people, as Members. See [Replace your directory](#replace-your-directory). |
+
+- The **Invite Users** button and the role and remove controls are not available, and the **Pending Invites** and **Domains** tabs are not shown. **Leave Organization** is not available on the **General** page.
+- After your directory connects, Admins see a **Manage SCIM** link at the top of the page. It opens your directory's settings, where you can change the group mapping and read the sync logs and the list of people in your directory. Before your directory connects, use the setup link from Trunk support.
+
+To find out why a person is not in Trunk, or has the wrong role, read the sync logs in **Manage SCIM**, and your IdP's provisioning log. If you cannot find the reason, contact Trunk support.
+
+## Changes after setup
+
+Changes in your IdP get to Trunk automatically, usually in about a minute. Trunk also does a full sync of each organization every 30 minutes.
+
+### Change a person's group
+
+To move a person from one group to a different group, add them to the new group before you remove them from the old group. Then they keep their membership, and only their role changes. If the person is in no mapped group for more than a few seconds, Trunk can remove them and then add them again.
+
+### Remove a person
+
+To remove a person from Trunk, deactivate them in your IdP, or unassign them from the Trunk app. Trunk removes their membership, and signs them out of the Trunk app and the Trunk CLI in every Trunk organization. Their memberships in other Trunk organizations do not change. They cannot sign in again with a password, Google or GitHub, because your domain requires SSO.
+
+<Note>
+In Okta, a suspended person cannot sign in, but their Trunk membership stays. A Trunk session that they already have continues to work until it expires. To remove the person from Trunk, deactivate them or unassign them.
+
+In Microsoft Entra ID, blocking a person's sign-in sends the same signal as deactivating them. To be sure that a person is removed from Trunk, deactivate them or unassign them.
+</Note>
+
+### A person who comes back
+
+If your IdP deactivates a person and later activates them again, Trunk gives them the role that their groups give at that time. Trunk does not keep their old role.
+
+If you remove a person and later assign them again, they come back as a new member, with a new joined date.
+
+## Sign in
+
+People in your directory sign in to Trunk through your IdP's SSO. Trunk does not ask them for an email code.
+
+A person who is a member of more than one organization, for example your organization and a different organization that also uses SSO, sees two organization pickers. The first comes after they sign in to your IdP, and either choice works. The second is Trunk's own list of their Trunk organizations, and it decides which organization they open.
+
+## An organization with no Admin
+
+Your IdP groups decide every role. If no group maps to Admin, or nobody is in the Admin group, your organization has no Admin, and the Team page tells members to ask their IT team. Nobody can open **Manage SCIM**, because it is for Admins only.
+
+To fix this, your IT team does one of these:
+
+- Puts a person in a group that is mapped to Admin, in your IdP.
+- Maps a group to Admin through the directory setup link from Trunk support. The link works for 30 days, also after your directory connects.
+
+If neither works, contact Trunk support for a new setup link.
+
+## Replace your directory
+
+To replace your directory with a different one, contact Trunk support first. Then:
+
+1. Delete your old directory. Trunk support sends you a new directory setup link.
+2. With the new link, make the new directory, and put its base URL and token in your Trunk app's provisioning settings.
+3. In Okta, unassign and assign again the Trunk app's groups, and unlink and push again its pushed groups. If you do not, Okta sends nothing to the new directory.
+4. Push every group at the same time, and map the groups again.
+
+5 minutes after the new directory connects, Trunk removes the members that it does not include, with no review. So push every group whose people must keep access at the same time.
+
+## Turn off directory sync
+
+To turn off directory sync, contact Trunk support. When Trunk support turns it off, the members and their roles stay as they are, and the usual member controls come back on the Team page.
+
+Turning off changes only Trunk. Your directory, its connection to your IdP and its group mapping stay. To turn directory sync on again, contact Trunk support. If you did not replace your directory, you do not need to set it up again. When Trunk support turns it on again, Trunk cancels your pending invitations again. At the next sync, Trunk applies your directory, including the changes made while directory sync was off, and 5 minutes later it removes the members that your directory does not include.
+
+## Delete your organization
+
+An Admin can delete your Trunk organization in **Settings** → **Organization** → **General**, also while directory sync is on. After you delete it, delete or disconnect the Trunk app in your identity provider. If you do not, your identity provider continues to send your people to the directory.
