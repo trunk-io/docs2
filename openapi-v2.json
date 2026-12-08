@@ -3,7 +3,7 @@
   "info": {
     "title": "Trunk API",
     "version": "2.0.0",
-    "description": "The Trunk public API. Every endpoint is scoped to a single organization and requires a credential.\n\n## Authentication\n\nFor automation, send an API key as `Authorization: Bearer <key>`. An organization admin creates one at [API Keys](https://app.trunk.io/settings/developer/api-tokens) and chooses the permissions it holds. A new key starts with no permissions: it can read merge queues but change nothing in them, and it cannot get a Dynamic CI plan. Each endpoint that needs a permission names it in its description; the Dynamic CI plan endpoints need **Generate Dynamic CI plans**.\n\nA short-lived token in the `x-trunk-token` header is what Trunk's own tools send, such as the `trunk` CLI after `trunk auth login`. Your own integrations should use an API key.\n\nA GitHub Actions job can upload and read impacted targets with no Trunk secret: the `trunk-io/login` action exchanges the run's own GitHub credential (its OIDC token, or on a pull request from a fork its `GITHUB_TOKEN`) for a short-lived first-party token. That token is accepted only by `PUT /v2/impacted-targets`, by `GET /v2/pull-requests/{id}/impacted-targets` and, on a fork pull request, by the Flaky Tests CLI endpoints. It works only for the run's own repository. On a fork pull request it works only for that pull request, and the upload works only for the pull request's head sha.\n\n## Errors\n\nErrors from the API are an `ErrorResponse`: `{ \"error\": { \"code\", \"message\" } }`. Switch on `code`, which is stable; `message` is prose and may change at any time.\n\nSome responses don't have this shape. Trunk's edge answers `401`, `403` for some credential problems (including a request with no credential), `429`, and gateway errors such as `503` before the request reaches the API. The API itself answers `413` for a body over 512 KB and `504` for a request that runs past its time limit (usually 5 seconds), both as plain text. Read `error.code` only when the body is JSON with an `error` object, and otherwise branch on the status code.\n\n**An authorization denial on a read is reported as `404`, not `403`** — whether a resource exists must not leak across organizations, so a resource in another organization is indistinguishable from one that does not exist. `403 INSUFFICIENT_PERMISSIONS` means the credential is valid but is not permitted the action (or carries no organization).\n\nEvery response from the API carries an `X-Request-Id` header; edge responses may not. Quote it in support requests.\n\n## Rate limiting\n\nMost requests share one limit per organization (currently 100 requests per second), across every API key, user, and CLI session in it. Some requests have limits of their own and don't count toward it: `GET` requests on paths that start with `/v2/pull-requests`, `/v2/ci-jobs`, `/v2/ci-workflow-runs`, or `/v2/ci-failure-clusters` (5 per second per API key or user); the merge queue metrics endpoints (5 per second per organization); every request from a GitHub Actions login, which includes impacted-target uploads and reads and the Flaky Tests CLI endpoints on a fork pull request (10 per second per repository, and separately for its fork pull requests; the other limits in this list do not apply to it); test-result uploads (1000 per second per organization) and quarantine lookups (250 per second per organization). Exceeding a limit returns `429`; retry with backoff. The limit is enforced at the edge, which does not yet wrap its `429` in the `ErrorResponse` envelope or send `Retry-After`, so treat any `429` as rate limiting regardless of body.\n\n## Compatibility\n\nWithin v2, Trunk may add: new endpoints, new **optional** response fields, new members to any enum (including new `code` values, new queue-entry states, and new providers), and new optional request parameters. **Clients must tolerate values and fields they do not recognize** rather than failing closed — a client that switches exhaustively over an enum will break when a member is added. Removals and semantic changes require a new major version.\n\n## Provider support\n\nMerge queues, verification runs and checks are **GitHub-only** today; `Check.provider` has a single member for that reason. `PUT /v2/impacted-targets` accepts GitHub and GitLab repositories. A GitHub Actions login (the `trunk-io/login` action, or `trunk auth login --github-actions`) uploads only for its own GitHub repository. The `Provider` enum lists values the repository index can store, not surfaces that are fully supported.\n\n## Not yet available\n\nA pull request's numeric **position** in its queue is not exposed, and list responses are not ordered by queue position. `GET /v2/merge-queues/{id}/order` returns the order the engine will consider pull requests in, but an array index there is not a wait: use a pending entry's `directlyAhead` rather than counting, and `GET /v2/pull-requests/{id}/queue-entry-estimate` for when it is expected to merge (on queues that serve estimates). This API delivers no events of its own — poll it, or subscribe to [Merge Queue's webhooks](https://docs.trunk.io/merge-queue/webhooks). `Idempotency-Key` is not yet honored, so a mutation that times out must be reconciled by reading the resource back rather than blindly retried.",
+    "description": "The Trunk public API. Every endpoint is scoped to a single organization and requires a credential.\n\n## Authentication\n\nFor automation, send an API key as `Authorization: Bearer <key>`. An organization admin creates one at [API Keys](https://app.trunk.io/settings/developer/api-tokens) and chooses the permissions it holds. A new key starts with no permissions: it can read merge queues but change nothing in them, and it cannot get a Dynamic CI plan. Each endpoint that needs a permission names it in its description; the Dynamic CI plan endpoints need **Generate Dynamic CI plans**.\n\nA short-lived token in the `x-trunk-token` header is what Trunk's own tools send, such as the `trunk` CLI after `trunk auth login`. Your own integrations should use an API key.\n\nA GitHub Actions job can upload and read impacted targets with no Trunk secret: the `trunk-io/login` action exchanges the run's own GitHub credential (its OIDC token, or on a pull request from a fork its `GITHUB_TOKEN`) for a short-lived first-party token. That token is accepted only by `PUT /v2/impacted-targets`, by `GET /v2/pull-requests/{id}/impacted-targets` and, on a fork pull request, by the Flaky Tests CLI endpoints. It works only for the run's own repository. On a fork pull request it works only for that pull request, and the upload works only for the pull request's head sha.\n\n## Errors\n\nErrors from the API are an `ErrorResponse`: `{ \"error\": { \"code\", \"message\" } }`. Switch on `code`, which is stable; `message` is prose and may change at any time.\n\nSome responses don't have this shape. Trunk's edge answers `401`, `403` for some credential problems (including a request with no credential), `429`, and gateway errors such as `503` before the request reaches the API. The API itself answers `413` for a body over 512 KB and `504` for a request that runs past its time limit (usually 5 seconds), both as plain text. Read `error.code` only when the body is JSON with an `error` object, and otherwise branch on the status code.\n\n**An authorization denial on a read is reported as `404`, not `403`** — whether a resource exists must not leak across organizations, so a resource in another organization is indistinguishable from one that does not exist. `403 INSUFFICIENT_PERMISSIONS` means the credential is valid but is not permitted the action (or carries no organization).\n\nEvery response from the API carries an `X-Request-Id` header; edge responses may not. Quote it in support requests.\n\n## Rate limiting\n\nMost requests share one limit per organization (currently 100 requests per second), across every API key, user, and CLI session in it. Some requests have limits of their own and don't count toward it: `GET` requests on paths that start with `/v2/pull-requests`, `/v2/ci-jobs`, `/v2/ci-workflow-runs`, or `/v2/ci-failure-clusters` (5 per second per API key or user); the merge queue metrics endpoints (5 per second per organization); every request from a GitHub Actions login, which includes impacted-target uploads and reads and the Flaky Tests CLI endpoints on a fork pull request (10 per second per repository, and separately for its fork pull requests; the other limits in this list do not apply to it); test-result uploads (1000 per second per organization) and quarantine lookups (250 per second per organization). Exceeding a limit returns `429`; retry with backoff. The limit is enforced at the edge, which does not yet wrap its `429` in the `ErrorResponse` envelope or send `Retry-After`, so treat any `429` as rate limiting regardless of body.\n\n## Compatibility\n\nWithin v2, Trunk may add: new endpoints, new **optional** response fields, new members to any enum (including new `code` values, new queue-entry states, and new providers), and new optional request parameters. **Clients must tolerate values and fields they do not recognize** rather than failing closed — a client that switches exhaustively over an enum will break when a member is added. Removals and semantic changes require a new major version.\n\n## Provider support\n\nMerge queues serve GitHub, GitLab and Cursor Origin repositories. Verification runs and checks serve GitHub and GitLab; for a Cursor Origin queue, the queue's and a pull request's verification-run lists answer `MERGE_QUEUE_FORGE_NOT_SUPPORTED`, and `GET /v2/merge-queue-verification-runs/{id}` answers `404`. `PUT /v2/impacted-targets` accepts GitHub, GitLab and Cursor Origin repositories. A GitHub Actions login (the `trunk-io/login` action, or `trunk auth login --github-actions`) uploads only for its own GitHub repository. The `Provider` enum lists values the repository index can store, not surfaces that are fully supported.\n\n## Not yet available\n\nA pull request's numeric **position** in its queue is not exposed, and list responses are not ordered by queue position. `GET /v2/merge-queues/{id}/order` returns the order the engine will consider pull requests in, but an array index there is not a wait: use a pending entry's `directlyAhead` rather than counting, and `GET /v2/pull-requests/{id}/queue-entry-estimate` for when it is expected to merge (on queues that serve estimates). This API delivers no events of its own — poll it, or subscribe to [Merge Queue's webhooks](https://docs.trunk.io/merge-queue/webhooks). `Idempotency-Key` is not yet honored, so a mutation that times out must be reconciled by reading the resource back rather than blindly retried.",
     "contact": {
       "name": "Trunk Support",
       "url": "https://docs.trunk.io"
@@ -194,7 +194,7 @@
           },
           "repositoryUrl": {
             "type": "string",
-            "description": "Absolute browsable URL of the repository at its provider (not a Trunk API URL).",
+            "description": "Absolute browsable URL of the repository at its provider (not a Trunk API URL). For Cursor Origin, its page under `https://cursor.com/codebase`, which is not its git host.",
             "example": "https://github.com/acme/widgets"
           },
           "pullRequestsUrl": {
@@ -1204,7 +1204,7 @@
           },
           "verifiedByVerificationRunId": {
             "type": "string",
-            "description": "The verification run whose pass the queue merged this entry on. Present only for an entry the queue itself merged straight out of `testsPassed`; absent for a force merge, a direct merge, a merge made on the provider, or any unmerged entry. For an optimistically merged entry it is the successor's run — the one that vouched. Read it with `GET /v2/merge-queue-verification-runs/{id}`.",
+            "description": "The verification run whose pass the queue merged this entry on. Present only for an entry the queue itself merged straight out of `testsPassed`; absent for a force merge, a direct merge, a merge made on the provider, or any unmerged entry. For an optimistically merged entry it is the successor's run — the one that vouched. Read it with `GET /v2/merge-queue-verification-runs/{id}`, which answers `404` for a run on a Cursor Origin queue until its checks are mapped.",
             "example": "a1b2c3d4-e5f6-4718-9a0b-1c2d3e4f5061"
           },
           "readiness": {
@@ -1311,7 +1311,7 @@
       },
       "ForgeProvider": {
         "type": "string",
-        "enum": ["github", "gitlab"],
+        "enum": ["github", "gitlab", "cursorOrigin"],
         "description": "The forge a value comes from. More forges may be added; treat an unknown value as a forge this client does not handle.",
         "example": "github"
       },
@@ -7614,8 +7614,8 @@
       },
       "Provider": {
         "type": "string",
-        "enum": ["github", "gitlab", "bitbucket", "unknown"],
-        "description": "The hosting provider. `unknown` is a repository Trunk has indexed without resolving a provider.",
+        "enum": ["github", "gitlab", "bitbucket", "cursorOrigin", "unknown"],
+        "description": "The hosting provider. `cursorOrigin` is Cursor Origin, whose `host` is its git host, `origin.cursor.com`, while its `url` is its page under `https://cursor.com/codebase`. `unknown` is a repository Trunk has indexed without resolving a provider.",
         "example": "github"
       },
       "CiJobRunList": {
@@ -9667,7 +9667,7 @@
         "operationId": "mergeQueues.listTestingResults",
         "tags": ["mergeQueues"],
         "summary": "List a merge queue's completed testing",
-        "description": "Lists the stretches of testing the queue finished between `since` and `until`, newest first. One entry per pull request per attempt: a pull request appears several times if its testing restarted, and a batched run appears once per pull request it tested. Testing still in progress is not included. Pass an entry's `verificationRunId` to `GET /v2/merge-queue-verification-runs/{id}` for the run's checks and tested pull requests.\n\nThe range may span at most 45 days, which is also how long results are kept. When `until` is omitted it is fixed at the time of the first page, so later pages are not shifted by testing that finishes while you page.",
+        "description": "Lists the stretches of testing the queue finished between `since` and `until`, newest first. One entry per pull request per attempt: a pull request appears several times if its testing restarted, and a batched run appears once per pull request it tested. Testing still in progress is not included. Pass an entry's `verificationRunId` to `GET /v2/merge-queue-verification-runs/{id}` for the run's checks and tested pull requests; on a Cursor Origin queue that read answers `404` until its checks are mapped.\n\nThe range may span at most 45 days, which is also how long results are kept. When `until` is omitted it is fixed at the time of the first page, so later pages are not shifted by testing that finishes while you page.",
         "parameters": [
           {
             "schema": {
@@ -10369,7 +10369,7 @@
                     "value": {
                       "error": {
                         "code": "MERGE_QUEUE_FORGE_NOT_SUPPORTED",
-                        "message": "This merge queue is on Bitbucket, which this endpoint does not serve yet"
+                        "message": "Merge queue a1b2c3d4-e5f6-4718-9a0b-1c2d3e4f5061 is on Cursor Origin, which this endpoint does not serve yet"
                       }
                     }
                   }
@@ -11455,7 +11455,7 @@
         "operationId": "impactedTargets.upload",
         "tags": ["impactedTargets"],
         "summary": "Upload a pull request's impacted targets",
-        "description": "Requires the **Merge and cancel PRs** permission, or a GitHub Actions login for the run's own repository. Records which build targets a pull request's head sha impacts, for queues that gate on impacted targets. Address the pull request by exactly one of `number` or `branch`, and declare impact with exactly one of `impactedTargets` or `impactsAllTargets: true`. An empty `impactedTargets` array is a valid upload meaning the sha impacts nothing — it satisfies the queue's has-impacted-targets gate, because that gate asks whether CI reported, not whether it reported a non-zero result. Supported only for GitHub and GitLab repositories; anything else returns `IMPACTED_TARGETS_UNSUPPORTED`. Answers 202: the targets are stored, but readiness is re-evaluated asynchronously, so a 202 does not mean readiness has changed yet.\n\nA token from a GitHub Actions run may upload only for its own repository. One from a fork pull request's run is bound to that pull request and its head sha: address the pull request by `number`, and send that sha, or the upload is refused with `INSUFFICIENT_PERMISSIONS`. It is also refused unless the repository has a merge queue whose GitHub settings allow impacted targets from fork pull requests.",
+        "description": "Requires the **Merge and cancel PRs** permission, or a GitHub Actions login for the run's own repository. Records which build targets a pull request's head sha impacts, for queues that gate on impacted targets. Address the pull request by exactly one of `number` or `branch`, and declare impact with exactly one of `impactedTargets` or `impactsAllTargets: true`. An empty `impactedTargets` array is a valid upload meaning the sha impacts nothing — it satisfies the queue's has-impacted-targets gate, because that gate asks whether CI reported, not whether it reported a non-zero result. Supported for GitHub, GitLab and Cursor Origin repositories; anything else returns `IMPACTED_TARGETS_UNSUPPORTED`. Answers 202: the targets are stored, but readiness is re-evaluated asynchronously, so a 202 does not mean readiness has changed yet.\n\nA token from a GitHub Actions run may upload only for its own repository. One from a fork pull request's run is bound to that pull request and its head sha: address the pull request by `number`, and send that sha, or the upload is refused with `INSUFFICIENT_PERMISSIONS`. It is also refused unless the repository has a merge queue whose GitHub settings allow impacted targets from fork pull requests.",
         "requestBody": {
           "required": true,
           "content": {
@@ -12164,7 +12164,7 @@
                     "value": {
                       "error": {
                         "code": "MERGE_QUEUE_FORGE_NOT_SUPPORTED",
-                        "message": "This merge queue is on Bitbucket, which this endpoint does not serve yet"
+                        "message": "Merge queue a1b2c3d4-e5f6-4718-9a0b-1c2d3e4f5061 is on Cursor Origin, which this endpoint does not serve yet"
                       }
                     }
                   }
@@ -12375,6 +12375,27 @@
                       "error": {
                         "code": "PR_NOT_FOUND",
                         "message": "Pull request not found"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`MERGE_QUEUE_FORGE_NOT_SUPPORTED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "MERGE_QUEUE_FORGE_NOT_SUPPORTED": {
+                    "summary": "MERGE_QUEUE_FORGE_NOT_SUPPORTED",
+                    "value": {
+                      "error": {
+                        "code": "MERGE_QUEUE_FORGE_NOT_SUPPORTED",
+                        "message": "Merge queue a1b2c3d4-e5f6-4718-9a0b-1c2d3e4f5061 is on Cursor Origin, which this endpoint does not serve yet"
                       }
                     }
                   }
