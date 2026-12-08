@@ -1,0 +1,19 @@
+---
+title: "Dynamic CI: Gating signals in the Decisions API"
+description: "The Decisions API now shows which gating signal held each job, and when Trunk could not start CI again after the gates cleared."
+date: 2026-12-08
+category: Dynamic CI
+type: update
+---
+
+**The [Decisions endpoint](/api/beta/dynamic-ci/dynamicci/list-dynamic-cis-decisions) now reports [gating signals](/dynamic-ci/configuration/gating-signals).** Scripts and agents can see what held a pull request's CI, and why it did not start again.
+
+### Updates
+
+- **New `decidedBy` values.** `draftPrGate` and `reviewApprovalGate` mark a job a gate skipped. `forceLabel` marks a job that ran because the pull request carries a label set to make it run.
+- **New `gate` decision kind.** A job a gating signal held has `decisionKind` `gate`. Dynamic CI's figures do not count these.
+- **`gates` field.** Lists every gate active when Dynamic CI decided. `decidedBy` names only the first.
+- **`couldNotStart` field.** Shows the reason when the gates cleared but Trunk could not start CI again on the commit. To recover, run the workflow again, rebuild, or push a commit.
+- **`gateCleared` lane.** In Learning mode, records what Dynamic CI would have decided for the held run once its gates cleared.
+
+The endpoint is in beta. See [Audit savings](/dynamic-ci/audit-savings).
