@@ -1,0 +1,15 @@
+---
+title: "Merge Queue: Support re-runs in queue-entry history"
+description: "Queue-entry history now shows when Trunk support re-ran a pull request's failed checks for you."
+date: 2026-12-08
+category: Merge Queue
+type: update
+---
+
+**You can now tell when Trunk support re-ran a pull request's failed checks.**
+
+### Updates
+
+- **New re-run source.** In a pull request's queue-entry history, a re-run's `via` can now be `trunkSupport`. These re-runs, like automatic ones, have no `requestedBy`.
+
+Read it with [List a pull request's queue-entry state history](/api/pullrequests/list-a-pull-requests-queue-entry-state-history) or [List queue-entry state history for several pull requests](/api/pullrequests/list-queue-entry-state-history-for-several-pull-requests). See [Re-run failed checks](/merge-queue/using-the-queue/rerun-failed-checks).
