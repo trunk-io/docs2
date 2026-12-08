@@ -83,10 +83,20 @@
             "type": "string",
             "example": "CI"
           },
-          "path": {
+          "workflowPath": {
             "type": ["string", "null"],
-            "description": "The workflow file's path. Null if Trunk has not seen one.",
+            "description": "The GitHub Actions workflow file. Null for a Buildkite pipeline, or a workflow Trunk has not seen a file for.",
             "example": ".github/workflows/ci.yaml"
+          },
+          "buildkiteOrganizationSlug": {
+            "type": ["string", "null"],
+            "description": "Null unless the workflow is a Buildkite pipeline.",
+            "example": "acme"
+          },
+          "buildkitePipelineSlug": {
+            "type": ["string", "null"],
+            "description": "Null unless the workflow is a Buildkite pipeline.",
+            "example": "deploy"
           },
           "jobs": {
             "type": "array",
@@ -96,7 +106,14 @@
             "maxItems": 1000
           }
         },
-        "required": ["workflowId", "name", "path", "jobs"]
+        "required": [
+          "workflowId",
+          "name",
+          "workflowPath",
+          "buildkiteOrganizationSlug",
+          "buildkitePipelineSlug",
+          "jobs"
+        ]
       },
       "CiJob": {
         "type": "object",
@@ -199,14 +216,34 @@
             "$ref": "#/components/schemas/ForceOverrideScope"
           },
           "workflowId": {
-            "type": "string",
-            "description": "Absent for a `pullRequest` scope.",
+            "type": ["string", "null"],
+            "description": "Null for a `pullRequest` scope.",
             "example": "2b3c4d5e-0000-4000-8000-000000000002"
           },
+          "workflowPath": {
+            "type": ["string", "null"],
+            "description": "The GitHub Actions workflow file. Null for a Buildkite pipeline, or a workflow Trunk has not seen a file for.",
+            "example": ".github/workflows/ci.yaml"
+          },
+          "buildkiteOrganizationSlug": {
+            "type": ["string", "null"],
+            "description": "Null unless the workflow is a Buildkite pipeline.",
+            "example": "acme"
+          },
+          "buildkitePipelineSlug": {
+            "type": ["string", "null"],
+            "description": "Null unless the workflow is a Buildkite pipeline.",
+            "example": "deploy"
+          },
           "jobId": {
-            "type": "string",
-            "description": "Present only for a `job` scope.",
+            "type": ["string", "null"],
+            "description": "Null unless the scope is `job`.",
             "example": "3c4d5e6f-0000-4000-8000-000000000003"
+          },
+          "jobKey": {
+            "type": ["string", "null"],
+            "description": "Null unless the scope is `job`, or until Trunk has resolved the job's key.",
+            "example": "web-unit"
           },
           "headShaAtSave": {
             "type": "string",
@@ -219,13 +256,116 @@
             "example": "2026-08-20T09:12:00.000Z"
           }
         },
-        "required": ["id", "scope", "headShaAtSave", "createdAt"]
+        "required": [
+          "id",
+          "scope",
+          "workflowId",
+          "workflowPath",
+          "buildkiteOrganizationSlug",
+          "buildkitePipelineSlug",
+          "jobId",
+          "jobKey",
+          "headShaAtSave",
+          "createdAt"
+        ]
       },
       "ForceOverrideScope": {
         "type": "string",
         "enum": ["pullRequest", "workflow", "job"],
         "description": "What a force covers: every job on the pull request, every job in one workflow, or a single job.",
         "example": "job"
+      },
+      "SetForceOverridesResult": {
+        "type": "object",
+        "properties": {
+          "overrides": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WrittenForceOverride"
+            },
+            "maxItems": 1000,
+            "description": "One per target, `force` then `clear`, in request order. A target named by id is reported by its names."
+          }
+        },
+        "required": ["overrides"]
+      },
+      "WrittenForceOverride": {
+        "type": "object",
+        "properties": {
+          "scope": {
+            "$ref": "#/components/schemas/ForceOverrideScope"
+          },
+          "workflowId": {
+            "type": ["string", "null"],
+            "description": "Null for a `pullRequest` scope, or a name that did not resolve.",
+            "example": "2b3c4d5e-0000-4000-8000-000000000002"
+          },
+          "workflowPath": {
+            "type": ["string", "null"],
+            "description": "The GitHub Actions workflow file. Null for a Buildkite pipeline, or a workflow Trunk has not seen a file for.",
+            "example": ".github/workflows/ci.yaml"
+          },
+          "buildkiteOrganizationSlug": {
+            "type": ["string", "null"],
+            "description": "Null unless the workflow is a Buildkite pipeline.",
+            "example": "acme"
+          },
+          "buildkitePipelineSlug": {
+            "type": ["string", "null"],
+            "description": "Null unless the workflow is a Buildkite pipeline.",
+            "example": "deploy"
+          },
+          "jobKey": {
+            "type": ["string", "null"],
+            "example": "web-unit"
+          },
+          "jobIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 1000,
+            "description": "Every job a `job` target matched; one name can match more than one. Empty for any other scope, and for `unresolved`.",
+            "example": ["3c4d5e6f-0000-4000-8000-000000000003"]
+          },
+          "status": {
+            "$ref": "#/components/schemas/WrittenForceOverrideStatus"
+          },
+          "coveredBy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ForceOverrideCoveredBy"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when no broader force covers the target. A cleared job that a broader force covers still runs."
+          }
+        },
+        "required": [
+          "scope",
+          "workflowId",
+          "workflowPath",
+          "buildkiteOrganizationSlug",
+          "buildkitePipelineSlug",
+          "jobKey",
+          "jobIds",
+          "status",
+          "coveredBy"
+        ]
+      },
+      "WrittenForceOverrideStatus": {
+        "type": "string",
+        "enum": ["set", "unchanged", "cleared", "unresolved"],
+        "description": "`set`: the target is now forced. `unchanged`: nothing was written. `cleared`: its force was removed. `unresolved`: Trunk has not seen the workflow or job run, so nothing was written; send the request again after it runs.",
+        "example": "set"
+      },
+      "ForceOverrideCoveredBy": {
+        "type": "string",
+        "enum": ["pullRequest", "workflow"],
+        "description": "A broader force that covers the target after the write: one on the whole pull request, or on the job's workflow.",
+        "example": "pullRequest"
       },
       "SetForceOverridesRequest": {
         "type": "object",
@@ -236,24 +376,34 @@
           "prNumber": {
             "type": "integer",
             "exclusiveMinimum": 0,
+            "maximum": 2147483647,
             "example": 4213
           },
           "headSha": {
             "type": "string",
-            "minLength": 1,
-            "description": "The pull request's head commit, recorded with each force as evidence of what it was saved against.",
+            "pattern": "^[0-9a-fA-F]{40}$",
+            "description": "The pull request's head commit, recorded with each force it creates.",
             "example": "9f2c1b7c2b4c9d1e0a3f5b6c7d8e9f0a1b2c3d4e"
           },
-          "overrides": {
+          "force": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/ForceOverrideRequest"
+              "$ref": "#/components/schemas/ForceOverrideTarget"
             },
             "maxItems": 1000,
-            "description": "The complete desired set. An empty array clears every force on the pull request."
+            "description": "Targets to force."
+          },
+          "clear": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ForceOverrideTarget"
+            },
+            "maxItems": 1000,
+            "description": "Targets whose force to remove."
           }
         },
-        "required": ["repo", "prNumber", "headSha", "overrides"]
+        "required": ["repo", "prNumber", "headSha"],
+        "additionalProperties": false
       },
       "PlanRepo": {
         "type": "object",
@@ -275,26 +425,226 @@
         },
         "required": ["owner", "name"]
       },
-      "ForceOverrideRequest": {
+      "ForceOverrideTarget": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/ForceTargetPullRequest"
+          },
+          {
+            "$ref": "#/components/schemas/ForceTargetWorkflowByName"
+          },
+          {
+            "$ref": "#/components/schemas/ForceTargetWorkflowByBuildkiteName"
+          },
+          {
+            "$ref": "#/components/schemas/ForceTargetWorkflowById"
+          },
+          {
+            "$ref": "#/components/schemas/ForceTargetJobByName"
+          },
+          {
+            "$ref": "#/components/schemas/ForceTargetJobByBuildkiteName"
+          },
+          {
+            "$ref": "#/components/schemas/ForceTargetJobById"
+          }
+        ],
+        "description": "The whole pull request, a workflow, or a job. Name a workflow by `workflowPath`, by its two Buildkite slugs, or by `workflowId`; name a job by its workflow's name and its `jobKey`, or by `jobId`. A name resolves to the workflow Dynamic CI plans against, and a job name to every job with that key in it."
+      },
+      "ForceTargetPullRequest": {
         "type": "object",
         "properties": {
           "scope": {
-            "$ref": "#/components/schemas/ForceOverrideScope"
+            "type": "string",
+            "enum": ["pullRequest"],
+            "example": "pullRequest"
+          }
+        },
+        "required": ["scope"],
+        "additionalProperties": false
+      },
+      "ForceTargetWorkflowByName": {
+        "type": "object",
+        "properties": {
+          "scope": {
+            "type": "string",
+            "enum": ["workflow"],
+            "example": "workflow"
+          },
+          "workflowPath": {
+            "type": "string",
+            "minLength": 1,
+            "description": "A GitHub Actions workflow file's repository-relative path, exactly.",
+            "example": ".github/workflows/ci.yaml"
+          }
+        },
+        "required": ["scope", "workflowPath"],
+        "additionalProperties": false
+      },
+      "ForceTargetWorkflowByBuildkiteName": {
+        "type": "object",
+        "properties": {
+          "scope": {
+            "type": "string",
+            "enum": ["workflow"],
+            "example": "workflow"
+          },
+          "buildkiteOrganizationSlug": {
+            "type": "string",
+            "minLength": 1,
+            "description": "A Buildkite pipeline's organization slug.",
+            "example": "acme"
+          },
+          "buildkitePipelineSlug": {
+            "type": "string",
+            "minLength": 1,
+            "description": "A Buildkite pipeline's slug.",
+            "example": "deploy"
+          }
+        },
+        "required": [
+          "scope",
+          "buildkiteOrganizationSlug",
+          "buildkitePipelineSlug"
+        ],
+        "additionalProperties": false
+      },
+      "ForceTargetWorkflowById": {
+        "type": "object",
+        "properties": {
+          "scope": {
+            "type": "string",
+            "enum": ["workflow"],
+            "example": "workflow"
           },
           "workflowId": {
             "type": "string",
             "format": "uuid",
-            "description": "Required for `workflow` and `job`; rejected on a `pullRequest` scope, which would otherwise force the whole pull request without saying so.",
+            "description": "A workflow's id from `dynamicCi.listPrJobs` or `dynamicCi.listForceOverrides`. A name sent beside it must name the same workflow.",
             "example": "2b3c4d5e-0000-4000-8000-000000000002"
+          },
+          "workflowPath": {
+            "type": ["string", "null"],
+            "minLength": 1,
+            "description": "A GitHub Actions workflow file's repository-relative path, exactly.",
+            "example": ".github/workflows/ci.yaml"
+          },
+          "buildkiteOrganizationSlug": {
+            "type": ["string", "null"],
+            "minLength": 1,
+            "description": "A Buildkite pipeline's organization slug.",
+            "example": "acme"
+          },
+          "buildkitePipelineSlug": {
+            "type": ["string", "null"],
+            "minLength": 1,
+            "description": "A Buildkite pipeline's slug.",
+            "example": "deploy"
+          }
+        },
+        "required": ["scope", "workflowId"],
+        "additionalProperties": false
+      },
+      "ForceTargetJobByName": {
+        "type": "object",
+        "properties": {
+          "scope": {
+            "type": "string",
+            "enum": ["job"],
+            "example": "job"
+          },
+          "workflowPath": {
+            "type": "string",
+            "minLength": 1,
+            "description": "A GitHub Actions workflow file's repository-relative path, exactly.",
+            "example": ".github/workflows/ci.yaml"
+          },
+          "jobKey": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The job's key: its key under `jobs:` in a GitHub Actions workflow, or its step `key` in a Buildkite pipeline.",
+            "example": "web-unit"
+          }
+        },
+        "required": ["scope", "workflowPath", "jobKey"],
+        "additionalProperties": false
+      },
+      "ForceTargetJobByBuildkiteName": {
+        "type": "object",
+        "properties": {
+          "scope": {
+            "type": "string",
+            "enum": ["job"],
+            "example": "job"
+          },
+          "buildkiteOrganizationSlug": {
+            "type": "string",
+            "minLength": 1,
+            "description": "A Buildkite pipeline's organization slug.",
+            "example": "acme"
+          },
+          "buildkitePipelineSlug": {
+            "type": "string",
+            "minLength": 1,
+            "description": "A Buildkite pipeline's slug.",
+            "example": "deploy"
+          },
+          "jobKey": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The job's key: its key under `jobs:` in a GitHub Actions workflow, or its step `key` in a Buildkite pipeline.",
+            "example": "web-unit"
+          }
+        },
+        "required": [
+          "scope",
+          "buildkiteOrganizationSlug",
+          "buildkitePipelineSlug",
+          "jobKey"
+        ],
+        "additionalProperties": false
+      },
+      "ForceTargetJobById": {
+        "type": "object",
+        "properties": {
+          "scope": {
+            "type": "string",
+            "enum": ["job"],
+            "example": "job"
           },
           "jobId": {
             "type": "string",
             "format": "uuid",
-            "description": "Required for `job`; rejected on any other scope, which would otherwise force more than the job named.",
+            "description": "A job's id from `dynamicCi.listPrJobs` or `dynamicCi.listForceOverrides`. A name or key sent beside it must name the same job.",
             "example": "3c4d5e6f-0000-4000-8000-000000000003"
+          },
+          "workflowPath": {
+            "type": ["string", "null"],
+            "minLength": 1,
+            "description": "A GitHub Actions workflow file's repository-relative path, exactly.",
+            "example": ".github/workflows/ci.yaml"
+          },
+          "buildkiteOrganizationSlug": {
+            "type": ["string", "null"],
+            "minLength": 1,
+            "description": "A Buildkite pipeline's organization slug.",
+            "example": "acme"
+          },
+          "buildkitePipelineSlug": {
+            "type": ["string", "null"],
+            "minLength": 1,
+            "description": "A Buildkite pipeline's slug.",
+            "example": "deploy"
+          },
+          "jobKey": {
+            "type": ["string", "null"],
+            "minLength": 1,
+            "description": "The job's key: its key under `jobs:` in a GitHub Actions workflow, or its step `key` in a Buildkite pipeline.",
+            "example": "web-unit"
           }
         },
-        "required": ["scope"]
+        "required": ["scope", "jobId"],
+        "additionalProperties": false
       },
       "PathsFilterWithJobsList": {
         "type": "object",
@@ -442,8 +792,18 @@
         "properties": {
           "workflowPath": {
             "type": ["string", "null"],
-            "description": "The workflow file's path. Null if Trunk has not seen one.",
+            "description": "The GitHub Actions workflow file. Null for a Buildkite pipeline, or a workflow Trunk has not seen a file for.",
             "example": ".github/workflows/ci.yaml"
+          },
+          "buildkiteOrganizationSlug": {
+            "type": ["string", "null"],
+            "description": "Null unless the workflow is a Buildkite pipeline.",
+            "example": "acme"
+          },
+          "buildkitePipelineSlug": {
+            "type": ["string", "null"],
+            "description": "Null unless the workflow is a Buildkite pipeline.",
+            "example": "deploy"
           },
           "jobKey": {
             "type": ["string", "null"],
@@ -455,7 +815,13 @@
             "example": "3c4d0b17-8e2a-4f6c-9d1b-7a5e3c2f1d0e"
           }
         },
-        "required": ["workflowPath", "jobKey", "jobId"]
+        "required": [
+          "workflowPath",
+          "buildkiteOrganizationSlug",
+          "buildkitePipelineSlug",
+          "jobKey",
+          "jobId"
+        ]
       },
       "SetPathsFiltersResult": {
         "type": "object",
@@ -513,7 +879,18 @@
         "properties": {
           "workflowPath": {
             "type": ["string", "null"],
+            "description": "The GitHub Actions workflow file. Null for a Buildkite pipeline, or a workflow Trunk has not seen a file for.",
             "example": ".github/workflows/ci.yaml"
+          },
+          "buildkiteOrganizationSlug": {
+            "type": ["string", "null"],
+            "description": "Null unless the workflow is a Buildkite pipeline.",
+            "example": "acme"
+          },
+          "buildkitePipelineSlug": {
+            "type": ["string", "null"],
+            "description": "Null unless the workflow is a Buildkite pipeline.",
+            "example": "deploy"
           },
           "jobKey": {
             "type": ["string", "null"],
@@ -532,7 +909,14 @@
             "example": ["3c4d0b17-8e2a-4f6c-9d1b-7a5e3c2f1d0e"]
           }
         },
-        "required": ["workflowPath", "jobKey", "status", "jobIds"]
+        "required": [
+          "workflowPath",
+          "buildkiteOrganizationSlug",
+          "buildkitePipelineSlug",
+          "jobKey",
+          "status",
+          "jobIds"
+        ]
       },
       "WrittenJobStatus": {
         "type": "string",
@@ -634,10 +1018,13 @@
             "$ref": "#/components/schemas/JobRefByName"
           },
           {
+            "$ref": "#/components/schemas/JobRefByBuildkiteName"
+          },
+          {
             "$ref": "#/components/schemas/JobRefById"
           }
         ],
-        "description": "A job, as `{ workflowPath, jobKey }` or as `{ jobId }`."
+        "description": "A job, as `{ workflowPath, jobKey }`, as `{ buildkiteOrganizationSlug, buildkitePipelineSlug, jobKey }`, or as `{ jobId }`."
       },
       "JobRefByName": {
         "type": "object",
@@ -645,17 +1032,46 @@
           "workflowPath": {
             "type": "string",
             "minLength": 1,
-            "description": "The workflow file's repository-relative path, exactly.",
+            "description": "A GitHub Actions workflow file's repository-relative path, exactly.",
             "example": ".github/workflows/ci.yaml"
           },
           "jobKey": {
             "type": "string",
             "minLength": 1,
-            "description": "The job's key under `jobs:` in that file.",
+            "description": "The job's key: its key under `jobs:` in a GitHub Actions workflow, or its step `key` in a Buildkite pipeline.",
             "example": "web-unit"
           }
         },
         "required": ["workflowPath", "jobKey"],
+        "additionalProperties": false
+      },
+      "JobRefByBuildkiteName": {
+        "type": "object",
+        "properties": {
+          "buildkiteOrganizationSlug": {
+            "type": "string",
+            "minLength": 1,
+            "description": "A Buildkite pipeline's organization slug.",
+            "example": "acme"
+          },
+          "buildkitePipelineSlug": {
+            "type": "string",
+            "minLength": 1,
+            "description": "A Buildkite pipeline's slug.",
+            "example": "deploy"
+          },
+          "jobKey": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The job's key: its key under `jobs:` in a GitHub Actions workflow, or its step `key` in a Buildkite pipeline.",
+            "example": "web-unit"
+          }
+        },
+        "required": [
+          "buildkiteOrganizationSlug",
+          "buildkitePipelineSlug",
+          "jobKey"
+        ],
         "additionalProperties": false
       },
       "JobRefById": {
@@ -664,19 +1080,31 @@
           "jobId": {
             "type": "string",
             "format": "uuid",
-            "description": "A job's id from `dynamicCi.listPathsFilters` or `dynamicCi.listPrJobs`. A `workflowPath` or `jobKey` sent beside it must name the same job.",
+            "description": "A job's id from `dynamicCi.listPathsFilters` or `dynamicCi.listPrJobs`. A name or key sent beside it must name the same job.",
             "example": "3c4f8e21-6a1d-4b7e-9f02-5d8c1a2b3e4f"
           },
           "workflowPath": {
             "type": ["string", "null"],
             "minLength": 1,
-            "description": "The workflow file's repository-relative path, exactly.",
+            "description": "A GitHub Actions workflow file's repository-relative path, exactly.",
             "example": ".github/workflows/ci.yaml"
+          },
+          "buildkiteOrganizationSlug": {
+            "type": ["string", "null"],
+            "minLength": 1,
+            "description": "A Buildkite pipeline's organization slug.",
+            "example": "acme"
+          },
+          "buildkitePipelineSlug": {
+            "type": ["string", "null"],
+            "minLength": 1,
+            "description": "A Buildkite pipeline's slug.",
+            "example": "deploy"
           },
           "jobKey": {
             "type": ["string", "null"],
             "minLength": 1,
-            "description": "The job's key under `jobs:` in that file.",
+            "description": "The job's key: its key under `jobs:` in a GitHub Actions workflow, or its step `key` in a Buildkite pipeline.",
             "example": "web-unit"
           }
         },
@@ -1137,7 +1565,7 @@
         "operationId": "dynamicCi.listPrJobs",
         "tags": ["dynamicCi"],
         "summary": "List the jobs Dynamic CI sees",
-        "description": "The workflows that have run on a pull request in this repository recently, with the jobs each defines. Use it to find the `workflowId` and `jobId` to force with `dynamicCi.setForceOverrides`.\n\n`jobKey` is `null` for a job whose key Trunk has not resolved — it can never be skipped, and is listed so that is visible rather than silently missing.",
+        "description": "The workflows that have run on a pull request in this repository in the last 14 days, with the jobs each defines. With `prNumber`, only the workflows that ran on that pull request. Use it to find the names and ids that `dynamicCi.setForceOverrides` and `dynamicCi.setPathsFilters` take.\n\n`jobKey` is `null` for a job whose key Trunk has not resolved — it can never be skipped, and is listed so that is visible rather than silently missing.",
         "parameters": [
           {
             "schema": {
@@ -1206,6 +1634,17 @@
             },
             "required": true,
             "name": "name",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 2147483647,
+              "example": 4213
+            },
+            "required": false,
+            "name": "prNumber",
             "in": "query"
           }
         ],
@@ -1360,7 +1799,7 @@
         "operationId": "dynamicCi.listForceOverrides",
         "tags": ["dynamicCi"],
         "summary": "List a pull request's force overrides",
-        "description": "The forces currently active on a pull request. A force makes Dynamic CI run the jobs it covers whatever the signals say. `workflowId` and `jobId` are the ids `dynamicCi.listPrJobs` returns; revoked forces are retained for audit but not listed.",
+        "description": "The forces active on a pull request. A force makes Dynamic CI run the jobs it covers on the pull request's next plan, whatever the signals say; it does not apply in the merge queue. Each force names its workflow and job both by id and by name, as `dynamicCi.setForceOverrides` takes them. Cleared forces are kept for audit but not listed.",
         "parameters": [
           {
             "schema": {
@@ -1435,6 +1874,7 @@
             "schema": {
               "type": "integer",
               "exclusiveMinimum": 0,
+              "maximum": 2147483647,
               "example": 4213
             },
             "required": true,
@@ -1587,11 +2027,11 @@
           }
         }
       },
-      "put": {
+      "patch": {
         "operationId": "dynamicCi.setForceOverrides",
         "tags": ["dynamicCi"],
-        "summary": "Replace a pull request's force overrides",
-        "description": "Requires the **Force CI jobs to run** permission.\n\nSets the complete list of forces active on a pull request. **This replaces the set, it does not add to it** — a force you omit is revoked, and an empty list clears them all. Send the desired end state, not a delta.\n\nScopes are addressed by the `workflowId` and `jobId` that `dynamicCi.listPrJobs` returns. An already-active force is left alone, so re-sending an unchanged list changes nothing. Forces are applied the next time `dynamicCi.generatePlan` runs for this pull request; this does not re-run anything itself.",
+        "summary": "Force or clear jobs on a pull request",
+        "description": "Requires the **Force CI jobs to run** permission.\n\nForces each target in `force` and removes the force from each target in `clear`. A target is the whole pull request, a workflow, or a job, named as `dynamicCi.setPathsFilters` names jobs: by GitHub Actions workflow path or Buildkite pipeline slugs and `jobKey`, or by id. A request names at most 1000 targets in all.\n\nIt changes only the targets it names; every other force on the pull request stays. Sending the same body again changes nothing. Clearing a job that a force on its workflow or the pull request still covers leaves it forced, and its `coveredBy` says so. Any error means nothing was written. Forces apply the next time `dynamicCi.generatePlan` runs for this pull request; this does not re-run anything itself.",
         "requestBody": {
           "required": true,
           "content": {
@@ -1603,8 +2043,15 @@
           }
         },
         "responses": {
-          "204": {
-            "description": "The forces were replaced"
+          "200": {
+            "description": "What the request did to each target",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetForceOverridesResult"
+                }
+              }
+            }
           },
           "400": {
             "description": "`VALIDATION_FAILED` | `CI_HOST_UNSUPPORTED`",
@@ -1988,7 +2435,7 @@
         "operationId": "dynamicCi.setPathsFilters",
         "tags": ["dynamicCi"],
         "summary": "Set or clear paths filters on jobs",
-        "description": "Requires the **Update Dynamic CI settings** permission.\n\nSets a paths filter on each job named in `filters`, and removes it from each job in `clear`. Name a job by its workflow file and its key under `jobs:`. Each filter applies to pull requests and the merge queue alike. A request names at most 500 jobs in all, across every `filters[].jobs` and `clear`.\n\nIt changes only the jobs it names. It never deletes a filter; one the request leaves with no jobs stays in the list, with no jobs. Sending the same body again changes nothing, so no `Idempotency-Key` is needed. A job that already has a different filter fails the request with `PATHS_FILTER_CONFLICT` unless `overwrite` is true. Any error means nothing was written.",
+        "description": "Requires the **Update Dynamic CI settings** permission.\n\nSets a paths filter on each job named in `filters`, and removes it from each job in `clear`. Name a job by its GitHub Actions workflow path or Buildkite pipeline slugs and its `jobKey`, or by `jobId`. Each filter applies to pull requests and the merge queue alike. A request names at most 500 jobs in all, across every `filters[].jobs` and `clear`.\n\nIt changes only the jobs it names. It never deletes a filter; one the request leaves with no jobs stays in the list, with no jobs. Sending the same body again changes nothing, so no `Idempotency-Key` is needed. A job that already has a different filter fails the request with `PATHS_FILTER_CONFLICT` unless `overwrite` is true. Any error means nothing was written.",
         "requestBody": {
           "required": true,
           "content": {
