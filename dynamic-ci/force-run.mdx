@@ -94,11 +94,37 @@ Agents and automation can set Force Run through the Trunk API. For example, an a
 
 Authenticate with an [API key](/api/authentication#api-keys) that has the **Force CI jobs to run** permission. Create one at [API Keys](https://app.trunk.io/settings/developer/api-tokens).
 
-{/* TODO: Add the Force Run API endpoint, request parameters, and an example request and response. */}
+The Force Run endpoints are in beta. Their shape can change, so read the [beta spec](https://api.trunk.io/v2beta/dynamic-ci/openapi.json) again before you depend on a field.
 
-<Info>
-  API reference details for Force Run are coming soon.
-</Info>
+| Endpoint | Use it to |
+| --- | --- |
+| [List the jobs Dynamic CI sees](/api/beta/dynamic-ci/dynamicci/list-the-jobs-dynamic-ci-sees) | Find the workflow and job names on a pull request. |
+| [List a pull request's force overrides](/api/beta/dynamic-ci/dynamicci/list-a-pull-requests-force-overrides) | See what is forced now. |
+| [Force or clear jobs on a pull request](/api/beta/dynamic-ci/dynamicci/force-or-clear-jobs-on-a-pull-request) | Force jobs, or remove a force. |
+
+Name a job by its workflow and its `jobKey`: the key under `jobs:` in a GitHub Actions workflow, or the step `key` in a Buildkite pipeline. Name a workflow by its path, or a Buildkite pipeline by its organization and pipeline slugs. You can also use the ids from the list endpoints. A request changes only the targets it names. Other forces on the pull request stay.
+
+```bash
+curl -X PATCH https://api.trunk.io/v2beta/dynamic-ci/force-overrides \
+  -H "Authorization: Bearer $TRUNK_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "repo": { "host": "github.com", "owner": "acme", "name": "widgets" },
+    "prNumber": 4213,
+    "headSha": "9f2c1b7c2b4c9d1e0a3f5b6c7d8e9f0a1b2c3d4e",
+    "force": [
+      { "scope": "job", "workflowPath": ".github/workflows/ci.yaml", "jobKey": "integration-tests" },
+      { "scope": "workflow", "buildkiteOrganizationSlug": "acme", "buildkitePipelineSlug": "deploy" }
+    ],
+    "clear": [
+      { "scope": "job", "workflowPath": ".github/workflows/ci.yaml", "jobKey": "lint" }
+    ]
+  }'
+```
+
+The response gives a `status` for each target: `set`, `unchanged`, `cleared`, or `unresolved` (Trunk has not seen that job run yet). If a force on the whole pull request or on the job's workflow still covers a job that you cleared, `coveredBy` names it, and the job still runs.
+
+A force applies on the next Dynamic CI plan for the pull request. The API does not start the jobs. Push a commit or rerun the workflow to run them.
 
 ## How overrides interact with Dynamic CI
 
