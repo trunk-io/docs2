@@ -1,0 +1,16 @@
+---
+title: "Dynamic CI: Plans explain when the Trunk CI app is missing"
+description: "A Dynamic CI plan now tells you when every job runs because the Trunk CI GitHub App is not installed on the repository."
+date: 2026-12-09
+category: Dynamic CI
+type: update
+---
+
+**A Dynamic CI plan now says so when every job runs because the Trunk CI GitHub App is missing.** Before, this plan looked the same as one for a repository Dynamic CI was not yet set up on.
+
+### Updates
+
+- **New `APP_NOT_INSTALLED` notice.** When the [Trunk CI GitHub App](/setup/integrations/github/trunk-ci) is not installed on the repository, the plan from [Generate a CI skip plan](/api/dynamicci/generate-a-ci-skip-plan) carries the `APP_NOT_INSTALLED` code. Every job runs until you install the app.
+- **Scripts that read the notice.** The set of codes is open. Fall back to `message` for a code your script does not recognize.
+
+To fix it, install both GitHub apps as in the [setup guide](/dynamic-ci/getting-started).
