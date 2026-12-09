@@ -284,7 +284,7 @@ Ask the user: "Merge it now?" If they say yes, merge it the way the repository m
 Start with what is still open, first line first: the key, the merge, and any access item from step 1. Then give what you set up, with the pull request link, and what is left for the user:
 
 1. **Change required checks.** For each matrix job, require its reporting job (for example `test-pass`) in place of the per-variation checks. Do this before turning on enforcement. Never change branch protection yourself.
-2. **Look at the verdicts.** After the merge, each pull request's verdicts appear in [Dynamic CI](https://app.trunk.io/dynamic-ci), and [Issues](https://app.trunk.io/dynamic-ci/issues) lists any job whose gate is wired wrongly.
+2. **Look at the verdicts.** After the merge, each pull request's verdicts appear in [Dynamic CI](https://app.trunk.io/dynamic-ci), and [Health](https://app.trunk.io/dynamic-ci/health#issues) lists any job whose gate is wired wrongly.
 3. **Group matrix jobs** under [Configuration → Jobs](https://app.trunk.io/dynamic-ci/configuration/jobs) → **Group by**. See [Matrix jobs](https://docs.trunk.io/dynamic-ci/configuration/matrices.md) for which keys to pick.
 4. **Turn on enforcement** under [Configuration → Mode](https://app.trunk.io/dynamic-ci/configuration/mode) for a few engineers or a label first. We recommend this once the false skip rate is under 1%. See [Learning and Enforced modes](https://docs.trunk.io/dynamic-ci/configuration/mode.md).
 
