@@ -1,0 +1,31 @@
+---
+title: "Trunk: Directory sync, the Runners API and Dynamic CI controls"
+description: "Directory sync (SCIM), a beta Runners API, Dynamic CI force-run labels, impact limits and Force Run API, plus Merge Queue and Flaky Tests API updates."
+date: 2026-12-09
+category: Web App
+type: new-feature
+---
+
+**Here is what shipped at Trunk this week.**
+
+### New features
+
+- **Directory sync (SCIM).** Your identity provider, such as Okta or Microsoft Entra ID, now decides who is in your Trunk organization. Its groups map to the **Admin** or **Member** role, and people it removes lose access. Your organization must already sign in with SSO. Contact support@trunk.io to turn it on. See [Directory sync](/setup-and-administration/directory-sync).
+- **Runners API (beta).** Read runner and cache usage, live runners, CI job logs and metrics, and manage CI configuration, regions, cache settings and templates through the API. See [Get the organization's runner usage](/api/beta/runners/runners/get-the-organizations-runner-usage).
+- **Dynamic CI force-run labels.** Add up to 10 labels under **Force-run label** in **Configuration → Signals**. Every job runs on a pull request that carries one. See [Force run](/dynamic-ci/force-run#force-run-labels).
+- **Dynamic CI impact limits.** Turn on **Impact reach** in **Configuration → Signals** and set the largest count for each impact source. A job runs when a count goes over its limit. See [Send your build tool's impact](/dynamic-ci/guides/reduce-false-skips#send-your-build-tools-impact).
+- **Dynamic CI Force Run and paths filters API (beta).** List the jobs Dynamic CI sees on a pull request, and force or clear jobs, workflows or the whole pull request. You can also list and set paths filters on jobs in bulk. See [Force or clear jobs on a pull request](/api/beta/dynamic-ci/dynamicci/force-or-clear-jobs-on-a-pull-request) and [Paths filters](/dynamic-ci/configuration/path-filters).
+- **JSON output from the Analytics CLI.** Pass `--output-format json` to `trunk flakytests upload` or `validate` to print the run summary as JSON. `--summary-output-file` writes it to a file. Requires Analytics CLI 1.0.0 or later. See [Summary output](/flaky-tests/reference/summary-output).
+- **Detection event evidence.** Each [detection event](/api/detectionevents/list-detection-events) now has an `evidence` field that shows what the monitor saw, such as the failed run and its passing retry. Look up the cited runs with the new `ids` filter on [List a test's runs](/api/tests/list-a-tests-runs).
+
+### Updates
+
+- **Run Before Queue and stacks.** Set a job's **In a stack** setting to **Top PR only** or **Every PR**. See [Run Before Queue](/dynamic-ci/run-before-queue#how-trunk-runs-the-jobs).
+- **Run Before Queue skips passed matrix groups.** On GitHub Actions, Trunk reruns only the matrix decision groups that have not passed.
+- **Gating signals and false skip states in the Decisions API.** Decisions now list the active `gates`, and `decidedBy` adds `draftPrGate` and `reviewApprovalGate`. Each false skip has a `falseSkipState` of `confirmed`, `pending` or `exonerated`. See [List Dynamic CI's decisions](/api/beta/dynamic-ci/dynamicci/list-dynamic-cis-decisions).
+- **`APP_NOT_INSTALLED` plan notice.** [Generate a CI skip plan](/api/dynamicci/generate-a-ci-skip-plan) now tells you when the Trunk CI GitHub App is not installed on a repository. Every job runs until it is.
+- **Pull request reviews in the API.** [Get a pull request](/api/pullrequests/get-a-pull-request) returns a `reviews` field with the logins of reviewers who approved or requested changes.
+- **Trunk support restarts in queue-entry history.** [Queue-entry history](/api/pullrequests/list-a-pull-requests-queue-entry-state-history) now marks tests restarted and failed checks re-run by Trunk support, with the `TESTS_RESTARTED_BY_TRUNK_SUPPORT` reason and the `trunkSupport` re-run source.
+- **Cursor Origin repositories.** The [API](/api) now serves merge queues and impacted-target uploads for Cursor Origin repositories. Verification runs are not yet available for them.
+- **Runner Pricing moved.** Set runner sizes and prices in **Settings → Integrations → Runner Pricing**. See [Join the beta](/runners/join-the-beta).
+- **Clickjacking protection.** Trunk app pages can no longer be embedded in iframes on other sites. See [Security](/setup-and-administration/security).
