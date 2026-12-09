@@ -1,0 +1,16 @@
+---
+title: "Dynamic CI: Review approval gate can exclude bots"
+description: "The Review approval gate has a new Any reviewer (excluding bots) choice, so a bot's approval no longer starts CI."
+date: 2026-12-09
+category: Dynamic CI
+type: update
+---
+
+**The Review approval gate can now ignore approvals from bots.** Choose it per repository on the [Mode tab](https://app.trunk.io/dynamic-ci/configuration/mode), under **Gating signals**.
+
+### Updates
+
+- **Any reviewer (excluding bots).** A fourth choice for the Review approval gate. One approval from anyone other than the author clears the gate, but an approval from a bot does not count.
+- **Which reviewers are bots.** A reviewer whose GitHub login ends in `[bot]`, such as `dependabot[bot]`, is a bot. A machine user is an ordinary GitHub account, so its approval still clears the gate. To accept approvals only from specific people, use **Listed reviewers**.
+
+See [Gating signals](/dynamic-ci/configuration/gating-signals#which-reviewers-are-bots).
