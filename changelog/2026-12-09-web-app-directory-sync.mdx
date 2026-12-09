@@ -1,0 +1,22 @@
+---
+title: "Web App: Directory sync (SCIM)"
+description: "Let your identity provider decide who is a member of your Trunk organization and what role each member has."
+date: 2026-12-09
+category: Web App
+type: new-feature
+---
+
+**Your identity provider, such as Okta or Microsoft Entra ID, can now manage the members of your Trunk organization.** To turn on directory sync, contact [support@trunk.io](mailto:support@trunk.io).
+
+### New features
+
+- **Automatic membership.** People your identity provider assigns to Trunk become members. People it deactivates or unassigns lose access and are signed out of the Trunk app and CLI.
+- **Roles from groups.** Map your identity provider groups to the **Admin** or **Member** role. A person in both gets Admin.
+- **Changes sync on their own.** Changes in your identity provider usually reach Trunk in about a minute. Trunk also runs a full sync every 30 minutes.
+- **Manage SCIM.** Admins can open **Manage SCIM** on the **Team** page to change the group mapping and read the sync logs.
+
+### Updates
+
+- **Team page.** While directory sync is on, the **Team** page shows the state of your directory. Invites and the role and remove controls are turned off, since your identity provider manages them.
+
+Directory sync needs SSO. See [Directory sync (SCIM)](/setup-and-administration/directory-sync).
