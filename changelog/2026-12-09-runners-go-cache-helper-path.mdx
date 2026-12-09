@@ -1,0 +1,17 @@
+---
+title: "Runners: New path for the Go cache helper"
+description: "The Trunk Go cache helper now lives at /usr/local/bin/trunk-gocacheprog on Trunk runners."
+date: 2026-12-09
+category: Runners
+type: update
+---
+
+**The Trunk Go cache helper has a new path on Trunk runners.** When the Go cache is on, `GOCACHEPROG` now points to `/usr/local/bin/trunk-gocacheprog`.
+
+### Updates
+
+- **New helper path.** Go jobs on the runner host pick up the new path on their own. No change is needed.
+- **Hardcoded paths.** If a workflow sets the helper path by hand, update it to `/usr/local/bin/trunk-gocacheprog`, or read `$GOCACHEPROG` instead.
+- **Docker steps.** Keep mounting the helper with `readlink -f "$GOCACHEPROG"`, so the container gets the real file.
+
+See [Go build cache](/runners/cache/go).
