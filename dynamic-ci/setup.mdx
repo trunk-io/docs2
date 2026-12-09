@@ -27,8 +27,7 @@ The docs links in this file already end in `.md`, so open them as they are. The 
 Ask these in one message. Fill in your best guess from the workflows, so the user can reply "ok" or change a value.
 
 1. **Which workflows?** List the workflows you would manage (step 2) and the ones you would leave alone, with one reason each.
-2. **Access.** Dynamic CI is in private beta. Ask the user to confirm each item. Do not wait for them before you open the pull request, but come back to each open item in step 8.
-   - Dynamic CI is turned on for their Trunk organization: [Dynamic CI](https://app.trunk.io/dynamic-ci) opens for them. If not, they ask Trunk on [Slack](https://slack.trunk.io).
+2. **Access.** Ask the user to confirm each item. Do not wait for them before you open the pull request, but come back to each open item in step 8.
    - Trunk CI is set up for the repository, so Trunk has the CI history it decides from. See [Getting started](https://docs.trunk.io/dynamic-ci/getting-started.md).
    - A Trunk API key is stored as the Actions secret `TRUNK_API_TOKEN` (step 3).
 3. **Required checks.** Which checks does branch protection require on the default branch? Read them yourself if you can (`gh api repos/{owner}/{repo}/branches/{branch}/protection`, and `gh api repos/{owner}/{repo}/rulesets`). Ask only if you cannot.
