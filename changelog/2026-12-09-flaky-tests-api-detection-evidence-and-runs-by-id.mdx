@@ -1,0 +1,16 @@
+---
+title: "Flaky Tests: Detection evidence and test runs by ID in the v2 API"
+description: "Each detection event now carries the monitor's evidence, and you can look up a test's runs by ID to get their CI job links."
+date: 2026-12-09
+category: Flaky Tests
+type: update
+---
+
+**You can now see which runs made a monitor flag or label a test.**
+
+### Updates
+
+- **Detection evidence.** [List detection events](/api/detectionevents/list-detection-events) returns each detection's `evidence`, what the monitor saw. A pass-on-retry detection lists the failed runs and passing retries it cited. A failure rate, failure count, skipped, slow or timeout inflation detection gives the exact window and branches the monitor judged, its counts, and the newest run it counted. A new test detection gives when Trunk first saw the test.
+- **Test runs by ID.** [List a test's runs](/api/tests/list-a-tests-runs) takes `ids`, up to 100 run IDs, so you can look up the runs a detection cites, with their CI job links.
+
+See [Show the runs behind a detection](/flaky-tests/recipes/runs-behind-a-detection) for both calls together.

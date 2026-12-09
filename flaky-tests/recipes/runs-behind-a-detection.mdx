@@ -1,0 +1,66 @@
+---
+title: "Show the Runs Behind a Detection"
+description: "Find the CI jobs whose test runs made a monitor flag or label a test."
+og:title: "Find the test runs behind a Flaky Tests detection with the Trunk API"
+---
+When a monitor flags or labels a test, the next question is usually which runs did it. Each detection event carries the monitor's evidence, and each of the test's runs links to the CI job that reported it, so two [API](/api) calls answer the question.
+
+## 1. List the test's detections
+
+Call [`GET /v2/detection-events`](/api/detectionevents/list-detection-events) with the test's ID and `monitorStatus=active`:
+
+```bash
+curl -H "Authorization: Bearer $TRUNK_API_KEY" \
+  "https://api.trunk.io/v2/detection-events?testId=$TEST_ID&monitorStatus=active"
+```
+
+- The window is at most 30 days, the last 30 by default. Use `detectedAfter` and `detectedBefore` to look further back, 30 days at a time.
+- To find the monitor that labeled a test, read the label's sources on [`GET /v2/tests/{testId}`](/api/tests/get-a-test): a monitor source names its `monitorId`, which you can pass to this call.
+- Skip an event whose `deactivationReason` is `classifyActionChanged`. It records a change to the monitor, not a detection, and its `evidence` is `null`.
+
+## 2. Read the evidence
+
+`evidence.type` is the event's `monitorType`. What it holds depends on the monitor:
+
+| Monitor | Evidence | Runs to look up |
+| --- | --- | --- |
+| Pass on retry | `runs`: for each commit, the failed run and the passing retry, up to 100 runs. `commitCount` can be higher than the commits `runs` covers. | Every `runs[].id` |
+| Failure count | The window, `branches`, counts and `latestFailureRunId` | The newest failure, or every run in the window (step 3) |
+| Failure rate | The window, `branches`, `sampleSize`, `failureRate` and counts | Every run in the window (step 3) |
+| Skipped, slow and timeout inflation | The window, `branches`, the monitor's measurements and the newest run it counted | The newest run, or every run in the window |
+| New test | `firstSeenAt` | None |
+
+`evidence` is `null` on an `inactive` event, which records the monitor stopping, and on an event a change to the monitor caused.
+
+## 3. Look up the runs
+
+Pass the run IDs to [`GET /v2/tests/{testId}/test-runs`](/api/tests/list-a-tests-runs) as `ids`, up to 100 at a time:
+
+```bash
+curl -H "Authorization: Bearer $TRUNK_API_KEY" \
+  "https://api.trunk.io/v2/tests/$TEST_ID/test-runs?ids=$RUN_ID_1,$RUN_ID_2"
+```
+
+Each run comes back with its `conclusion`, `branch`, `sha` and `pullRequest`, and with the CI job that reported it: `buildUrl`, `workflow` and `jobName`. An ID that is not one of this test's runs is left out.
+
+For a monitor that judges a window, the same route selects every run the monitor counted. Pass the evidence's window and branches, and `conclusion=failure` to keep only the failures:
+
+```bash
+curl -H "Authorization: Bearer $TRUNK_API_KEY" -G \
+  "https://api.trunk.io/v2/tests/$TEST_ID/test-runs" \
+  --data-urlencode "startedAfter=$WINDOW_START" \
+  --data-urlencode "startedBefore=$WINDOW_END" \
+  --data-urlencode "branches=$BRANCHES" \
+  --data-urlencode "conclusion=failure"
+```
+
+`startedAfter` includes the window's start and `startedBefore` excludes its end, the same bounds the monitor uses. `branches` is the evidence's `branches` joined with commas. A run uploaded after the detection can still fall inside the window, so this list can include a run the monitor did not see.
+
+<Note>
+`buildUrl`, `workflow` and `jobName` are `null` for runs older than about 45 days. Trunk keeps upload records, where they come from, for less time than it keeps runs.
+</Note>
+
+## Related
+
+- [Flake Detection](../detection/). How monitors flag and label tests.
+- [Explain a Failed Pull Request](./explain-failed-pr-tests). Another recipe built on a test's runs.
