@@ -1,0 +1,19 @@
+---
+title: "Web App: Clickjacking protection and post-quantum cryptography"
+description: "Trunk app pages can no longer be embedded in external iframes, and Trunk is rolling out post-quantum cryptography across its public endpoints."
+date: 2026-12-09
+category: Web App
+type: update
+---
+
+**Trunk is hardening how your browser and your clients connect to it.** For most teams, no action is needed.
+
+### New features
+
+- **Post-quantum cryptography rollout.** Trunk is moving its public APIs and web apps to hybrid key exchange. Each connection pairs ML-KEM (NIST FIPS 203) with classical cryptography, so it is never weaker than it is today. The rollout happens in phases, and Trunk expects every public endpoint to be done in early Q1 2027.
+
+### Updates
+
+- **Clickjacking protection.** Every Trunk app page now sends `Content-Security-Policy: frame-ancestors 'self'` and `X-Frame-Options: SAMEORIGIN`. Other sites can no longer embed Trunk pages in an iframe.
+
+If you call the Trunk API from a custom or older client, you may need to update its TLS library to get the full post-quantum protection. Trunk will publish compatibility guidance before each phase. See [Security](/setup-and-administration/security).
