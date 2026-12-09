@@ -9,7 +9,7 @@ A **gating signal** holds a pull request's CI until a condition clears. While a 
 | Gate | Holds a pull request while | Clears when |
 | --- | --- | --- |
 | **Draft PR** | It is a draft. | It is marked ready for review. |
-| **Review approval** | Nobody has approved it. | One reviewer approves it. **Listed reviewers** accepts only an approval from a reviewer on the list. |
+| **Review approval** | Nobody has approved it. | One reviewer approves it. **Any reviewer (excluding bots)** does not count an approval from a bot, and **Listed reviewers** accepts only an approval from a reviewer on the list. |
 
 Submitting a pull request to the merge queue clears every gate.
 
@@ -18,9 +18,10 @@ Submitting a pull request to the merge queue clears every gate.
 Gates are set per repository on the [Mode tab](https://app.trunk.io/dynamic-ci/configuration/mode), in the **Gating signals** section. Choose the repository from the menu in the page title. Only an organization admin can change a gate, and every change is logged in the repository's **History**.
 
 - **Draft PR** is a switch.
-- **Review approval** has three choices:
+- **Review approval** has four choices:
   - **Off**: Dynamic CI does not wait for an approval.
   - **Any reviewer**: one approval from anyone other than the author clears the gate. An approval from a bot counts.
+  - **Any reviewer (excluding bots)**: one approval from anyone other than the author clears the gate, but an approval from a bot does not count. See [which reviewers are bots](#which-reviewers-are-bots).
   - **Listed reviewers**: one approval from a GitHub user on the list clears the gate. Add reviewers by GitHub login. The picker suggests the repository's past reviewers and your organization's members.
 
 You can turn on either gate or both. With both on, CI starts once both have cleared.
@@ -69,6 +70,12 @@ If Trunk cannot start CI again, the browser extension and the Decisions page sho
 - **A push does not reset an approval**, unless your branch protection dismisses stale approvals. Then the new head commit is held until someone approves again.
 - **Reviews from before you turned the gate on count.** The first time the gate holds a pull request, Trunk reads its existing reviews from GitHub, so an already-approved pull request is released.
 - **Listed reviewers with nobody on the list holds nothing.** CI runs as if the gate were off, and the setting shows a warning until you add a reviewer.
+
+### Which reviewers are bots
+
+**Any reviewer (excluding bots)** leaves out a reviewer whose GitHub login ends in `[bot]`, such as `dependabot[bot]`. GitHub gives every GitHub App account a login of that form.
+
+A machine user, which is an ordinary GitHub account that a team runs as a bot, is a person to GitHub, so its approval clears the gate. To accept approvals only from specific people, use **Listed reviewers**.
 
 ## When Trunk cannot tell
 
