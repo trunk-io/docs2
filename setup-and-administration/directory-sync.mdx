@@ -25,14 +25,6 @@ When Trunk support turns on directory sync, Trunk cancels the pending invitation
 - If the email in your directory is different from the email that a person uses in Trunk, Trunk makes a new user for them. The same occurs when the email changes in your directory. Trunk removes the old user from your organization.
 - Trunk applies your directory as it is. If a mistake in your IdP setup removes people from the Trunk app, Trunk removes them from your organization. To fix this, correct the setup in your IdP.
 
-<Warning>
-5 minutes after your directory connects, Trunk removes every member that your directory does not include. This includes service accounts and contractors that exist only in Trunk, and members whose email is not on a verified domain. A group of one person connects your directory too. So do not push some groups first and the others later: push every group whose people must keep access at the same time.
-</Warning>
-
-<Warning>
-Your own Trunk account is removed too if its email is not in your directory, for example an account on a personal email or on a different domain. Before you connect your directory, make sure that the people who administer Trunk sign in to Trunk with their directory email.
-</Warning>
-
 ## Set up directory sync
 
 Do these steps in this order. The steps below use Okta. Other identity providers have similar steps.
