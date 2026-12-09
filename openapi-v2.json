@@ -4978,6 +4978,17 @@
               }
             ],
             "description": "The person who disabled or deleted the monitor, or changed its classify action. Null for an event the detection pipeline made, and for a change made with an API token."
+          },
+          "evidence": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DetectionEventEvidence"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the monitor saw. Set on a detection; null on an `inactive` event, on an event a change to the monitor caused, and on an older event whose evidence Trunk cannot read."
           }
         },
         "required": [
@@ -4994,7 +5005,8 @@
           "monitorKey",
           "sha",
           "actions",
-          "actor"
+          "actor",
+          "evidence"
         ]
       },
       "MonitorType": {
@@ -5103,6 +5115,414 @@
         },
         "required": ["userId", "displayName"],
         "description": "The person whose change to the monitor caused the event."
+      },
+      "DetectionEventEvidence": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/DetectionEventPassOnRetryEvidence"
+          },
+          {
+            "$ref": "#/components/schemas/DetectionEventFailureRateEvidence"
+          },
+          {
+            "$ref": "#/components/schemas/DetectionEventFailureCountEvidence"
+          },
+          {
+            "$ref": "#/components/schemas/DetectionEventSkippedTestEvidence"
+          },
+          {
+            "$ref": "#/components/schemas/DetectionEventSlowTestEvidence"
+          },
+          {
+            "$ref": "#/components/schemas/DetectionEventTimeoutInflationEvidence"
+          },
+          {
+            "$ref": "#/components/schemas/DetectionEventNewTestEvidence"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type",
+          "mapping": {
+            "passOnRetry": "#/components/schemas/DetectionEventPassOnRetryEvidence",
+            "failureRate": "#/components/schemas/DetectionEventFailureRateEvidence",
+            "failureCount": "#/components/schemas/DetectionEventFailureCountEvidence",
+            "skippedTest": "#/components/schemas/DetectionEventSkippedTestEvidence",
+            "slowTest": "#/components/schemas/DetectionEventSlowTestEvidence",
+            "timeoutInflation": "#/components/schemas/DetectionEventTimeoutInflationEvidence",
+            "newTest": "#/components/schemas/DetectionEventNewTestEvidence"
+          }
+        },
+        "description": "What the monitor saw when it detected the condition. `type` is the event's `monitorType`."
+      },
+      "DetectionEventPassOnRetryEvidence": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["passOnRetry"]
+          },
+          "commitCount": {
+            "type": ["integer", "null"],
+            "description": "Commits on which the test both failed and passed. Can exceed the commits `runs` covers, which is capped. Null on events recorded before Trunk kept the count.",
+            "example": 3
+          },
+          "runs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DetectionEventEvidenceRun"
+            },
+            "maxItems": 100,
+            "description": "For each commit, the failed run and the passing retry, at most 100 runs."
+          }
+        },
+        "required": ["type", "commitCount", "runs"],
+        "description": "The test failed and then passed on the same commit."
+      },
+      "DetectionEventEvidenceRun": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The run's id. Look it up with `GET /tests/{testId}/test-runs?ids=`.",
+            "example": "1f9ddce9-b5f5-5676-8eef-770e11cf761f"
+          },
+          "conclusion": {
+            "$ref": "#/components/schemas/Conclusion"
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-06-02T09:58:12.000Z"
+          },
+          "sha": {
+            "type": ["string", "null"],
+            "example": "9c58bf40e5c1a2b3d4e5f60718293a4b5c6d7e8f"
+          }
+        },
+        "required": ["id", "conclusion", "startedAt", "sha"],
+        "description": "A run the monitor cited as evidence."
+      },
+      "DetectionEventFailureRateEvidence": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["failureRate"]
+          },
+          "branches": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 400,
+            "description": "The branches the test ran on in the window, under the monitor's branch filter. At most 400; past that, long-lived branches (`main`, `master`, `develop`, `release`, `release/*`) are kept first, then merge-queue branches.",
+            "example": ["main", "trunk-merge/pr-4901"]
+          },
+          "windowStart": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Start of the window of runs the monitor judged.",
+            "example": "2026-06-01T10:00:00.000Z"
+          },
+          "windowEnd": {
+            "type": "string",
+            "format": "date-time",
+            "description": "End of the window of runs the monitor judged.",
+            "example": "2026-06-02T10:00:00.000Z"
+          },
+          "sampleSize": {
+            "type": "integer",
+            "example": 40
+          },
+          "failureRate": {
+            "type": "number",
+            "description": "Failures over the sample, from 0 to 1.",
+            "example": 0.25
+          },
+          "failureCount": {
+            "type": "integer",
+            "example": 10
+          },
+          "successCount": {
+            "type": "integer",
+            "example": 30
+          }
+        },
+        "required": [
+          "type",
+          "branches",
+          "windowStart",
+          "windowEnd",
+          "sampleSize",
+          "failureRate",
+          "failureCount",
+          "successCount"
+        ],
+        "description": "The test's failure rate in the window. The runs it counted are the test's runs in the window on `branches`."
+      },
+      "DetectionEventFailureCountEvidence": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["failureCount"]
+          },
+          "branches": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 400,
+            "description": "The branches the test ran on in the window, under the monitor's branch filter. At most 400; past that, long-lived branches (`main`, `master`, `develop`, `release`, `release/*`) are kept first, then merge-queue branches.",
+            "example": ["main", "trunk-merge/pr-4901"]
+          },
+          "windowStart": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Start of the window of runs the monitor judged.",
+            "example": "2026-06-01T10:00:00.000Z"
+          },
+          "windowEnd": {
+            "type": "string",
+            "format": "date-time",
+            "description": "End of the window of runs the monitor judged.",
+            "example": "2026-06-02T10:00:00.000Z"
+          },
+          "failureCount": {
+            "type": "integer",
+            "example": 3
+          },
+          "successCount": {
+            "type": ["integer", "null"],
+            "description": "Null on events recorded before Trunk kept the count.",
+            "example": 12
+          },
+          "latestFailureRunId": {
+            "type": "string",
+            "description": "The newest failed run in the window. Look it up with `GET /tests/{testId}/test-runs?ids=`.",
+            "example": "1f9ddce9-b5f5-5676-8eef-770e11cf761f"
+          }
+        },
+        "required": [
+          "type",
+          "branches",
+          "windowStart",
+          "windowEnd",
+          "failureCount",
+          "successCount",
+          "latestFailureRunId"
+        ],
+        "description": "The test's failures in the window. The runs it counted are the test's runs in the window on `branches`."
+      },
+      "DetectionEventSkippedTestEvidence": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["skippedTest"]
+          },
+          "branches": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 400,
+            "description": "The branches the test ran on in the window, under the monitor's branch filter. At most 400; past that, long-lived branches (`main`, `master`, `develop`, `release`, `release/*`) are kept first, then merge-queue branches.",
+            "example": ["main", "trunk-merge/pr-4901"]
+          },
+          "windowStart": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Start of the window of runs the monitor judged.",
+            "example": "2026-06-01T10:00:00.000Z"
+          },
+          "windowEnd": {
+            "type": "string",
+            "format": "date-time",
+            "description": "End of the window of runs the monitor judged.",
+            "example": "2026-06-02T10:00:00.000Z"
+          },
+          "skippedCount": {
+            "type": "integer",
+            "example": 5
+          },
+          "latestSkippedRunId": {
+            "type": "string",
+            "description": "The newest skipped run in the window. Look it up with `GET /tests/{testId}/test-runs?ids=`.",
+            "example": "1f9ddce9-b5f5-5676-8eef-770e11cf761f"
+          }
+        },
+        "required": [
+          "type",
+          "branches",
+          "windowStart",
+          "windowEnd",
+          "skippedCount",
+          "latestSkippedRunId"
+        ],
+        "description": "The test's skipped runs in the window."
+      },
+      "DetectionEventSlowTestEvidence": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["slowTest"]
+          },
+          "branches": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 400,
+            "description": "The branches the test ran on in the window, under the monitor's branch filter. At most 400; past that, long-lived branches (`main`, `master`, `develop`, `release`, `release/*`) are kept first, then merge-queue branches.",
+            "example": ["main", "trunk-merge/pr-4901"]
+          },
+          "windowStart": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Start of the window of runs the monitor judged.",
+            "example": "2026-06-01T10:00:00.000Z"
+          },
+          "windowEnd": {
+            "type": "string",
+            "format": "date-time",
+            "description": "End of the window of runs the monitor judged.",
+            "example": "2026-06-02T10:00:00.000Z"
+          },
+          "sampleSize": {
+            "type": "integer",
+            "example": 40
+          },
+          "durationMs": {
+            "type": "number",
+            "description": "The test's duration at `percentile`.",
+            "example": 61000
+          },
+          "percentile": {
+            "type": "number",
+            "description": "From 0 to 1.",
+            "example": 0.95
+          },
+          "latestRunId": {
+            "type": "string",
+            "description": "The newest run in the window. Look it up with `GET /tests/{testId}/test-runs?ids=`.",
+            "example": "1f9ddce9-b5f5-5676-8eef-770e11cf761f"
+          }
+        },
+        "required": [
+          "type",
+          "branches",
+          "windowStart",
+          "windowEnd",
+          "sampleSize",
+          "durationMs",
+          "percentile",
+          "latestRunId"
+        ],
+        "description": "The test's duration in the window."
+      },
+      "DetectionEventTimeoutInflationEvidence": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["timeoutInflation"]
+          },
+          "branches": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 400,
+            "description": "The branches the test ran on in the window, under the monitor's branch filter. At most 400; past that, long-lived branches (`main`, `master`, `develop`, `release`, `release/*`) are kept first, then merge-queue branches.",
+            "example": ["main", "trunk-merge/pr-4901"]
+          },
+          "windowStart": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Start of the window of runs the monitor judged.",
+            "example": "2026-06-01T10:00:00.000Z"
+          },
+          "windowEnd": {
+            "type": "string",
+            "format": "date-time",
+            "description": "End of the window of runs the monitor judged.",
+            "example": "2026-06-02T10:00:00.000Z"
+          },
+          "passDurationMs": {
+            "type": "number",
+            "description": "Passing runs' duration at `passPercentile`.",
+            "example": 2000
+          },
+          "failDurationMs": {
+            "type": "number",
+            "description": "Failed runs' duration at `failPercentile`.",
+            "example": 60000
+          },
+          "ratio": {
+            "type": "number",
+            "description": "`failDurationMs` over `passDurationMs`.",
+            "example": 30
+          },
+          "wastedMsEstimate": {
+            "type": "number",
+            "example": 580000
+          },
+          "passSampleSize": {
+            "type": "integer",
+            "example": 30
+          },
+          "failSampleSize": {
+            "type": "integer",
+            "example": 10
+          },
+          "passPercentile": {
+            "type": "number",
+            "example": 0.5
+          },
+          "failPercentile": {
+            "type": "number",
+            "example": 0.5
+          },
+          "latestFailureRunId": {
+            "type": "string",
+            "description": "The newest failed run in the window. Look it up with `GET /tests/{testId}/test-runs?ids=`.",
+            "example": "1f9ddce9-b5f5-5676-8eef-770e11cf761f"
+          }
+        },
+        "required": [
+          "type",
+          "branches",
+          "windowStart",
+          "windowEnd",
+          "passDurationMs",
+          "failDurationMs",
+          "ratio",
+          "wastedMsEstimate",
+          "passSampleSize",
+          "failSampleSize",
+          "passPercentile",
+          "failPercentile",
+          "latestFailureRunId"
+        ],
+        "description": "The test's failed runs took much longer than its passing runs."
+      },
+      "DetectionEventNewTestEvidence": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["newTest"]
+          },
+          "firstSeenAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-06-02T09:58:12.000Z"
+          }
+        },
+        "required": ["type", "firstSeenAt"],
+        "description": "When Trunk first saw the test."
       },
       "TestLabels": {
         "type": "object",
@@ -16452,7 +16872,7 @@
         "operationId": "tests.listTestRuns",
         "tags": ["tests"],
         "summary": "List a test's runs",
-        "description": "Returns the individual runs recorded for a test, newest first, each with the branch, commit and CI job it came from.\n\n`branches` takes shell-style globs, where `*` matches any run of characters and `?` exactly one (`main,release-?.*`); `pullRequestOnly=true` selects pull-request runs instead. They are alternatives, so sending both is a `400` rather than a silent intersection.\n\n`startedAfter` and `startedBefore` bound when the run started, as your CI reported it.",
+        "description": "Returns the individual runs recorded for a test, newest first, each with the branch, commit and CI job it came from.\n\n`branches` takes shell-style globs, where `*` matches any run of characters and `?` exactly one (`main,release-?.*`); `pullRequestOnly=true` selects pull-request runs instead. They are alternatives, so sending both is a `400` rather than a silent intersection.\n\n`startedAfter` and `startedBefore` bound when the run started, as your CI reported it.\n\n`ids` looks runs up by id, such as the runs a detection event's `evidence` cites. An id that is not one of this test's runs is left out of the page.",
         "parameters": [
           {
             "schema": {
@@ -16548,6 +16968,18 @@
             "required": false,
             "description": "Only runs recorded while the test was in this quarantine state.",
             "name": "quarantineState",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Comma-separated run ids, at most 100. Only these runs.",
+              "example": "1f9ddce9-b5f5-5676-8eef-770e11cf761f,2a8eedf0-c6a6-4787-9ff0-881f22d0872a"
+            },
+            "required": false,
+            "description": "Comma-separated run ids, at most 100. Only these runs.",
+            "name": "ids",
             "in": "query"
           },
           {
@@ -16717,7 +17149,7 @@
         "operationId": "detectionEvents.list",
         "tags": ["detectionEvents"],
         "summary": "List detection events",
-        "description": "Lists each verdict a monitor recorded on a test: `active` when it detected the condition it watches for, `inactive` when the test recovered or the monitor was disabled or deleted. An `active` event whose `deactivationReason` is `classifyActionChanged` records a change to the monitor's classify action, not a detection. By default it reads every test collection in your organization; pass `testCollectionId` to narrow to one.\n\nThe window is `detectedAfter` to `detectedBefore`, at most 30 days. `detectedBefore` defaults to now and `detectedAfter` to 30 days before it. A wider window is a `400 OUT_OF_RANGE`.\n\nAn unknown `monitorId` or `testId` returns an empty page. The 'flag as flaky' mark is not listed here: see a test's status history.",
+        "description": "Lists each verdict a monitor recorded on a test: `active` when it detected the condition it watches for, `inactive` when the test recovered or the monitor was disabled or deleted. An `active` event whose `deactivationReason` is `classifyActionChanged` records a change to the monitor's classify action, not a detection. By default it reads every test collection in your organization; pass `testCollectionId` to narrow to one.\n\nThe window is `detectedAfter` to `detectedBefore`, at most 30 days. `detectedBefore` defaults to now and `detectedAfter` to 30 days before it. A wider window is a `400 OUT_OF_RANGE`.\n\nA detection carries the monitor's `evidence`: the runs it cited, or the window and branches it judged. Run ids in it are the ids `GET /tests/{testId}/test-runs` returns: its `ids` filter looks those runs up, with their CI job links, and its `startedAfter`, `startedBefore` and `branches` filters select the runs in a window.\n\nAn unknown `monitorId` or `testId` returns an empty page. The 'flag as flaky' mark is not listed here: see a test's status history.",
         "parameters": [
           {
             "schema": {
