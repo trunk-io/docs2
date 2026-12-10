@@ -27,6 +27,10 @@
     {
       "name": "dynamicCi",
       "x-group": "Dynamic CI"
+    },
+    {
+      "name": "ci",
+      "x-group": "CI results"
     }
   ],
   "components": {
@@ -645,6 +649,215 @@
         },
         "required": ["scope", "jobId"],
         "additionalProperties": false
+      },
+      "ReportCiResultsResult": {
+        "type": "object",
+        "properties": {
+          "postId": {
+            "type": ["string", "null"],
+            "description": "Null when no result was accepted, so nothing was stored.",
+            "example": "5e6f7a8b-0000-4000-8000-000000000005"
+          },
+          "commitSha": {
+            "type": "string",
+            "example": "9f2c1b7c2b4c9d1e0a3f5b6c7d8e9f0a1b2c3d4e"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CiResultJobResult"
+            },
+            "maxItems": 200,
+            "description": "One per entry of `results`, in the same order."
+          }
+        },
+        "required": ["postId", "commitSha", "results"]
+      },
+      "CiResultJobResult": {
+        "type": "object",
+        "properties": {
+          "job": {
+            "type": "string",
+            "example": "unit-tests"
+          },
+          "workflow": {
+            "type": ["string", "null"],
+            "description": "The `workflow` the request sent, or null.",
+            "example": ".github/workflows/ci.yaml"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/CiResultOutcome"
+          },
+          "status": {
+            "$ref": "#/components/schemas/CiResultStatus"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CiResultRejection"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why the result was rejected. Null when accepted."
+          },
+          "warning": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CiResultWarning"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set on an accepted result that Dynamic CI will not use."
+          },
+          "workflowPath": {
+            "type": ["string", "null"],
+            "description": "The matched job's workflow file. Null when rejected.",
+            "example": ".github/workflows/ci.yaml"
+          },
+          "jobKey": {
+            "type": ["string", "null"],
+            "description": "The matched job's key. Null when rejected.",
+            "example": "unit-tests"
+          },
+          "candidates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CiResultCandidate"
+            },
+            "maxItems": 50,
+            "description": "The jobs the name matched, for `ambiguousJob`; at most 50."
+          }
+        },
+        "required": [
+          "job",
+          "workflow",
+          "outcome",
+          "status",
+          "reason",
+          "warning",
+          "workflowPath",
+          "jobKey",
+          "candidates"
+        ]
+      },
+      "CiResultOutcome": {
+        "type": "string",
+        "enum": ["passed", "failed"],
+        "description": "`passed`: the job passed on this commit's code. `failed`: it failed. Dynamic CI uses only `passed`.",
+        "example": "passed"
+      },
+      "CiResultStatus": {
+        "type": "string",
+        "enum": ["accepted", "rejected"],
+        "description": "`accepted`: the result is stored. `rejected`: it is not; `reason` says why.",
+        "example": "accepted"
+      },
+      "CiResultRejection": {
+        "type": "string",
+        "enum": ["unknownJob", "ambiguousJob", "duplicateJob"],
+        "description": "`unknownJob`: no job in the repository has this name. `ambiguousJob`: more than one job has it; send `workflow`. `duplicateJob`: an earlier entry in this call names the same job, so this one is not stored.",
+        "example": "unknownJob"
+      },
+      "CiResultWarning": {
+        "type": "string",
+        "enum": ["alwaysRunRule"],
+        "description": "`alwaysRunRule`: the job is set to Always run, so Dynamic CI runs it whatever the result says.",
+        "example": "alwaysRunRule"
+      },
+      "CiResultCandidate": {
+        "type": "object",
+        "properties": {
+          "workflowPath": {
+            "type": ["string", "null"],
+            "example": ".github/workflows/ci.yaml"
+          },
+          "workflowName": {
+            "type": "string",
+            "example": "CI"
+          },
+          "jobKey": {
+            "type": "string",
+            "example": "unit-tests"
+          },
+          "jobName": {
+            "type": "string",
+            "example": "Unit tests"
+          }
+        },
+        "required": ["workflowPath", "workflowName", "jobKey", "jobName"]
+      },
+      "ReportCiResultsRequest": {
+        "type": "object",
+        "properties": {
+          "repo": {
+            "$ref": "#/components/schemas/PlanRepo"
+          },
+          "commitSha": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{40}$",
+            "description": "The commit the results are for: `git rev-parse HEAD` immediately before `git push`.",
+            "example": "9f2c1b7c2b4c9d1e0a3f5b6c7d8e9f0a1b2c3d4e"
+          },
+          "treeSha": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{40}$",
+            "description": "The commit's tree: `git rev-parse HEAD^{tree}`.",
+            "example": "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
+          },
+          "branch": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The branch the agent pushes. Recorded, not matched.",
+            "example": "agent/fix-flaky-login"
+          },
+          "prNumber": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "description": "The pull request, when one is open. Recorded, not matched.",
+            "example": 4213
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CiResultRequestJob"
+            },
+            "minItems": 1,
+            "maxItems": 200,
+            "description": "At most one entry for each job."
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 2000,
+            "description": "What was run, for example the command. Shown with the job decision.",
+            "example": "pnpm test --filter web"
+          }
+        },
+        "required": ["repo", "commitSha", "treeSha", "results"]
+      },
+      "CiResultRequestJob": {
+        "type": "object",
+        "properties": {
+          "job": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The job's key under `jobs:`, or its name as the Dynamic CI pages show it. `dynamicCi.listPrJobs` lists both.",
+            "example": "unit-tests"
+          },
+          "workflow": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The workflow file path or the workflow name. Send it when two workflows have a job with the same name.",
+            "example": ".github/workflows/ci.yaml"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/CiResultOutcome"
+          }
+        },
+        "required": ["job", "outcome"]
       },
       "PathsFilterWithJobsList": {
         "type": "object",
@@ -1394,9 +1607,10 @@
           "runBeforeQueueRerun",
           "draftPrGate",
           "reviewApprovalGate",
-          "forceLabel"
+          "forceLabel",
+          "agentResult"
         ],
-        "description": "Which part of Dynamic CI made the decision. `agent`: the agent decided from its signals. `pathsFilter`: no changed file matched the job's paths filter, so Dynamic CI skipped the job. `draftPullRequest`: the pull request is a draft, so Dynamic CI skipped the job. `alwaysRun` and `alwaysSkip`: the job's policy. `forceOverride`: a person forced the job to run. `requiredNoMergeQueue`: the job is required and the repository has no merge queue, so Dynamic CI ran the job. `runBeforeQueue`: the job must run before the pull request enters the merge queue, so Dynamic CI ran the job. `runBeforeQueueRerun`: a job in a run that Trunk started before the merge queue. `draftPrGate`: the pull request is a draft and the Draft PR gate is on, so Dynamic CI skipped the job. `reviewApprovalGate`: the pull request has no approval yet (from a listed reviewer, when the gate is set to Listed reviewers) and the Review approval gate is on, so Dynamic CI skipped the job. `forceLabel`: the pull request carries a label set to make the job run. `model` is a deprecated name for `agent`, accepted in the `decidedBy` filter.",
+        "description": "Which part of Dynamic CI made the decision. `agent`: the agent decided from its signals. `pathsFilter`: no changed file matched the job's paths filter, so Dynamic CI skipped the job. `draftPullRequest`: the pull request is a draft, so Dynamic CI skipped the job. `alwaysRun` and `alwaysSkip`: the job's policy. `forceOverride`: a person forced the job to run. `requiredNoMergeQueue`: the job is required and the repository has no merge queue, so Dynamic CI ran the job. `runBeforeQueue`: the job must run before the pull request enters the merge queue, so Dynamic CI ran the job. `runBeforeQueueRerun`: a job in a run that Trunk started before the merge queue. `draftPrGate`: the pull request is a draft and the Draft PR gate is on, so Dynamic CI skipped the job. `reviewApprovalGate`: the pull request has no approval yet (from a listed reviewer, when the gate is set to Listed reviewers) and the Review approval gate is on, so Dynamic CI skipped the job. `forceLabel`: the pull request carries a label set to make the job run. `agentResult`: an agent posted a passed result for the job on this commit (`ci.reportResults`), so Dynamic CI skipped the job; its `decisionKind` is `agent`. `model` is a deprecated name for `agent`, accepted in the `decidedBy` filter.",
         "example": "agent"
       },
       "DecisionKind": {
@@ -2158,6 +2372,180 @@
                       "error": {
                         "code": "CI_SCOPE_NOT_FOUND",
                         "message": "A workflow or job in the request does not belong to this repository"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`RATE_LIMIT_EXCEEDED`. Trunk's edge answers this, and does not yet wrap it in the error envelope or send `Retry-After`: treat any `429` as rate limiting, whatever its body, and retry with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "RATE_LIMIT_EXCEEDED": {
+                    "summary": "RATE_LIMIT_EXCEEDED",
+                    "value": {
+                      "error": {
+                        "code": "RATE_LIMIT_EXCEEDED",
+                        "message": "Rate limit exceeded; retry with backoff"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`INTERNAL_ERROR`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "INTERNAL_ERROR": {
+                    "summary": "INTERNAL_ERROR",
+                    "value": {
+                      "error": {
+                        "code": "INTERNAL_ERROR",
+                        "message": "An unexpected error occurred"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2beta/ci/results": {
+      "put": {
+        "operationId": "ci.reportResults",
+        "tags": ["ci"],
+        "summary": "Post CI results for a commit",
+        "description": "Requires the **Generate Dynamic CI plans** permission.\n\nPost the result of each CI job you ran for a commit, immediately before `git push`. Trunk stores each result with its commit, its tree, the job, and who posted it. Trunk does not check a result.\n\nDynamic CI skips a job on a pull request when the newest result for that job on the pull request's head commit is `passed`, except a job set to Always run and a job the merge queue runs. A result for another commit is not used, so post again after a new commit, an amend or a rebase. A newer result for the same commit and job replaces the older one. A job that started before the result arrived continues.\n\nEach job is answered on its own: a job that does not match is `rejected` with a reason, and the other results are still stored.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportCiResultsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "What Trunk stored for each job",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportCiResultsResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`VALIDATION_FAILED` | `CI_HOST_UNSUPPORTED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "VALIDATION_FAILED": {
+                    "summary": "VALIDATION_FAILED",
+                    "value": {
+                      "error": {
+                        "code": "VALIDATION_FAILED",
+                        "message": "Invalid input: expected string, received undefined"
+                      }
+                    }
+                  },
+                  "CI_HOST_UNSUPPORTED": {
+                    "summary": "CI_HOST_UNSUPPORTED",
+                    "value": {
+                      "error": {
+                        "code": "CI_HOST_UNSUPPORTED",
+                        "message": "Dynamic CI does not support the repository host gitlab.example.com"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`AUTHENTICATION_REQUIRED` | `INVALID_TOKEN`. A malformed, expired, or deleted credential. Trunk's edge usually answers this before the request reaches the API, with a body that is not this envelope (`{\"error\": \"unauthorized: invalid api key\"}` for a bad API key, or plain text for a bad `x-trunk-token`), so branch on the status. A request with no credential at all gets `403` from the edge.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "AUTHENTICATION_REQUIRED": {
+                    "summary": "AUTHENTICATION_REQUIRED",
+                    "value": {
+                      "error": {
+                        "code": "AUTHENTICATION_REQUIRED",
+                        "message": "No credential was supplied"
+                      }
+                    }
+                  },
+                  "INVALID_TOKEN": {
+                    "summary": "INVALID_TOKEN",
+                    "value": {
+                      "error": {
+                        "code": "INVALID_TOKEN",
+                        "message": "The supplied token failed verification"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`INSUFFICIENT_PERMISSIONS`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "INSUFFICIENT_PERMISSIONS": {
+                    "summary": "INSUFFICIENT_PERMISSIONS",
+                    "value": {
+                      "error": {
+                        "code": "INSUFFICIENT_PERMISSIONS",
+                        "message": "The supplied credential is missing the required permission"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`REPOSITORY_NOT_FOUND`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "REPOSITORY_NOT_FOUND": {
+                    "summary": "REPOSITORY_NOT_FOUND",
+                    "value": {
+                      "error": {
+                        "code": "REPOSITORY_NOT_FOUND",
+                        "message": "Repository not found"
                       }
                     }
                   }
