@@ -1,0 +1,17 @@
+---
+title: "Dynamic CI: Pushes to long-lived branches with an open pull request"
+description: "A push to an unprotected branch with an open pull request is now decided as that pull request, and protected branches are left out."
+date: 2026-12-10
+category: Dynamic CI
+type: update
+---
+
+**Dynamic CI now decides a push to a long-lived branch as the branch's open pull request.** For example, a push to `develop` while a pull request from `develop` into `main` is open.
+
+### Updates
+
+- **Pushes use the branch's open pull request.** A push to an unprotected branch with an open pull request gets the same decision as that pull request.
+- **Protected branches are left out.** A push to a protected branch is not decided as a pull request.
+- **Busy branches no longer count as stacks.** When a branch has more than 5 open pull requests on top of it, the **Where the pull request sits** signal stays out of the decision.
+
+If this skips a job you need in a post-merge workflow, don't run the filter in that workflow, or set `ignore-signals: mid-pr-stack` there. See [Troubleshooting](/dynamic-ci/guides/troubleshooting#a-job-was-skipped-and-should-have-run).
