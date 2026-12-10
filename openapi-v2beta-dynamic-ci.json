@@ -1488,7 +1488,7 @@
           },
           "falseSkip": {
             "type": "boolean",
-            "description": "Trunk found the skip wrong: the job failed in its own run, or a merge-queue run that included the skip failed. Only a served or Learning skip that the agent decided can be a false skip, never a skip that a rule decided. It can become true hours after the decision. `falseSkipState` says whether it counts.",
+            "description": "Trunk found the skip wrong: the job failed in its own run, a merge-queue run that included the skip failed, or the job failed in a later run of the same pull-request commit. Only a served or Learning skip that the agent decided can be a false skip, never a skip that a rule decided. It can become true hours after the decision. `falseSkipState` says whether it counts.",
             "example": false
           },
           "falseSkipState": {
@@ -3219,12 +3219,12 @@
           {
             "schema": {
               "type": "string",
-              "enum": ["sameRun", "mergeQueueAfterPr"],
-              "description": "Keeps the false skips found in their own run, or by a merge-queue run after the pull request skipped the job.",
+              "enum": ["sameRun", "mergeQueueAfterPr", "laterRunOnPr"],
+              "description": "Keeps the false skips found in their own run, by a merge-queue run after the pull request skipped the job, or by a later run of the same pull-request commit that Dynamic CI made no decision for.",
               "example": "sameRun"
             },
             "required": false,
-            "description": "Keeps the false skips found in their own run, or by a merge-queue run after the pull request skipped the job.",
+            "description": "Keeps the false skips found in their own run, by a merge-queue run after the pull request skipped the job, or by a later run of the same pull-request commit that Dynamic CI made no decision for.",
             "name": "falseSkipKind",
             "in": "query"
           },
