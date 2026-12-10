@@ -1,0 +1,19 @@
+---
+title: "Dynamic CI: Post CI results from your agent (beta API)"
+description: "A coding agent can post the jobs it already ran on a commit, and Dynamic CI skips those jobs once the commit is pushed."
+date: 2026-12-10
+category: Dynamic CI
+type: new-feature
+---
+
+**A coding agent that already ran a job locally can now tell Dynamic CI, so the job doesn't run again in CI.** The endpoint is in the beta API and can change without notice.
+
+### New features
+
+- **Post CI results for a commit.** Just before `git push`, send each job's result, `passed` or `failed`, with the commit and tree SHAs to [Post CI results for a commit](/api/beta/dynamic-ci/ci/post-ci-results-for-a-commit). It needs an API key with the **Generate Dynamic CI plans** permission.
+- **Skips what already passed.** When the newest result for a job on a pull request's head commit is `passed`, Dynamic CI skips that job. Jobs set to Always run and jobs the merge queue runs still run. A new commit, an amend or a rebase needs a new post.
+- **Per-job answers.** Trunk accepts or rejects each job on its own, with a reason for each rejection. The other results are still stored.
+
+### Updates
+
+- **Decisions API.** A job skipped this way has `decidedBy` set to `agentResult` and `decisionKind` set to `agent` in the [Decisions endpoint](/api/beta/dynamic-ci/dynamicci/list-dynamic-cis-decisions). Any `note` you post, such as the command you ran, is shown with the decision.
