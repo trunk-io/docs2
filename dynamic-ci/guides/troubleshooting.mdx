@@ -56,6 +56,11 @@ instructions in the output. The code in brackets at the end names the case:
   queue, or Force Run the job. See
   [Gating signals](/dynamic-ci/configuration/gating-signals).
 - **The agent skipped it.** See [Reduce false skips](/dynamic-ci/guides/reduce-false-skips).
+- **It ran on a push to a long-lived branch.** A push to a branch with an open
+  pull request, such as `develop` with a pull request into `main`, is decided
+  as that pull request unless the branch is protected. Do not run the filter
+  in a post-merge workflow on such a branch, or set
+  `ignore-signals: mid-pr-stack` there.
 
 ## A job is missing from Configuration → Jobs
 
