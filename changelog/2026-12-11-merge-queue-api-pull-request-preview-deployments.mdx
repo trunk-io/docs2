@@ -1,0 +1,16 @@
+---
+title: "Merge Queue: Preview deployments on a pull request in the v2 API"
+description: "Get a pull request now returns the head commit's preview deployments on GitHub, with their state and the links to open them."
+date: 2026-12-11
+category: Merge Queue
+type: update
+---
+
+**You can now find a pull request's preview links in the v2 API.**
+
+### Updates
+
+- **Preview deployments.** [Get a pull request](/api/pullrequests/get-a-pull-request) returns `deployments`, the head commit's preview deployments on GitHub from hosts such as Mintlify, Vercel or Netlify. Each one gives its environment, creator, state and the link to open. Production environments and inactive deployments are left out.
+- **Faster refresh while deploying.** While a deployment has not finished, the response asks you to read it again within 15 seconds.
+
+Deployments are recorded only where the Trunk Runners GitHub App is installed. GitLab merge requests return an empty list.
