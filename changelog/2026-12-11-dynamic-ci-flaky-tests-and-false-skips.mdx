@@ -1,0 +1,16 @@
+---
+title: "Dynamic CI: Fix or quarantine flaky tests to reduce false skips"
+description: "Dynamic CI now points you to Flaky Tests when a job's false skips come from flaky tests."
+date: 2026-12-11
+category: Dynamic CI
+type: update
+---
+
+**Dynamic CI now suggests fixing or quarantining flaky tests to lower a job's false skip rate.**
+
+### Updates
+
+- **Flaky tests cause false skips.** A skipped job that later fails only on a flaky test still counts as a false skip. Fixing or quarantining that test lowers the false skip rate without giving up skips.
+- **Find and quarantine them with Flaky Tests.** Use [Flaky Tests monitors](/flaky-tests/detection) to find the flaky tests in jobs with false skips, then fix them or [quarantine](/flaky-tests/quarantining) them. A quarantined test no longer fails the job.
+
+See [Reduce false skips](/dynamic-ci/guides/reduce-false-skips#fix-or-quarantine-flaky-tests).
