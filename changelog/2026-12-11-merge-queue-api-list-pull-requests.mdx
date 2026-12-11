@@ -1,0 +1,21 @@
+---
+title: "Merge Queue: List your organization's pull requests in the v2 API"
+description: "List every open pull request across your repositories, plus those closed or merged in the last 14 days, filtered by repository, state or author."
+date: 2026-12-11
+category: Merge Queue
+type: new-feature
+---
+
+**You can now list your organization's pull requests through the v2 API.**
+
+### New features
+
+- **List pull requests.** Call [List pull requests](/api/pullrequests/list-pull-requests) with no `number` or `branch` to get every open pull request across your repositories, plus those closed or merged in the last 14 days. The most recently updated come first.
+- **Filters.** Narrow the list by `repositoryId`, `state` (`open`, `closed` or `merged`) and `author`. Use `author=me` for your own GitHub pull requests.
+
+### Updates
+
+- **Draft and last update.** Each pull request now includes `draft` and `updatedAt`.
+- **CI on open rows.** Open pull requests in the list include their head commit's CI status when Trunk can read it in time.
+
+Looking up pull requests by `number` or `branch` works as before.
