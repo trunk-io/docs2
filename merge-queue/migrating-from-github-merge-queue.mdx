@@ -1,6 +1,7 @@
 ---
 title: "Migrate from GitHub Merge Queue"
 og:title: "Migrate from GitHub to Trunk Merge Queue"
+og:description: "Switch from GitHub Merge Queue to Trunk Merge Queue: run both queues on one branch, merge a tracer pull request through Trunk, then switch over."
 ---
 To move from [GitHub Merge Queue](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/incorporating-changes-from-a-pull-request/merging-a-pull-request-with-a-merge-queue) to Trunk Merge Queue, you run the two queues side by side for a short time. During that time, you merge one test pull request (a **tracer**) through Trunk. When the tracer merges, you know that Trunk has the permissions it needs, and you can switch over.
 
