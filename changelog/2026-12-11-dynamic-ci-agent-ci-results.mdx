@@ -1,0 +1,21 @@
+---
+title: "Dynamic CI: Skip jobs an agent already ran"
+description: "Post the CI results an agent ran for a commit, and Dynamic CI skips the jobs that passed. Plus wider false skip detection and Issues on the Health page."
+date: 2026-12-11
+category: Dynamic CI
+type: new-feature
+---
+
+**Dynamic CI can now skip a job your agent already ran and passed on the same commit.**
+
+### New features
+
+- **Post CI results for a commit.** Before `git push`, have your agent [post the result of each job it ran](/api/beta/dynamic-ci/ci/post-ci-results-for-a-commit). When the newest result for a job on the pull request's head commit is `passed`, Dynamic CI skips that job. A job set to Always run, and a job the merge queue runs, still run. Results apply to one commit only, so post again after a new commit, an amend or a rebase.
+- **Agent results in decisions.** A job skipped this way shows `agentResult` as its decider in [Dynamic CI's decisions](/api/beta/dynamic-ci/dynamicci/list-dynamic-cis-decisions).
+
+### Updates
+
+- **More false skips caught.** Dynamic CI now also marks a skip false when the job fails in a later run of the same pull request commit. Filter for these with `laterRunOnPr` in the decisions API.
+- **Issues moved to the Health page.** Dynamic CI's Issues, such as a wrongly wired gate or Direct Merge Mode on, now appear on the [Health](https://app.trunk.io/dynamic-ci/health#issues) page.
+
+See [Troubleshooting](/dynamic-ci/guides/troubleshooting) and [Gating signals](/dynamic-ci/configuration/gating-signals).
