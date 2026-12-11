@@ -81,6 +81,14 @@ web app, and set the largest count for each source. A job runs when a count
 is above its limit. To set limits for one job only, [ask us](https://slack.trunk.io).
 Impacts are used on pull requests only.
 
+## Fix or quarantine flaky tests
+
+Flaky tests can cause false skips: a skipped job that later fails only on a
+flaky test still counts as a false skip. Use [Flaky Tests monitors](/flaky-tests/detection)
+to find the flaky tests in jobs with false skips, then fix them or
+[quarantine](/flaky-tests/quarantining) them. A quarantined test no longer
+fails the job.
+
 ## Run the job every time
 
 If a job must never be skipped on a pull request, set its pull request
