@@ -274,7 +274,7 @@ To verify and fix:
 **Verify your Classic configuration.** Before submitting your first PR to the queue, confirm:
 
 - The `trunk-io` GitHub App is in the list of allowed actors for push restrictions on your protected branch.
-- No Classic branch protection rule on this repository uses a wildcard pattern that matches `trunk-temp/**/*` or `trunk-merge/**/*` (i.e, **/**/\*)— or, if one does, the `trunk-io` bot is on its bypass list.
+- No Classic branch protection rule on this repository uses a wildcard pattern that matches `trunk-temp/**/*` or `trunk-merge/**/*` (i.e., **/**/\*)— or, if one does, the `trunk-io` bot is on its bypass list.
 - Every Branch ruleset visible at the organization level and on this repository either does not match `trunk-temp/**/*`/`trunk-merge/**/*`, or explicitly excludes both patterns. (Push rulesets do not need this exemption — see [Exempt Trunk's temporary branches from other rulesets](#exempt-trunk-temporary-branches).)
 - (If using [Trunk Sudo](/setup-and-administration/trunk-sudo-app)) Trunk Sudo is configured per the Trunk Sudo page.
 
