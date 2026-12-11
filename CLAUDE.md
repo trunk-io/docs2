@@ -175,6 +175,17 @@ tab is hidden, is still indexed. With that setting, a page stays out of search
 only if its frontmatter says `noindex: true`, so give every `hidden: true` page
 `noindex: true` as well.
 
+## Descriptions without a subtitle
+
+- Frontmatter `description` is both the subtitle under the title and the
+  page's `<meta name="description">`; Mintlify has no way to set one without
+  the other.
+- To keep a page's social preview text with no subtitle, leave out
+  `description` and set `og:description`. Frontmatter can only override meta
+  tags `docs.json` declares, which is why `seo.metatags` declares
+  `og:description` as `""`; without it the key is silently dropped. It also
+  fills `twitter:description`. The page still has no plain meta description.
+
 ## Verifying a change
 
 Mintlify's checks pass on things that are visibly broken — an out-of-range prop
