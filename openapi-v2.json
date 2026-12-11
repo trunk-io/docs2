@@ -1131,6 +1131,9 @@
           },
           "reviews": {
             "$ref": "#/components/schemas/PullRequestReviews"
+          },
+          "deployments": {
+            "$ref": "#/components/schemas/PullRequestDeployments"
           }
         },
         "required": [
@@ -1515,6 +1518,67 @@
         },
         "required": ["approvedBy", "changesRequestedBy"],
         "description": "The reviewers' standing on a GitHub pull request. Provided by `GET /pull-requests/{id}` and `GET /pull-requests`; absent from the queue's list, on a GitLab merge request, and when the review read failed. Each reviewer stands where Trunk's recorded reviews put them. A reviewer counts once, by their latest approval, request for changes or dismissal; a comment does not change it, and a dismissed review drops it. This is not the provider's review decision: it does not know how many approvals a branch requires or which reviewers own the code. Reviews submitted before Trunk started to record them are missing."
+      },
+      "PullRequestDeployments": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/PullRequestDeployment"
+        },
+        "maxItems": 20,
+        "description": "The head commit's preview deployments on GitHub, one per creator and environment, ordered by environment then creator: what a preview host such as Mintlify, Vercel or Netlify publishes as a GitHub deployment. An environment marked production, and one whose latest deployment is inactive, is left out. Provided by `GET /pull-requests/{id}` only, and absent when the read failed; empty on a GitLab merge request. Trunk records a deployment only where the Trunk Runners GitHub App is installed, and only from when it started to record them."
+      },
+      "PullRequestDeployment": {
+        "type": "object",
+        "properties": {
+          "environment": {
+            "type": "string",
+            "description": "The GitHub environment the deployment went to.",
+            "example": "staging"
+          },
+          "creator": {
+            "type": "string",
+            "description": "The GitHub App that created the deployment, by its slug, else the login of the account that did.",
+            "example": "mintlify"
+          },
+          "creatorAvatarUrl": {
+            "type": "string",
+            "description": "The GitHub avatar of whoever `creator` names: the App's logo when a GitHub App created the deployment (also when a person did so through the App), else that account's avatar. Always on `https://avatars.githubusercontent.com`. Absent when there is none.",
+            "example": "https://avatars.githubusercontent.com/in/222410"
+          },
+          "state": {
+            "$ref": "#/components/schemas/PullRequestDeploymentState"
+          },
+          "url": {
+            "type": "string",
+            "description": "The link to open: the latest status's own link (often the changed page), else the environment's root. Absent until the deployment posts one. Always `http` or `https`.",
+            "example": "https://acme-4cab4936-fix-login.mintlify.site/merge-queue/overview"
+          },
+          "environmentUrl": {
+            "type": "string",
+            "description": "The environment's root URL, when the deployment posted one. Always `http` or `https`.",
+            "example": "https://acme-4cab4936-fix-login.mintlify.site"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When GitHub recorded the latest status.",
+            "example": "2026-12-08T22:34:33.000Z"
+          }
+        },
+        "required": ["environment", "creator", "state", "updatedAt"]
+      },
+      "PullRequestDeploymentState": {
+        "type": "string",
+        "enum": [
+          "queued",
+          "pending",
+          "inProgress",
+          "success",
+          "failure",
+          "error"
+        ],
+        "description": "The state of the deployment's latest status on GitHub. `queued`, `pending` and `inProgress` have not finished, so a `url` may still appear.",
+        "example": "success"
       },
       "SubmitPullRequestRequest": {
         "type": "object",
@@ -22158,7 +22222,7 @@
         "operationId": "pullRequests.get",
         "tags": ["pullRequests"],
         "summary": "Get a pull request",
-        "description": "Returns one pull request: its queue entry and readiness if it has ever been submitted to a queue, and `ci`, the head commit's CI jobs counted with the URLs of the lists. `ci.pollAfterSeconds` says when to read the head commit's CI again; it is `null` once nothing on that commit will change, even while the queue entry is still live, so to wait for a merge keep polling until `queueEntry.state` is `merged`, `failed`, or `cancelled`. A request that sends the last `ETag` in `If-None-Match` gets `304` when nothing changed.",
+        "description": "Returns one pull request: its queue entry and readiness if it has ever been submitted to a queue, `ci`, the head commit's CI jobs counted with the URLs of the lists, and `deployments`, the head commit's preview deployments on GitHub with the links to open them. `ci.pollAfterSeconds` says when to read the head commit's CI again; it is `null` once nothing on that commit will change, even while the queue entry is still live, so to wait for a merge keep polling until `queueEntry.state` is `merged`, `failed`, or `cancelled`. While a deployment has not finished, `Cache-Control` asks for a read again within 15 seconds. A request that sends the last `ETag` in `If-None-Match` gets `304` when nothing changed.",
         "parameters": [
           {
             "schema": {
