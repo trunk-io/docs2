@@ -1,6 +1,5 @@
 ---
 title: "Migrate from GitHub Merge Queue"
-description: "Switch from GitHub's native merge queue to Trunk Merge Queue: run both queues on one branch, merge a tracer pull request through Trunk, then switch over."
 og:title: "Migrate from GitHub to Trunk Merge Queue"
 ---
 To move from [GitHub Merge Queue](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/incorporating-changes-from-a-pull-request/merging-a-pull-request-with-a-merge-queue) to Trunk Merge Queue, you run the two queues side by side for a short time. During that time, you merge one test pull request (a **tracer**) through Trunk. When the tracer merges, you know that Trunk has the permissions it needs, and you can switch over.
@@ -35,12 +34,6 @@ Create a small pull request that is safe to merge, for example a change to a com
 
 The tracer goes through the full Trunk flow: admission into the queue, testing, and the merge into your branch. If it merges, Trunk has the permissions it needs on your repository. If it does not merge, open the pull request in the [Trunk app](https://app.trunk.io/) to see what it is waiting for, and compare your settings with [Configure branch protection](./getting-started/configure-branch-protection).
 
-<Info>
-The tracer's tests can restart several times, especially when your team merges a lot of pull requests. This is expected. When a pull request merges through GitHub Merge Queue, the head of your branch moves, and Trunk restarts testing so that the tracer is tested against the new head. Trunk always tests on top of the latest state of your branch.
-
-This is also why you should not run two merge queues on one branch for longer than you need to: each queue restarts work whenever the other one merges, and both queues become slower.
-</Info>
-
 </Step>
 <Step title="Switch to Trunk Merge Queue">
 
@@ -59,12 +52,20 @@ After the switch, use only Trunk Merge Queue on the branch. Do not use other mer
 
 ***
 
-## How Trunk handles merges from GitHub Merge Queue
+## Frequently asked questions
 
-While both queues run, Trunk sees the pull requests that GitHub Merge Queue merges:
+<AccordionGroup>
+<Accordion title="Is it safe to run two merge queues side by side on the same branch?">
+Yes, for the short time you need to merge a tracer pull request. Trunk sees the pull requests that GitHub Merge Queue merges:
 
 - **If the pull request is also in Trunk's queue**, Trunk marks it as merged.
 - **If the pull request is not in Trunk's queue**, Trunk restarts testing for the pull requests in its queue, so that they are tested on top of the new commit.
+
+So the tracer's tests can restart several times, especially when your team merges a lot of pull requests. This is expected. When a pull request merges through GitHub Merge Queue, the head of your branch moves, and Trunk restarts testing so that the tracer is tested against the new head. Trunk always tests on top of the latest state of your branch.
+
+This is also why you should not run two merge queues on one branch for longer than you need to: each queue restarts work whenever the other one merges, and both queues become slower.
+</Accordion>
+</AccordionGroup>
 
 ***
 
