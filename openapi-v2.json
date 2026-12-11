@@ -1084,6 +1084,11 @@
           "state": {
             "$ref": "#/components/schemas/PullRequestState"
           },
+          "draft": {
+            "type": "boolean",
+            "description": "True for a draft pull request. Independent of `state`: a pull request is open and draft at once. Omitted until the provider sync has populated it.",
+            "example": false
+          },
           "isCurrentlySubmittedToQueue": {
             "type": "boolean",
             "description": "True when this pull request's queue entry is non-terminal.",
@@ -1096,6 +1101,12 @@
             "type": "string",
             "format": "date-time",
             "example": "2026-07-28T10:55:00.000Z"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the provider last updated the pull request, as of Trunk's last sync of it. Omitted when Trunk has never synced it.",
+            "example": "2026-07-29T08:12:00.000Z"
           },
           "htmlUrl": {
             "type": "string",
@@ -1116,7 +1127,7 @@
                 "type": "null"
               }
             ],
-            "description": "CI on the head commit. Null when the repository has no CI data. Absent from lists, from a lookup of more than one pull request, and when the CI read failed."
+            "description": "CI on the head commit. Null when the repository has no CI data. Absent from the queue's list, from a lookup of more than one pull request, and when the CI read failed. The pull-request list (`GET /pull-requests` with no `number` or `branch`) carries it on an open row whose read ended inside the page's time budget."
           },
           "reviews": {
             "$ref": "#/components/schemas/PullRequestReviews"
@@ -21889,8 +21900,8 @@
       "get": {
         "operationId": "pullRequests.resolveByCoordinates",
         "tags": ["pullRequests"],
-        "summary": "Resolve pull requests by repository coordinates",
-        "description": "Looks pull requests up by their provider coordinates within one repository. Send exactly one of `number` or `branch`.\n\n`number` takes up to 50 comma-separated numbers. `(repositoryId, number)` is unique, so each matches at most one pull request; numbers Trunk has not indexed are simply absent from the page, so recover them by diffing what you asked for against the `number`s you got back.\n\n`branch` is a head branch, which can carry several pull requests over time, so it resolves to the open one if there is one and otherwise the most recently created. Pair it with `baseBranch` — a merge queue's target branch — to scope the answer to pull requests aimed there.\n\nRows come back ordered by `number` ascending, which is not necessarily the order you asked in. A batch can exceed `limit`, so this page really does paginate — follow `nextCursor` rather than assuming one page. `readiness.hasImpactedTargets` is resolved only for a lookup that ASKED for a single pull request (`branch`, or one `number`); resolving it costs a storage lookup each, so a multi-number lookup omits it whatever it matches, as the queue's list read does. `ci` follows the same rule: a lookup that asked for one pull request carries it, and a multi-number lookup does not.",
+        "summary": "List pull requests",
+        "description": "Lists the organization's pull requests, or looks some up by their provider coordinates in one repository.\n\n**List.** With neither `number` nor `branch`, returns the pull requests of every repository in the organization, the most recently updated first (`updatedAt`, the provider's last update as of Trunk's last sync): every open one, and the closed and merged ones updated in the last 14 days. Narrow it with `repositoryId`, `state` and `author`. A pull request Trunk has never synced is not listed. Every row carries `reviews`; an open row also carries `ci` when its read ends inside the page's time budget, and a row without it has not been read.\n\n**Lookup.** Send `repositoryId` and exactly one of `number` or `branch`. `number` takes up to 50 comma-separated numbers. `(repositoryId, number)` is unique, so each matches at most one pull request; numbers Trunk has not indexed are simply absent from the page, so recover them by diffing what you asked for against the `number`s you got back. `branch` is a head branch, which can carry several pull requests over time, so it resolves to the open one if there is one and otherwise the most recently created. Pair it with `baseBranch` — a merge queue's target branch — to scope the answer to pull requests aimed there. `state` and `author` filter the list only, and a lookup that sends them is a 400.\n\nA lookup's rows come back ordered by `number` ascending, which is not necessarily the order you asked in. A batch can exceed `limit`, so this page really does paginate — follow `nextCursor` rather than assuming one page. `readiness.hasImpactedTargets` is resolved only for a lookup that ASKED for a single pull request (`branch`, or one `number`); resolving it costs a storage lookup each, so a multi-number lookup and the list omit it whatever they match, as the queue's list read does. In a lookup, `ci` follows the same rule: a lookup that asked for one pull request carries it, and a multi-number lookup does not.",
         "parameters": [
           {
             "schema": {
@@ -21933,12 +21944,36 @@
             "schema": {
               "type": "string",
               "format": "uuid",
-              "description": "The repository the pull requests belong to.",
+              "description": "The repository the pull requests belong to. Required with `number` or `branch`; on the list, it narrows the list to one repository.",
               "example": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
             },
-            "required": true,
-            "description": "The repository the pull requests belong to.",
+            "required": false,
+            "description": "The repository the pull requests belong to. Required with `number` or `branch`; on the list, it narrows the list to one repository.",
             "name": "repositoryId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "List only: comma-separated pull request states, `open`, `closed` or `merged`. Omitted, every state is listed.",
+              "example": "open"
+            },
+            "required": false,
+            "description": "List only: comma-separated pull request states, `open`, `closed` or `merged`. Omitted, every state is listed.",
+            "name": "state",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "List only: the author's login on the pull request's forge, or `me` for the signed-in user's GitHub pull requests. `me` needs a signed-in user, and a user with no linked GitHub account gets an empty list.",
+              "example": "me"
+            },
+            "required": false,
+            "description": "List only: the author's login on the pull request's forge, or `me` for the signed-in user's GitHub pull requests. `me` needs a signed-in user, and a user with no linked GitHub account gets an empty list.",
+            "name": "author",
             "in": "query"
           },
           {
