@@ -1,0 +1,17 @@
+---
+title: "Dynamic CI: Post CI results for a commit (beta)"
+description: "Agents can post the jobs they already ran on a commit, so Dynamic CI skips a job that passed instead of running it again."
+date: 2026-12-11
+category: Dynamic CI
+type: new-feature
+---
+
+**Your agents can now tell Dynamic CI which jobs already passed on a commit, so CI does not run them twice.**
+
+### New features
+
+- **Post CI results.** [Post CI results for a commit](/api/beta/dynamic-ci/ci/post-ci-results-for-a-commit) right before `git push`, with each job and whether it `passed` or `failed`. Add a `note`, such as the command you ran, to show it with the job's decision. This needs an API key with the **Generate Dynamic CI plans** permission.
+- **Passed jobs are skipped.** Dynamic CI skips a job on a pull request when the newest result for it on the head commit is `passed`. Jobs set to Always run and jobs the merge queue runs still run.
+- **Results follow the commit.** A result counts only for the commit it names. Post again after a new commit, an amend or a rebase.
+
+To find job names, use [List the jobs Dynamic CI sees](/api/beta/dynamic-ci/dynamicci/list-the-jobs-dynamic-ci-sees). Beta endpoints can change at any time.
