@@ -4940,6 +4940,7 @@
           "region",
           "id",
           "buildHash",
+          "source",
           "format",
           "current",
           "createdAt"
@@ -4964,6 +4965,9 @@
           },
           "region": {
             "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/TemplateReleaseSource"
           }
         }
       },
@@ -6743,6 +6747,15 @@
             "type": "string"
           }
         }
+      },
+      "TemplateReleaseSource": {
+        "type": "string",
+        "description": "What made a release, from its build hash (TRD-0099 §Update 2026-12-10).",
+        "enum": [
+          "base",
+          "build",
+          "capture"
+        ]
       }
     },
     "securitySchemes": {
