@@ -18,15 +18,15 @@ If you leave out `template`, the job uses the organization default template. If
 your organization has no default template, the job runs on the default Trunk
 runner image.
 
-## Nested virtualization in a template build
+## Nested virtualization
 
-Set `build.nested_virtualization: true` if your template build must start its own VMs.
+If the template build starts its own VMs, set:
 
 ```yaml
 build:
   nested_virtualization: true
 ```
 
-- It applies to the build VM of the template only. A job that boots from the template must still ask with `nested-virt=true` in `runs-on`. See [The runs-on label](/runners/actions/runs-on).
-- A template does not inherit it from a module or from an included template. Set it in each template that needs it.
-- If you change it, Trunk rebuilds the template.
+This applies to the build only, and is not inherited from modules or included templates.
+Jobs that use the template still need [`nested-virt=true`](/runners/actions/runs-on#nested-virtualization).
+Changing it rebuilds the template.

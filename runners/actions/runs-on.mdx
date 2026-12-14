@@ -20,7 +20,7 @@ runs-on: trunk=${{ github.run_id }}-${{ github.run_attempt }}
 | `memory`   | No       | The memory per CPU: `low`, `standard`, or `high`. <br />See [Machine sizes](/runners/actions/sizes#sizes).              |
 | `template` | No       | The template (a prepared environment) for the job. See [Templates](/runners/actions/templates). |
 | `cache`    | No       | `trunk` or `github` to choose the cache for `actions/cache`. See [Caching](/runners/cache/index).                       |
-| `nested-virt` | No    | `true` gives the job nested virtualization, so it can start its own VMs (for example an Android emulator or a QEMU test). Without it, the job has none. `true` is the only value. |
+| `nested-virt` | No    | `true` lets the job start its own VMs. See [Nested virtualization](#nested-virtualization).                              |
 
 ## Examples
 
@@ -42,7 +42,10 @@ A job on a chosen template:
 runs-on: trunk=${{ github.run_id }}-${{ github.run_attempt }}..size=medium..template=<template-id>
 ```
 
-A job that starts its own VMs, such as an Android emulator:
+## Nested virtualization
+
+A job gets nested virtualization only when it asks for it. Add `nested-virt=true` if the job
+starts its own VMs, for example an Android emulator or a QEMU test:
 
 ```yaml
 runs-on: trunk=${{ github.run_id }}-${{ github.run_attempt }}..size=large..nested-virt=true
