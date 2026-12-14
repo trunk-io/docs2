@@ -11,7 +11,7 @@ For a guide with more context, see [The runs-on label](/runners/actions/runs-on)
 ## Format
 
 ```text
-trunk=<run>[..size=<size>][..memory=<value>][..template=<id>][..cache=<value>]
+trunk=<run>[..size=<size>][..memory=<value>][..template=<id>][..cache=<value>][..nested-virt=true]
 ```
 
 - `trunk=<run>` — the anchor. Use `${{ github.run_id }}-${{
@@ -28,6 +28,9 @@ github.run_attempt }}` for `<run>`, so a job from a different workflow run
 | `memory`   | No       | See [Memory](#memory) | See [Memory](#memory)                                                                                 |
 | `template` | No       | A template ID         | Organization default                                                                                  |
 | `cache`    | No       | `trunk`, `github`     | `trunk`, per your settings                                                                            |
+| `nested-virt` | No    | `true`                | Off                                                                                                   |
+
+Use `nested-virt=true` to give the job nested virtualization, so it can start its own VMs (for example an Android emulator or a QEMU test). Without it, the job has none. `true` is the only value.
 
 ### Sizes
 
@@ -79,4 +82,10 @@ A large runner with high memory, a chosen template, and the shared cache:
 
 ```yaml
 runs-on: trunk=${{ github.run_id }}-${{ github.run_attempt }}..size=large..memory=high..template=<template-id>..cache=trunk
+```
+
+A runner with nested virtualization, for a job that starts its own VMs:
+
+```yaml
+runs-on: trunk=${{ github.run_id }}-${{ github.run_attempt }}..size=large..nested-virt=true
 ```
