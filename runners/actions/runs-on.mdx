@@ -42,6 +42,9 @@ A job on a chosen template:
 runs-on: trunk=${{ github.run_id }}-${{ github.run_attempt }}..size=medium..template=<template-id>
 ```
 
+See the [full label format](/runners/reference/runs-on-grammar) for every option in
+one table.
+
 ## Nested virtualization
 
 A job gets nested virtualization only when it asks for it. Add `nested-virt=true` if the job
@@ -50,6 +53,3 @@ starts its own VMs, for example an Android emulator or a QEMU test:
 ```yaml
 runs-on: trunk=${{ github.run_id }}-${{ github.run_attempt }}..size=large..nested-virt=true
 ```
-
-See the [full label format](/runners/reference/runs-on-grammar) for every option in
-one table.
