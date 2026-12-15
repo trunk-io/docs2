@@ -12,7 +12,7 @@ Quarantine keeps flaky tests from blocking CI. For some code, that's the wrong t
 ## Before you begin
 
 - [Quarantining](../quarantining/index#enable-quarantining) must be on for each test collection. An override has no effect in a collection where quarantining is off.
-- Create an [API key](/api/authentication#api-keys) with the **Quarantine tests** permission. Reading tests needs no permission. If a collection's **Manual Quarantine Permissions** setting is **Admins only**, an API key still works, since only an admin can create one.
+- Create an [API key](/api/authentication#api-keys) with the **Change quarantine status** permission. Reading tests needs no permission. If a collection's **Manual Quarantine Permissions** setting is **Admins only**, an API key still works, since only an admin can create one.
 - The script needs Node.js 18 or later.
 
 ## 1. Write down your protected paths
