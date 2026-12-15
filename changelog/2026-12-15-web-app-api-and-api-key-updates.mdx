@@ -1,0 +1,16 @@
+---
+title: "Web App: Pull request API fields and API key permission updates"
+description: "Pull requests in the v2 API show draft state, last update and preview deployments, and two API key permission changes."
+date: 2026-12-15
+category: Web App
+type: update
+---
+
+**A few smaller API and API key updates shipped this week.**
+
+### Updates
+
+- **Pull request details.** Pull requests in the v2 API now include `draft` and `updatedAt`. [Get a pull request](/api/pullrequests/get-a-pull-request) also lists the head commit's preview deployments, such as from Vercel, Netlify or Mintlify.
+- **More impacted targets.** An [impacted targets upload](/api/impactedtargets/upload-a-pull-requests-impacted-targets) can now hold up to 500,000 targets, up from 100,000.
+- **Permission renamed.** The **Quarantine tests** API key permission is now **Change quarantine status**. See [API keys](/api/authentication#api-keys).
+- **Buildkite keys need Write CI data.** The API key for the [Buildkite integration](/setup/integrations/buildkite) needs the **Write CI data** permission. Without it, Trunk answers `401`.

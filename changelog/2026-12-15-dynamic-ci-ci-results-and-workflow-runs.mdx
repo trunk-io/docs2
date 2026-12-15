@@ -1,0 +1,20 @@
+---
+title: "Dynamic CI: Post CI results and list workflow runs"
+description: "Agents can post the jobs they already ran so Dynamic CI skips them, and a new endpoint lists a repository's workflow runs over a time range."
+date: 2026-12-15
+category: Dynamic CI
+type: new-feature
+---
+
+**Jobs an agent already ran before pushing no longer have to run again in CI.**
+
+### New features
+
+- **Post CI results.** Right before `git push`, [post the result of each CI job](/api/beta/dynamic-ci/ci/post-ci-results-for-a-commit) you ran on the commit. When the newest result for a job on the pull request's head commit is `passed`, Dynamic CI skips that job. Jobs set to Always run and jobs the merge queue runs still run. This needs the **Generate Dynamic CI plans** API key permission.
+- **Workflow runs.** [List a repository's workflow runs](/api/beta/dynamic-ci/ci/list-a-repositorys-workflow-runs-over-a-time-range) that finished in a range of up to 7 days, each with its jobs counted and its failed jobs listed. Works for GitHub Actions and Buildkite.
+
+### Updates
+
+- **More false skips caught.** A skip now also counts as a false skip when the job fails in a later run of the same pull request commit. The Decisions API filters these with `laterRunOnPr`.
+- **Issues moved to Health.** Dynamic CI issues, such as a wrongly wired gate or Direct Merge Mode on, now appear on the [Health](https://app.trunk.io/dynamic-ci/health#issues) page.
+- **Fixed text in job names.** A job whose name is only an expression, such as `name: ${{ matrix.target }}`, can't be told apart from other jobs' runs. The [setup prompt](/dynamic-ci/setup) now adds fixed text to these names and lists any required check to update. See [Guidance for gating a job correctly](/dynamic-ci/getting-started/github-actions#guidance-for-gating-a-job-correctly).
