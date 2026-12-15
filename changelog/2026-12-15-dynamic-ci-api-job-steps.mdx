@@ -1,0 +1,19 @@
+---
+title: "Dynamic CI: See what a job runs in the beta API"
+description: "Read a job's steps from its workflow file, and see whether Dynamic CI manages a job, before you post a result for it."
+date: 2026-12-15
+category: Dynamic CI
+type: new-feature
+---
+
+**The Dynamic CI beta API can now show you what a CI job runs.** Use it to check that the commands you ran locally match the job before you [post a result](/api/beta/dynamic-ci/ci/post-ci-results-for-a-commit) for it.
+
+### New features
+
+- **Show what a job runs.** The [job steps endpoint](/api/beta/dynamic-ci/dynamicci/show-what-a-job-runs) returns one job's steps as Trunk read them from the workflow file on your default branch, with secret names redacted. It also returns the commit the file was read at. Take the job's ID from the [jobs endpoint](/api/beta/dynamic-ci/dynamicci/list-the-jobs-dynamic-ci-sees).
+
+### Updates
+
+- **See which jobs Dynamic CI manages.** Each job in the jobs endpoint now has a `managed` field. A job Dynamic CI does not manage always runs, so a passed result you post for it skips nothing.
+
+Steps are available for GitHub Actions jobs only. For a Buildkite pipeline, `steps` is `null`.
