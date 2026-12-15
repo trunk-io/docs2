@@ -1,0 +1,23 @@
+---
+title: "Trunk: CI results, a pull request list and nested virtualization"
+description: "Skip jobs that already passed on a commit, list pull requests and workflow runs through the API, and run VMs inside Trunk runners."
+date: 2026-12-15
+category: Web App
+type: new-feature
+---
+
+**This week's updates across Dynamic CI, Merge Queue, Runners and Flaky Tests.**
+
+### New features
+
+- **Dynamic CI: Post CI results for a commit.** [Post the result of each CI job](/api/beta/dynamic-ci/ci/post-ci-results-for-a-commit) you ran for a commit, just before `git push`. Dynamic CI then skips a job on the pull request when its newest result on the head commit is `passed`. Jobs set to Always run and merge queue runs still run. Post again after a new commit, amend or rebase.
+- **Dynamic CI: Workflow runs over a time range.** [List a repository's workflow runs](/api/beta/dynamic-ci/ci/list-a-repositorys-workflow-runs-over-a-time-range) on GitHub Actions and Buildkite that finished in a range of up to 7 days, with their jobs counted and failed jobs listed.
+- **List pull requests.** [List pull requests](/api/pullrequests/list-pull-requests) now lists your organization's pull requests when you leave out `number` and `branch`. Filter by repository, by `state` (`open`, `closed` or `merged`), or by `author`, including `me`.
+- **Runners: Nested virtualization.** Add `nested-virt=true` to a job's `runs-on` label to let it start its own VMs, such as an Android emulator or a QEMU test. A template whose build starts VMs sets `build.nested_virtualization: true`. See [Nested virtualization](/runners/actions/runs-on#nested-virtualization).
+
+### Updates
+
+- **Pull request details.** Pull requests in the v2 API now include `draft`, `updatedAt` and `deployments`, the head commit's preview deployments on GitHub, such as Mintlify, Vercel or Netlify previews. See [Get a pull request](/api/pullrequests/get-a-pull-request).
+- **Dynamic CI: More false skips found.** A skipped job that fails in a later run of the same pull request commit now counts as a false skip. See [Reduce false skips](/dynamic-ci/guides/reduce-false-skips).
+- **Flaky Tests: "Change quarantine status" permission.** The **Quarantine tests** API key permission is now named **Change quarantine status**. It sets, clears or reverses a test's quarantine override. Quarantining failures at upload time needs only **Upload test results**. See [API key permissions](/api/authentication).
+- **Buildkite: Write CI data required.** The API key for the Buildkite integration needs the **Write CI data** permission. Without it, Trunk answers `401`. See [Buildkite](/setup/integrations/buildkite).
