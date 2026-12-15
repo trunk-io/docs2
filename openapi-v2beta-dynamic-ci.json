@@ -136,9 +136,14 @@
             "type": "string",
             "description": "The rendered display name, which carries matrix values and can change. Address a job by `jobId` or `jobKey`, never by this.",
             "example": "Unit Tests"
+          },
+          "managed": {
+            "type": ["boolean", "null"],
+            "description": "Whether Dynamic CI manages the job: it has a stored job policy, or Dynamic CI decided it in the last 30 days. **A job it does not manage always runs**, so a passed result posted for it skips nothing (`ci.reportResults` still accepts and stores the result). Null when Trunk could not read this.",
+            "example": true
           }
         },
-        "required": ["jobId", "jobKey", "name"]
+        "required": ["jobId", "jobKey", "name", "managed"]
       },
       "ErrorResponse": {
         "type": "object",
@@ -180,6 +185,46 @@
         ],
         "description": "Stable machine-readable error identifier. Switch on this, never on `message`. A shipped code's meaning never changes, but **new codes may be added within v2** — treat an unrecognized code as a generic failure of its HTTP status rather than failing closed.",
         "example": "INTERNAL_ERROR"
+      },
+      "CiJobSteps": {
+        "type": "object",
+        "properties": {
+          "jobId": {
+            "type": "string",
+            "example": "3c4d5e6f-0000-4000-8000-000000000003"
+          },
+          "jobKey": {
+            "type": ["string", "null"],
+            "example": "unit-tests"
+          },
+          "workflowPath": {
+            "type": ["string", "null"],
+            "example": ".github/workflows/ci.yaml"
+          },
+          "steps": {
+            "type": ["string", "null"],
+            "description": "The job as Trunk parsed it from the workflow file on the default branch: its header, then each step's `name`, `if`, `uses` and `run`, with secret names redacted. Compare it with the commands you ran locally. Null when Trunk has no parsed definition of the job (a Buildkite pipeline, a job with no resolved key, or a file not parsed yet).",
+            "example": "job: unit-tests\nruns-on: ubuntu-latest\nsteps:\n- run: |\n    pnpm run test\n"
+          },
+          "truncated": {
+            "type": "boolean",
+            "description": "Whether Trunk dropped the job's last steps to fit its size limit (24,000 bytes).",
+            "example": false
+          },
+          "commitSha": {
+            "type": ["string", "null"],
+            "description": "The default-branch commit the workflow file was read at. Null with `steps`.",
+            "example": "4f2e9a1c0b3d5e6f7a8b9c0d1e2f3a4b5c6d7e8f"
+          }
+        },
+        "required": [
+          "jobId",
+          "jobKey",
+          "workflowPath",
+          "steps",
+          "truncated",
+          "commitSha"
+        ]
       },
       "ForceOverrideList": {
         "type": "object",
@@ -2272,6 +2317,202 @@
                       "error": {
                         "code": "REPOSITORY_NOT_FOUND",
                         "message": "Repository not found"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`RATE_LIMIT_EXCEEDED`. Trunk's edge answers this, and does not yet wrap it in the error envelope or send `Retry-After`: treat any `429` as rate limiting, whatever its body, and retry with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "RATE_LIMIT_EXCEEDED": {
+                    "summary": "RATE_LIMIT_EXCEEDED",
+                    "value": {
+                      "error": {
+                        "code": "RATE_LIMIT_EXCEEDED",
+                        "message": "Rate limit exceeded; retry with backoff"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`INTERNAL_ERROR`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "INTERNAL_ERROR": {
+                    "summary": "INTERNAL_ERROR",
+                    "value": {
+                      "error": {
+                        "code": "INTERNAL_ERROR",
+                        "message": "An unexpected error occurred"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2beta/dynamic-ci/pr-jobs/steps": {
+      "get": {
+        "operationId": "dynamicCi.getJobSteps",
+        "tags": ["dynamicCi"],
+        "summary": "Show what a job runs",
+        "description": "One job's steps as Trunk parsed them from the workflow file on the default branch, so an agent can compare them with the commands it ran before it posts a result with `ci.reportResults`. Take `jobId` from `dynamicCi.listPrJobs`; a job it no longer lists answers 404.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "default": "github.com",
+              "description": "`github.com` is the only supported value today.",
+              "example": "github.com"
+            },
+            "required": false,
+            "description": "`github.com` is the only supported value today.",
+            "name": "host",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "example": "acme"
+            },
+            "required": true,
+            "name": "owner",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "example": "widgets"
+            },
+            "required": true,
+            "name": "name",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "3c4d5e6f-0000-4000-8000-000000000003"
+            },
+            "required": true,
+            "name": "jobId",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The job's steps",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CiJobSteps"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`VALIDATION_FAILED` | `CI_HOST_UNSUPPORTED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "VALIDATION_FAILED": {
+                    "summary": "VALIDATION_FAILED",
+                    "value": {
+                      "error": {
+                        "code": "VALIDATION_FAILED",
+                        "message": "Invalid input: expected string, received undefined"
+                      }
+                    }
+                  },
+                  "CI_HOST_UNSUPPORTED": {
+                    "summary": "CI_HOST_UNSUPPORTED",
+                    "value": {
+                      "error": {
+                        "code": "CI_HOST_UNSUPPORTED",
+                        "message": "Dynamic CI does not support the repository host gitlab.example.com"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`AUTHENTICATION_REQUIRED` | `INVALID_TOKEN`. A malformed, expired, or deleted credential. Trunk's edge usually answers this before the request reaches the API, with a body that is not this envelope (`{\"error\": \"unauthorized: invalid api key\"}` for a bad API key, or plain text for a bad `x-trunk-token`), so branch on the status. A request with no credential at all gets `403` from the edge.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "AUTHENTICATION_REQUIRED": {
+                    "summary": "AUTHENTICATION_REQUIRED",
+                    "value": {
+                      "error": {
+                        "code": "AUTHENTICATION_REQUIRED",
+                        "message": "No credential was supplied"
+                      }
+                    }
+                  },
+                  "INVALID_TOKEN": {
+                    "summary": "INVALID_TOKEN",
+                    "value": {
+                      "error": {
+                        "code": "INVALID_TOKEN",
+                        "message": "The supplied token failed verification"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`REPOSITORY_NOT_FOUND` | `CI_SCOPE_NOT_FOUND`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "REPOSITORY_NOT_FOUND": {
+                    "summary": "REPOSITORY_NOT_FOUND",
+                    "value": {
+                      "error": {
+                        "code": "REPOSITORY_NOT_FOUND",
+                        "message": "Repository not found"
+                      }
+                    }
+                  },
+                  "CI_SCOPE_NOT_FOUND": {
+                    "summary": "CI_SCOPE_NOT_FOUND",
+                    "value": {
+                      "error": {
+                        "code": "CI_SCOPE_NOT_FOUND",
+                        "message": "A workflow or job in the request does not belong to this repository"
                       }
                     }
                   }
