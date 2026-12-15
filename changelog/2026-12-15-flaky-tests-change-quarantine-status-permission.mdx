@@ -1,0 +1,15 @@
+---
+title: "Flaky Tests: Quarantine tests permission is now Change quarantine status"
+description: "The API key permission for quarantine overrides is renamed to Change quarantine status. What it allows stays the same."
+date: 2026-12-15
+category: Flaky Tests
+type: update
+---
+
+**The Quarantine tests API key permission is now called Change quarantine status.** Only the name changes. Existing keys keep the permission and need no update.
+
+### Updates
+
+- **Same access.** The permission still lets a key always or never quarantine a test, or clear that override, for [one test](/api/tests/set-a-tests-quarantine-override) or [many at once](/api/tests/set-quarantine-overrides-on-many-tests).
+
+See [Permissions](/api/authentication#permissions).
