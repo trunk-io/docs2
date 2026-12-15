@@ -1,0 +1,14 @@
+---
+title: "Runners: Nested virtualization"
+description: "Jobs on Trunk runners can start their own VMs, such as an Android emulator or a QEMU test."
+date: 2026-12-15
+category: Runners
+type: new-feature
+---
+
+**Trunk runners can now run jobs that start their own VMs.**
+
+### New features
+
+- **Nested virtualization for jobs.** Add `nested-virt=true` to a job's `runs-on` label, for example for an Android emulator or a QEMU test. It's off unless a job asks for it. See [Nested virtualization](/runners/actions/runs-on#nested-virtualization).
+- **Nested virtualization for template builds.** Set `build.nested_virtualization: true` when a template's build starts VMs. Jobs that use the template still need `nested-virt=true`. See [Templates](/runners/actions/templates#nested-virtualization).
