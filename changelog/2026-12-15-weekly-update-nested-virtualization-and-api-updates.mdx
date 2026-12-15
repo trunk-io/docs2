@@ -1,0 +1,24 @@
+---
+title: "Weekly update: Nested virtualization on Runners, CI results and pull requests in the API"
+description: "Runners can start their own VMs, agents can post CI results to Dynamic CI, and the v2 API lists your organization's pull requests."
+date: 2026-12-15
+category: Web App
+type: new-feature
+---
+
+**This week's updates span Runners, Dynamic CI, Merge Queue and Flaky Tests.**
+
+### New features
+
+- **Runners: Nested virtualization.** Add `nested-virt=true` to a job's `runs-on` label so the job can start its own VMs, such as an Android emulator or a QEMU test. Jobs without it get no nested virtualization. For a template whose build starts VMs, set `build.nested_virtualization: true`. See [Nested virtualization](/runners/actions/runs-on#nested-virtualization) and [Nested virtualization in a template build](/runners/actions/templates#nested-virtualization-in-a-template-build).
+- **Dynamic CI: Post CI results for a commit (beta).** An agent can post the result of each CI job it ran, right before `git push`. Dynamic CI skips a job on the pull request when the newest result for that job on the head commit is `passed`. Jobs set to Always run and jobs the merge queue runs still run. Results apply only to the commit they were posted for, so post again after a new commit, amend or rebase. Requires the **Generate Dynamic CI plans** permission. See [Post CI results for a commit](/api/beta/dynamic-ci/ci/post-ci-results-for-a-commit).
+- **Dynamic CI: List workflow runs (beta).** List a repository's finished GitHub Actions runs and Buildkite builds over a time range of up to 7 days, with job counts and failed jobs. Use it to compute a failure rate. See [List a repository's workflow runs](/api/beta/dynamic-ci/ci/list-a-repositorys-workflow-runs-over-a-time-range).
+- **List pull requests across your organization.** [List pull requests](/api/pullrequests/list-pull-requests) now returns your organization's pull requests when you send no `number` or `branch`: every open one, plus closed and merged ones updated in the last 14 days. Filter by `repositoryId`, `state` and `author` (use `me` for your own). Each pull request now includes `draft` and `updatedAt`.
+
+### Updates
+
+- **Preview deployments on a pull request.** [Get a pull request](/api/pullrequests/get-a-pull-request) returns the head commit's preview deployments on GitHub, such as those from Mintlify, Vercel or Netlify. Deployments are recorded where the Trunk Runners GitHub App is installed.
+- **Larger impacted targets uploads.** [Upload a pull request's impacted targets](/api/impactedtargets/upload-a-pull-requests-impacted-targets) now accepts up to 500,000 targets in a body of up to 20 MB.
+- **Dynamic CI: More false skips found.** A skipped job that fails in a later run of the same pull request commit now counts as a false skip. See [Reduce false skips](/dynamic-ci/guides/reduce-false-skips).
+- **Flaky Tests: "Change quarantine status" permission.** The **Quarantine tests** API key permission is now called **Change quarantine status**. It controls quarantine overrides only. Quarantining failures at upload time needs only **Upload test results**. See [Permissions](/api/authentication#permissions).
+- **Buildkite: API keys need Write CI data.** The API key you give Buildkite must have the **Write CI data** permission. Without it, Trunk answers `401`. See [Buildkite](/setup/integrations/buildkite).
