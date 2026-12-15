@@ -1,0 +1,21 @@
+---
+title: "Runners: Beta API"
+description: "Read runner usage, job logs and metrics, and manage CI configuration, caches and templates through the Runners beta API."
+date: 2026-12-15
+category: Runners
+type: new-feature
+---
+
+**Trunk Runners now has a public beta API.** Call it at `https://api.trunk.io/v2beta/runners` with your organization API token in the `x-trunk-token` header. See [Authentication](/api/authentication).
+
+### New features
+
+- **Usage.** Read your organization's runner usage, list the runners that are live now, and get the measurements of CI jobs.
+- **CI jobs.** Get a CI job's log and the runner metrics it recorded.
+- **CI configuration.** Read and update your CI configuration, list the regions CI can use, and set or reset a repository's region.
+- **Runner groups.** List runner groups and the group each repository uses.
+- **Cache.** Read cache usage for your organization or a repository, list a repository's cache entries and evictions, and purge its cache.
+- **Cache settings.** List, set and reset a repository's cache setting.
+- **Templates.** Create, update, publish and delete [templates](/runners/actions/templates). List a template's builds, read build logs, and rebuild or roll back a template in a region.
+
+Trunk Runners is in private beta. See [Join the beta](/runners/join-the-beta).
