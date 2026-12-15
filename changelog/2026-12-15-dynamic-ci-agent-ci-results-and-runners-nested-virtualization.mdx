@@ -1,0 +1,23 @@
+---
+title: "Dynamic CI: Agent-posted CI results, plus nested virtualization on Runners"
+description: "Agents can post the CI results they ran so Dynamic CI skips those jobs, Runners jobs can start their own VMs, and the v2 API lists every pull request in your organization."
+date: 2026-12-15
+category: Dynamic CI
+type: new-feature
+---
+
+**This week's updates to Dynamic CI, Runners and the v2 API.**
+
+### New features
+
+- **Post CI results for a commit (beta).** An agent that ran a job's checks locally can [post CI results for a commit](/api/beta/dynamic-ci/ci/post-ci-results-for-a-commit) right before `git push`. Dynamic CI then skips that job on the pull request's head commit when the newest result is `passed`. Jobs set to Always run and merge queue runs still run.
+- **List workflow runs (beta).** [List a repository's workflow runs over a time range](/api/beta/dynamic-ci/ci/list-a-repositorys-workflow-runs-over-a-time-range), up to 7 days, with each run's jobs counted and its failed jobs listed.
+- **Nested virtualization on Runners.** Add `nested-virt=true` to a job's `runs-on` label to let it start its own VMs, such as an Android emulator or a QEMU test. A template whose build starts VMs can set `build.nested_virtualization: true`. See [Nested virtualization](/runners/actions/runs-on#nested-virtualization).
+- **List every pull request.** [List pull requests](/api/pullrequests/list-pull-requests) without `number` or `branch` to get pull requests across your organization, most recently updated first. Filter by `repositoryId`, `state` and `author`. Each pull request now includes `draft` and `updatedAt`.
+- **Preview deployments on a pull request.** [Get a pull request](/api/pullrequests/get-a-pull-request) returns `deployments`, the head commit's GitHub preview deployments, such as Vercel, Netlify or Mintlify, with links to open them.
+
+### Updates
+
+- **More false skips caught.** Dynamic CI now also counts a skip as false when the job fails in a later run of the same pull request commit. Filter these with `laterRunOnPr` in the [Decisions API](/api/beta/dynamic-ci/dynamicci/list-dynamic-cis-decisions). To cut false skips caused by flaky tests, see [Fix or quarantine flaky tests](/dynamic-ci/guides/reduce-false-skips#fix-or-quarantine-flaky-tests).
+- **Issues moved to the Health page.** Dynamic CI's Issues, such as a misconfigured gate, now appear on the [Health](https://app.trunk.io/dynamic-ci/health#issues) page.
+- **Buildkite keys need Write CI data.** The API key you use to send Buildkite data to Trunk needs the **Write CI data** permission. Without it, Trunk answers `401`. See [Buildkite](/setup/integrations/buildkite).
