@@ -58,7 +58,7 @@ In each workflow you manage, gate the jobs that test, build or check the change.
 
 When you are unsure about a job, leave it ungated and say so in the pull request. An ungated job runs exactly as before.
 
-A job whose `name:` is only an expression (`name: ${{ matrix.target }}`) can render any name, so Trunk cannot tell its runs from other jobs' runs. Do not rename it in this pull request. List it as a follow-up: give the name fixed text, such as `name: Tests (${{ matrix.target }})`, and update any required check that uses the old name.
+A job whose `name:` is only an expression (`name: ${{ matrix.target }}`) can render any name, so Trunk cannot tell its runs from other jobs' runs. Give the name fixed text, such as `name: Tests (${{ matrix.target }})`, and list the renamed jobs in the pull request, with any required check that uses the old name.
 
 ## 3. Store the API key
 
@@ -245,7 +245,7 @@ Check every edited workflow before you commit:
 4. Every condition starts with `!cancelled()` and compares with `!= 'false'`.
 5. No gated job is read by an ungated job for outputs or artifacts, and every job that reports for a gated job passes when that job is skipped.
 6. Every matrix job has a reporting job, and reads the output that fits its shape: `-exclude` at `exclude:`, `-matrix` at `matrix:`, `-include` at `include:`.
-7. Every job name is the same as before your edits.
+7. Every job name is the same as before your edits, except a name that was only an expression and now has fixed text.
 8. The file is valid. Run `actionlint` if it is installed.
 
 ## 7. Open the pull request
@@ -254,6 +254,7 @@ Create a branch, commit and open a pull request titled "Add Trunk Dynamic CI". I
 
 - The workflows and jobs now managed, and the jobs left alone with the reason for each.
 - The matrix jobs, and which are wired by variation and which run as one unit.
+- The jobs whose names now have fixed text, and the required checks to update for them.
 - What the user still has to do (steps 8 to 10).
 - Which events the filter job runs on, and what that means for the user's merge queue.
 - That nothing is skipped until the repository is set to **Enforced**.
