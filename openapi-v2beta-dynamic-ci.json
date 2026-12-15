@@ -859,6 +859,322 @@
         },
         "required": ["job", "outcome"]
       },
+      "CiWorkflowRunSummaryList": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CiWorkflowRunSummary"
+            },
+            "maxItems": 100
+          },
+          "nextCursor": {
+            "type": ["string", "null"],
+            "description": "Opaque cursor for the next page, or null on the last page. Pass it back verbatim as `cursor`; do not construct or inspect one.",
+            "example": "AQEKZm9vYmFy"
+          },
+          "hasMore": {
+            "type": "boolean",
+            "description": "True when another page is available.",
+            "example": true
+          },
+          "total": {
+            "type": "integer",
+            "description": "Total rows matching the filter. Present only when the request set `includeTotal=true`.",
+            "example": 1247
+          }
+        },
+        "required": ["data", "nextCursor", "hasMore"]
+      },
+      "CiWorkflowRunSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Opaque. Identifies the run's latest attempt.",
+            "example": "8b1c2d3e4f506172"
+          },
+          "workflowId": {
+            "type": ["string", "null"],
+            "description": "As `dynamicCi.listPrJobs` lists it. Null when Trunk no longer has the workflow.",
+            "example": "2b3c4d5e-0000-4000-8000-000000000002"
+          },
+          "workflowName": {
+            "type": ["string", "null"],
+            "example": "app"
+          },
+          "workflowPath": {
+            "type": ["string", "null"],
+            "description": "The GitHub Actions workflow file. Null for a Buildkite pipeline, or a workflow Trunk has not seen a file for.",
+            "example": ".github/workflows/ci.yaml"
+          },
+          "buildkiteOrganizationSlug": {
+            "type": ["string", "null"],
+            "description": "Null unless the workflow is a Buildkite pipeline.",
+            "example": "acme"
+          },
+          "buildkitePipelineSlug": {
+            "type": ["string", "null"],
+            "description": "Null unless the workflow is a Buildkite pipeline.",
+            "example": "deploy"
+          },
+          "runId": {
+            "type": "string",
+            "description": "The provider's run id: a GitHub run, or a Buildkite build number.",
+            "example": "515230"
+          },
+          "attempt": {
+            "type": "integer",
+            "description": "The latest attempt. Always 1 on Buildkite, which retries jobs, not builds.",
+            "example": 1
+          },
+          "url": {
+            "type": ["string", "null"],
+            "example": "https://buildkite.com/acme-ci/app/builds/515230"
+          },
+          "commitSha": {
+            "type": "string",
+            "example": "a0de7a77e8d758a346f83ed19209a5a25814bb17"
+          },
+          "branch": {
+            "type": "string",
+            "example": "trunk-merge/4901/6f1d2c3b-4a59-4e6f-8a7b-9c0d1e2f3a4b"
+          },
+          "trigger": {
+            "$ref": "#/components/schemas/CiRunTrigger"
+          },
+          "prNumber": {
+            "type": ["integer", "null"],
+            "description": "The run's pull request. For a merge queue run, the one its branch names.",
+            "example": 4901
+          },
+          "conclusion": {
+            "$ref": "#/components/schemas/CiRunConclusion"
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-10T17:02:11.000Z"
+          },
+          "finishedAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-10T17:41:56.000Z"
+          },
+          "durationMs": {
+            "type": "integer",
+            "example": 2385000
+          },
+          "jobs": {
+            "$ref": "#/components/schemas/CiRunJobCounts"
+          },
+          "failedJobs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CiFailedJob"
+            },
+            "maxItems": 20,
+            "description": "Jobs whose latest attempt failed or timed out, by name, at most 20."
+          },
+          "labels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CiRunLabel"
+            },
+            "maxItems": 1,
+            "description": "What else Trunk knows about the run."
+          },
+          "failedJobsTruncated": {
+            "type": "boolean",
+            "description": "More than 20 jobs failed.",
+            "example": false
+          }
+        },
+        "required": [
+          "id",
+          "workflowId",
+          "workflowName",
+          "workflowPath",
+          "buildkiteOrganizationSlug",
+          "buildkitePipelineSlug",
+          "runId",
+          "attempt",
+          "url",
+          "commitSha",
+          "branch",
+          "trigger",
+          "prNumber",
+          "conclusion",
+          "startedAt",
+          "finishedAt",
+          "durationMs",
+          "jobs",
+          "failedJobs",
+          "labels",
+          "failedJobsTruncated"
+        ],
+        "description": "The latest attempt of one completed workflow run."
+      },
+      "CiRunTrigger": {
+        "type": "string",
+        "enum": ["pullRequest", "mergeQueue", "branch"],
+        "description": "`mergeQueue` for a run on a Trunk (`trunk-merge/…`) or GitHub (`gh-readonly-queue/…`) merge queue branch, `pullRequest` for a run with a pull request, `branch` for anything else.",
+        "example": "mergeQueue"
+      },
+      "CiRunConclusion": {
+        "type": "string",
+        "enum": ["success", "failure", "timedOut", "cancelled", "skipped"],
+        "example": "failure"
+      },
+      "CiRunJobCounts": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer",
+            "example": 112
+          },
+          "passed": {
+            "type": "integer",
+            "example": 104
+          },
+          "failed": {
+            "type": "integer",
+            "description": "Latest attempt `failure` or `timedOut`.",
+            "example": 1
+          },
+          "cancelled": {
+            "type": "integer",
+            "example": 7
+          },
+          "skipped": {
+            "type": "integer",
+            "example": 0
+          },
+          "other": {
+            "type": "integer",
+            "description": "Jobs still queued or running, or abandoned past the 25-hour open-span cap.",
+            "example": 0
+          },
+          "retriedToPass": {
+            "type": "integer",
+            "description": "Jobs whose latest attempt passed after an earlier one failed. Counted in `passed` too.",
+            "example": 2
+          }
+        },
+        "required": [
+          "total",
+          "passed",
+          "failed",
+          "cancelled",
+          "skipped",
+          "other",
+          "retriedToPass"
+        ],
+        "description": "The latest attempt of every job in the run. The fields other than `total` and `retriedToPass` sum to `total`."
+      },
+      "CiFailedJob": {
+        "type": "object",
+        "properties": {
+          "jobId": {
+            "type": ["string", "null"],
+            "description": "The job's id, as `dynamicCi.listPrJobs` lists it. Null when Trunk has no job definition for it.",
+            "example": "3c4d5e6f-0000-4000-8000-000000000003"
+          },
+          "jobKey": {
+            "type": ["string", "null"],
+            "description": "Null until Trunk has resolved the job's key.",
+            "example": "integration"
+          },
+          "name": {
+            "type": "string",
+            "description": "The rendered name, with matrix values.",
+            "example": "Integration (37/53)"
+          },
+          "conclusion": {
+            "type": "string",
+            "enum": ["failure", "timedOut"],
+            "example": "failure"
+          },
+          "url": {
+            "type": ["string", "null"],
+            "example": "https://buildkite.com/acme-ci/app/builds/515230#019b1a2c"
+          },
+          "attemptCount": {
+            "type": "integer",
+            "example": 2
+          },
+          "failedAttemptCount": {
+            "type": "integer",
+            "example": 2
+          },
+          "failingStep": {
+            "type": ["string", "null"],
+            "description": "From the job's log. Null when Trunk has no log for the job.",
+            "example": "Run tests"
+          },
+          "cause": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CiFailureCause"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "From the job's GitHub check-run annotations, or a Buildkite job's state, exit status and signal reason. Null when they do not say."
+          },
+          "exitStatus": {
+            "type": ["integer", "null"],
+            "description": "A Buildkite job's exit status: 143 when it was terminated, 137 when it was killed (often out of memory). Null for a job not on Buildkite, or when Buildkite reported none.",
+            "example": 143
+          },
+          "summary": {
+            "type": ["string", "null"],
+            "description": "A one-line summary of the failure. Null when the failure has no analysis.",
+            "example": "Integration tests timed out connecting to Postgres"
+          },
+          "clusterId": {
+            "type": ["string", "null"],
+            "description": "Other failures with the same cause: `GET /v2/ci-failure-clusters/{id}`. Null until the failure is clustered.",
+            "example": "0894d6a25f35e0786faac29a"
+          }
+        },
+        "required": [
+          "jobId",
+          "jobKey",
+          "name",
+          "conclusion",
+          "url",
+          "attemptCount",
+          "failedAttemptCount",
+          "failingStep",
+          "cause",
+          "exitStatus",
+          "summary",
+          "clusterId"
+        ]
+      },
+      "CiFailureCause": {
+        "type": "string",
+        "enum": [
+          "runnerDisconnect",
+          "deploymentRejected",
+          "exitCode",
+          "cancelled",
+          "jobTimeout",
+          "agentStopped",
+          "processRunError"
+        ],
+        "description": "Why the job stopped, as the provider reported it. `exitCode`: its command exited with a positive status. `jobTimeout`: it hit its time limit. `runnerDisconnect` (GitHub) and `agentStopped` (Buildkite): the machine running it went away or was stopped. `processRunError` (Buildkite): the agent could not run the command. `deploymentRejected` (GitHub): an environment's protection rule refused it.",
+        "example": "agentStopped"
+      },
+      "CiRunLabel": {
+        "type": "string",
+        "enum": ["passedOnRetry"],
+        "description": "`passedOnRetry`: at least one of the run's jobs failed and then passed when retried.",
+        "example": "passedOnRetry"
+      },
       "PathsFilterWithJobsList": {
         "type": "object",
         "properties": {
@@ -2587,6 +2903,366 @@
                       "error": {
                         "code": "INTERNAL_ERROR",
                         "message": "An unexpected error occurred"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2beta/ci/workflow-runs": {
+      "get": {
+        "operationId": "ci.listWorkflowRuns",
+        "tags": ["ci"],
+        "summary": "List a repository's workflow runs over a time range",
+        "description": "**Beta.** This endpoint and its spec can change at any time, without notice. Fetch the spec again at least every 5 minutes (`GET /v2beta/dynamic-ci/openapi.json`), and do not commit a script or integration that depends on this shape.\n\nThe GitHub Actions runs and Buildkite builds of one repository that finished between `since` and `until`, newest first, each as its latest attempt that started before `until`, with its jobs counted and its failed jobs listed. Runs still in progress are not listed, nor runs of CI job experiments.\n\nThe range is at most 7 days, and defaults to the 24 hours before `until`. The cursor holds the range the first page used, so a run that finishes while you page does not move a page. For a failure rate, read `includeTotal=true&limit=1` once with no `conclusion` and once with `conclusion=failure,timedOut`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25,
+              "description": "Page size, between 1 and 100.",
+              "example": 25
+            },
+            "required": false,
+            "description": "Page size, between 1 and 100.",
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "Opaque cursor from a previous response's `nextCursor`. A cursor is bound to the operation and filter it was minted for.",
+              "example": "AQEKZm9vYmFy"
+            },
+            "required": false,
+            "description": "Opaque cursor from a previous response's `nextCursor`. A cursor is bound to the operation and filter it was minted for.",
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "description": "Set true to include `total` in the response. Costs an extra COUNT query, so it is off by default.",
+              "example": false
+            },
+            "required": false,
+            "description": "Set true to include `total` in the response. Costs an extra COUNT query, so it is off by default.",
+            "name": "includeTotal",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "default": "github.com",
+              "description": "`github.com` is the only supported value today.",
+              "example": "github.com"
+            },
+            "required": false,
+            "description": "`github.com` is the only supported value today.",
+            "name": "host",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "example": "acme"
+            },
+            "required": true,
+            "name": "owner",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "example": "widgets"
+            },
+            "required": true,
+            "name": "name",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "description": "Runs that finished at or after this time. Defaults to 24 hours before `until`.",
+              "example": "2026-12-10T00:00:00Z"
+            },
+            "required": false,
+            "description": "Runs that finished at or after this time. Defaults to 24 hours before `until`.",
+            "name": "since",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "description": "Runs that finished before this time. Defaults to now.",
+              "example": "2026-12-11T00:00:00Z"
+            },
+            "required": false,
+            "description": "Runs that finished before this time. Defaults to now.",
+            "name": "until",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "Comma-separated: `success`, `failure`, `timedOut`, `cancelled`, `skipped`. Defaults to all of them.",
+              "example": "failure,timedOut"
+            },
+            "required": false,
+            "description": "Comma-separated: `success`, `failure`, `timedOut`, `cancelled`, `skipped`. Defaults to all of them.",
+            "name": "conclusion",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "Comma-separated: `pullRequest`, `mergeQueue`, `branch`. Defaults to all of them.",
+              "example": "mergeQueue"
+            },
+            "required": false,
+            "description": "Comma-separated: `pullRequest`, `mergeQueue`, `branch`. Defaults to all of them.",
+            "name": "trigger",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "One workflow or Buildkite pipeline, as `dynamicCi.listPrJobs` lists it. Or name it by `workflowPath`, or by `buildkiteOrganizationSlug` and `buildkitePipelineSlug`.",
+              "example": "2b3c4d5e-0000-4000-8000-000000000002"
+            },
+            "required": false,
+            "description": "One workflow or Buildkite pipeline, as `dynamicCi.listPrJobs` lists it. Or name it by `workflowPath`, or by `buildkiteOrganizationSlug` and `buildkitePipelineSlug`.",
+            "name": "workflowId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "One GitHub Actions workflow, by its file's repository-relative path.",
+              "example": ".github/workflows/ci.yaml"
+            },
+            "required": false,
+            "description": "One GitHub Actions workflow, by its file's repository-relative path.",
+            "name": "workflowPath",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "With `buildkitePipelineSlug`, one Buildkite pipeline.",
+              "example": "acme"
+            },
+            "required": false,
+            "description": "With `buildkitePipelineSlug`, one Buildkite pipeline.",
+            "name": "buildkiteOrganizationSlug",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "With `buildkiteOrganizationSlug`, one Buildkite pipeline.",
+              "example": "app"
+            },
+            "required": false,
+            "description": "With `buildkiteOrganizationSlug`, one Buildkite pipeline.",
+            "name": "buildkitePipelineSlug",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 2147483647,
+              "example": 4901,
+              "description": "One pull request's runs, its merge queue runs included."
+            },
+            "required": false,
+            "description": "One pull request's runs, its merge queue runs included.",
+            "name": "prNumber",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of workflow runs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CiWorkflowRunSummaryList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`VALIDATION_FAILED` | `INVALID_CURSOR` | `CI_HOST_UNSUPPORTED`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "VALIDATION_FAILED": {
+                    "summary": "VALIDATION_FAILED",
+                    "value": {
+                      "error": {
+                        "code": "VALIDATION_FAILED",
+                        "message": "Invalid input: expected string, received undefined"
+                      }
+                    }
+                  },
+                  "INVALID_CURSOR": {
+                    "summary": "INVALID_CURSOR",
+                    "value": {
+                      "error": {
+                        "code": "INVALID_CURSOR",
+                        "message": "Invalid or expired cursor."
+                      }
+                    }
+                  },
+                  "CI_HOST_UNSUPPORTED": {
+                    "summary": "CI_HOST_UNSUPPORTED",
+                    "value": {
+                      "error": {
+                        "code": "CI_HOST_UNSUPPORTED",
+                        "message": "Dynamic CI does not support the repository host gitlab.example.com"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`AUTHENTICATION_REQUIRED` | `INVALID_TOKEN`. A malformed, expired, or deleted credential. Trunk's edge usually answers this before the request reaches the API, with a body that is not this envelope (`{\"error\": \"unauthorized: invalid api key\"}` for a bad API key, or plain text for a bad `x-trunk-token`), so branch on the status. A request with no credential at all gets `403` from the edge.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "AUTHENTICATION_REQUIRED": {
+                    "summary": "AUTHENTICATION_REQUIRED",
+                    "value": {
+                      "error": {
+                        "code": "AUTHENTICATION_REQUIRED",
+                        "message": "No credential was supplied"
+                      }
+                    }
+                  },
+                  "INVALID_TOKEN": {
+                    "summary": "INVALID_TOKEN",
+                    "value": {
+                      "error": {
+                        "code": "INVALID_TOKEN",
+                        "message": "The supplied token failed verification"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`REPOSITORY_NOT_FOUND` | `CI_SCOPE_NOT_FOUND`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "REPOSITORY_NOT_FOUND": {
+                    "summary": "REPOSITORY_NOT_FOUND",
+                    "value": {
+                      "error": {
+                        "code": "REPOSITORY_NOT_FOUND",
+                        "message": "Repository not found"
+                      }
+                    }
+                  },
+                  "CI_SCOPE_NOT_FOUND": {
+                    "summary": "CI_SCOPE_NOT_FOUND",
+                    "value": {
+                      "error": {
+                        "code": "CI_SCOPE_NOT_FOUND",
+                        "message": "A workflow or job in the request does not belong to this repository"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`RATE_LIMIT_EXCEEDED`. Trunk's edge answers this, and does not yet wrap it in the error envelope or send `Retry-After`: treat any `429` as rate limiting, whatever its body, and retry with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "RATE_LIMIT_EXCEEDED": {
+                    "summary": "RATE_LIMIT_EXCEEDED",
+                    "value": {
+                      "error": {
+                        "code": "RATE_LIMIT_EXCEEDED",
+                        "message": "Rate limit exceeded; retry with backoff"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`INTERNAL_ERROR`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "INTERNAL_ERROR": {
+                    "summary": "INTERNAL_ERROR",
+                    "value": {
+                      "error": {
+                        "code": "INTERNAL_ERROR",
+                        "message": "An unexpected error occurred"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "`QUERY_TIMEOUT`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "QUERY_TIMEOUT": {
+                    "summary": "QUERY_TIMEOUT",
+                    "value": {
+                      "error": {
+                        "code": "QUERY_TIMEOUT",
+                        "message": "Reading these decisions took too long. Narrow the window with since and until, or name a repository."
                       }
                     }
                   }
