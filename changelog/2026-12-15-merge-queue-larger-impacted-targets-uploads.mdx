@@ -1,0 +1,16 @@
+---
+title: "Merge Queue: Larger impacted targets uploads"
+description: "Impacted targets uploads through the v2 API now accept bodies up to 20 MB with up to 500,000 targets."
+date: 2026-12-15
+category: Merge Queue
+type: update
+---
+
+**You can now upload far more impacted targets per pull request.**
+
+### Updates
+
+- **Higher upload limits.** [Upload a pull request's impacted targets](/api/impactedtargets/upload-a-pull-requests-impacted-targets) accepts a body up to 20 MB with up to 500,000 targets, up from 100,000. Large monorepos can report every impacted target in one upload.
+- **Clear error when too large.** A body over 20 MB returns `413 Content Too Large`. See [Status codes and errors](/api/errors).
+
+See [Parallel queues](/merge-queue/optimizations/parallel-queues/api) for how to upload impacted targets.
