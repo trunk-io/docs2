@@ -58,6 +58,8 @@ In each workflow you manage, gate the jobs that test, build or check the change.
 
 When you are unsure about a job, leave it ungated and say so in the pull request. An ungated job runs exactly as before.
 
+A job whose `name:` is only an expression (`name: ${{ matrix.target }}`) can render any name, so Trunk cannot tell its runs from other jobs' runs. Do not rename it in this pull request. List it as a follow-up: give the name fixed text, such as `name: Tests (${{ matrix.target }})`, and update any required check that uses the old name.
+
 ## 3. Store the API key
 
 The user creates a key at [API Keys](https://app.trunk.io/settings/developer/api-tokens). When creating it, tick **Generate Dynamic CI plans**: a new key starts with no permissions, and without this one every plan request fails, so every job runs. See [Authentication](https://docs.trunk.io/api/authentication.md).

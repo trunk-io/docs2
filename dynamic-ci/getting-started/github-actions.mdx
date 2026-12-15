@@ -93,6 +93,10 @@ jobs:
   <Step title="Compare the job's output with != 'false'">
     Join other conditions with `&&`.
   </Step>
+
+  <Step title="Give each job name fixed text">
+    A `name:` that is only an expression, such as `name: ${{ matrix.target }}`, can render any name, so Trunk cannot tell its runs from other jobs' runs. Add fixed text: `name: Tests (${{ matrix.target }})`.
+  </Step>
 </Steps>
 
 Once a workflow calls Dynamic CI, Trunk checks its gating and reports problems.
