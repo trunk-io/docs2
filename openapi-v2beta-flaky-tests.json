@@ -551,11 +551,11 @@
             "schema": {
               "type": "boolean",
               "default": false,
-              "description": "Set true to include `total` in the response. Costs an extra COUNT query, so it is off by default.",
+              "description": "Set true to include `total` in the response.",
               "example": false
             },
             "required": false,
-            "description": "Set true to include `total` in the response. Costs an extra COUNT query, so it is off by default.",
+            "description": "Set true to include `total` in the response.",
             "name": "includeTotal",
             "in": "query"
           },
@@ -601,12 +601,12 @@
                   "$ref": "#/components/schemas/TestPullRequestOutcome"
                 },
                 {
-                  "description": "Only pull requests with this outcome."
+                  "description": "Only pull requests with this outcome. `notRescued`: an upload had a failure that was not quarantined. `rescued`: there were failures, and every one was quarantined. `clean`: no upload had a failure."
                 }
               ]
             },
             "required": false,
-            "description": "Only pull requests with this outcome.",
+            "description": "Only pull requests with this outcome. `notRescued`: an upload had a failure that was not quarantined. `rescued`: there were failures, and every one was quarantined. `clean`: no upload had a failure.",
             "name": "outcome",
             "in": "query"
           },
@@ -816,11 +816,11 @@
             "schema": {
               "type": "boolean",
               "default": false,
-              "description": "Set true to include `total` in the response. Costs an extra COUNT query, so it is off by default.",
+              "description": "Set true to include `total` in the response.",
               "example": false
             },
             "required": false,
-            "description": "Set true to include `total` in the response. Costs an extra COUNT query, so it is off by default.",
+            "description": "Set true to include `total` in the response.",
             "name": "includeTotal",
             "in": "query"
           },
@@ -866,12 +866,12 @@
                   "$ref": "#/components/schemas/TestPullRequestOutcome"
                 },
                 {
-                  "description": "Only runs with this outcome."
+                  "description": "Only runs with this outcome. `notRescued`: an upload had a failure that was not quarantined. `rescued`: there were failures, and every one was quarantined. `clean`: no upload had a failure."
                 }
               ]
             },
             "required": false,
-            "description": "Only runs with this outcome.",
+            "description": "Only runs with this outcome. `notRescued`: an upload had a failure that was not quarantined. `rescued`: there were failures, and every one was quarantined. `clean`: no upload had a failure.",
             "name": "outcome",
             "in": "query"
           },
@@ -1093,11 +1093,11 @@
             "schema": {
               "type": "boolean",
               "default": false,
-              "description": "Set true to include `total` in the response. Costs an extra COUNT query, so it is off by default.",
+              "description": "Set true to include `total` in the response.",
               "example": false
             },
             "required": false,
-            "description": "Set true to include `total` in the response. Costs an extra COUNT query, so it is off by default.",
+            "description": "Set true to include `total` in the response.",
             "name": "includeTotal",
             "in": "query"
           },
