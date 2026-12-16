@@ -52,6 +52,8 @@ In repositories with multiple teams or distinct components (like a TypeScript/Py
 
 **PRs can affect multiple targets.** A PR that changes both frontend and backend code will be counted in metrics when filtering by either `frontend` OR `backend`. This means the numbers may not sum to 100% when viewing multiple target filters separately.
 
+**Selecting several targets narrows the results.** The dashboard shows only PRs that impact all of the selected targets. PRs that uploaded `ALL` always match.
+
 **"All Targets" shows aggregate performance.** Selecting "All Targets" displays metrics for every PR, regardless of which targets it impacts. This is the default view and shows overall queue health.
 
 ### Requirements
