@@ -161,9 +161,10 @@ See [Required Status Checks](../administration/advanced-settings#required-status
 For each Branch ruleset whose **Branch targeting criteria** could match `trunk-temp/**/*` or `trunk-merge/**/*` (anything broader than a single protected-branch include):
 
 1. Edit the ruleset.
-2. Under **Branch targeting criteria**, click **Add target** → **Exclude by pattern** and add both:
+2. Under **Branch targeting criteria**, click **Add target** → **Exclude by pattern** and add:
    - `trunk-temp/**/*`
    - `trunk-merge/**/*`
+   - `trunk-conflict-investigation/**/*` (optional: the queue works without it, but Trunk can't show which change caused a merge conflict)
 
    <Info>
      The trailing `/*` is required. GitHub treats `trunk-temp/**` and
@@ -234,6 +235,7 @@ Trunk Merge Queue creates temporary branches to test pull requests before mergin
 
 - `trunk-temp/**/*` — temporary testing branches
 - `trunk-merge/**/*` — merge testing branches
+- `trunk-conflict-investigation/**/*` — short-lived branches that Trunk uses to find the cause of a merge conflict. If a rule blocks them, the queue still works, but Trunk can't show which change caused the conflict.
 
 <Note>
   **Trunk needs unrestricted access** to create, push to, and delete these

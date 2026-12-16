@@ -91,10 +91,12 @@ og:title: "Trunk Merge Queue FAQ"
 
   </Accordion>
 
-  <Accordion title="What are trunk-temp/* branches, and should CI run on them?">
+  <Accordion title="What are trunk-temp/* and trunk-conflict-investigation/* branches, and should CI run on them?">
     No, you should configure your CI to completely ignore `trunk-temp/*` branches. Running workflows on them will only create unnecessary or canceled builds.
 
     The `trunk-temp/*` branch is a temporary, intermediate branch that the merge queue uses to assemble the necessary commits for a test run. Once the build is prepared, this branch is immediately renamed to a `trunk-merge/*` branch.
+
+    Ignore `trunk-conflict-investigation/*` branches too. When a pull request in the queue has a merge conflict, Trunk creates one of these for a short time to find the change that caused it, then deletes it.
 
   </Accordion>
 </AccordionGroup>
