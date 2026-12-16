@@ -1,0 +1,26 @@
+---
+title: "Trunk: Nested virtualization, pull request lists and new beta APIs"
+description: "Runners jobs can start their own VMs, the API lists your organization's pull requests, and new beta endpoints cover Dynamic CI results and Flaky Tests uploads."
+date: 2026-12-16
+category: Web App
+type: new-feature
+---
+
+**Here is what shipped this week across Trunk.**
+
+### New features
+
+- **Nested virtualization on Runners.** Add `nested-virt=true` to a job's `runs-on` label to start its own VMs, such as an Android emulator or a QEMU test. Set `build.nested_virtualization: true` when a template build needs it. See [Nested virtualization](/runners/actions/runs-on#nested-virtualization) and [Templates](/runners/actions/templates#nested-virtualization).
+- **List your pull requests in the API.** [List pull requests](/api/pullrequests/list-pull-requests) now lists every pull request in your organization when you leave out `number` and `branch`. Filter by `repositoryId`, `state` and `author`. Pass `author=me` to see your own. Each row has `draft` and `updatedAt`.
+- **Preview deployments on a pull request.** [Get a pull request](/api/pullrequests/get-a-pull-request) returns `deployments`. These are the head commit's preview deployments on GitHub, such as Vercel, Netlify or Mintlify, with links to open them.
+- **Post CI results to Dynamic CI (beta).** [Post CI results for a commit](/api/beta/dynamic-ci/ci/post-ci-results-for-a-commit) records the jobs you ran before you push. Dynamic CI skips a job on the pull request when its newest result on the head commit is `passed`. [Show what a job runs](/api/beta/dynamic-ci/dynamicci/show-what-a-job-runs) returns a job's steps, so you or an agent can compare them first.
+- **List a repository's workflow runs (beta).** [List a repository's workflow runs](/api/beta/dynamic-ci/ci/list-a-repositorys-workflow-runs-over-a-time-range) returns finished GitHub Actions runs and Buildkite builds over up to 7 days, with failed jobs listed.
+- **Flaky Tests results by pull request and merge queue run (beta).** [List pull requests](/api/beta/flaky-tests/tests/list-pull-requests) and [List merge queue verification runs](/api/beta/flaky-tests/tests/list-merge-queue-verification-runs) summarize test results per pull request or verification run. [List an upload's test runs](/api/beta/flaky-tests/testuploads/list-an-uploads-test-runs) returns every test run in one upload.
+
+### Updates
+
+- **Larger impacted targets uploads.** [Upload a pull request's impacted targets](/api/impactedtargets/upload-a-pull-requests-impacted-targets) now accepts a body up to 20 MB, with up to 500,000 targets.
+- **"Quarantine tests" is now "Change quarantine status."** The API key permission has a clearer name. It still sets a test's quarantine override. Uploads that quarantine failures need only **Upload test results**. See [Permissions](/api/authentication#permissions).
+- **More false skips caught.** Dynamic CI now also counts a skip as false when the job fails in a later run of the same pull request commit. See [Reduce false skips](/dynamic-ci/guides/reduce-false-skips).
+- **Fixed text in job names.** The Dynamic CI setup agent now adds fixed text to a job name that is only an expression, such as `name: Tests (${{ matrix.target }})`, so Trunk can tell its runs apart. It lists the renamed jobs and the required checks to update. See [GitHub Actions setup](/dynamic-ci/getting-started/github-actions).
+- **Create a merge queue from the menu.** Click the menu button (**☰**) above the queue list and select **Create queue**. After you install the GitHub App, Trunk returns you to the page to create a queue. See [Install and create your queue](/merge-queue/getting-started/install-and-create-your-queue).
