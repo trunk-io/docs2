@@ -141,6 +141,6 @@ In the screenshot above, the PR has been submitted to Merge but has not yet been
 
 In [Parallel mode](../optimizations/parallel-queues/), the PR detail page includes a **View Impacted Targets** button when targets have been uploaded for the PR. The modal shows one of three states:
 
-* `IMPACTS_ALL`: The PR depends on everything in the queue, and every PR submitted after this one will depend on it. No parallel optimization is possible.
+* `IMPACTS_ALL`: The PR depends on everything ahead of it in the queue, and every PR queued after it will depend on it.
 * **Specific targets**: A list of each target the PR impacts.
-* **None (empty list)**: An empty list of targets was uploaded. The PR will not depend on anything, and nothing will depend on it.
+* **None (empty list)**: An empty list of targets was uploaded. The PR depends only on an `IMPACTS_ALL` PR ahead of it, and only an `IMPACTS_ALL` PR queued after it will depend on it.
