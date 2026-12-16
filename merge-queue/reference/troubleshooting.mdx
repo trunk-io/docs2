@@ -36,7 +36,19 @@ Start here if a PR you submitted isn't merging:
 
     - Click on the pull request in the Trunk Dashboard to see which checks it's waiting for
     - Verify those checks are running in your CI provider
+    - Look for a newer run of the same check that was cancelled, for example by a concurrency group. GitHub uses the newest run, so the pull request stays blocked even if an older run passed. Re-run the cancelled check
     - If using Push-triggered mode, make sure the check names in `trunk.yaml` exactly match your CI job names
+
+  </Accordion>
+
+  <Accordion title="Pull request stuck in testing after CI passed">
+    **Cause:** Trunk reads results from GitHub, not from your CI provider. If a check finished but its status never reached GitHub, the queue keeps waiting for it.
+
+    **Solution:**
+
+    - In GitHub, check whether the required status shows on the latest commit of the `trunk-merge/` branch
+    - Use [**Restart tests**](/merge-queue/using-the-queue/handle-failed-pull-requests#manually-restarting-failed-pull-requests) to start a new test run
+    - If nobody restarts it, the pull request waits until the [testing timeout](/merge-queue/administration/advanced-settings#timeout-for-tests-to-complete)
 
   </Accordion>
 
