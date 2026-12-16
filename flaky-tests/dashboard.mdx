@@ -237,7 +237,7 @@ The Summary tab, failure details, and Test History tab give you most of what you
 
 #### Drilling into the right parallel worker
 
-The CI job link in the run detail panel points to the parent build, not the specific worker that produced the failure. If your CI runs a single job, this is fine. If you fan out across many parallel workers (some customers run 40+), you'll have to click through workers in the CI provider to find the one whose log contains the failure.
+The CI job link in the run detail panel opens the job that uploaded the results. On GitLab CI, Buildkite and Semaphore, that is the specific job. On CircleCI, it is the parallel run if your build URLs start with `https://circleci.com/gh/` and you use the uploader or RSpec plugin 0.12.9 or later; otherwise it is the whole job. On GitHub Actions, it is the whole workflow run, not the specific job. If your CI runs a single job, or the link opens the specific job, this is fine. If you fan out across many parallel workers (some customers run 40+), you'll have to click through workers in the CI provider to find the one whose log contains the failure.
 
 To shortcut this, capture the per-worker URL at test run time and include it in your JUnit output so it surfaces in the failure detail. Most CI providers expose an environment variable for the running job's URL:
 
