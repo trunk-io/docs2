@@ -320,16 +320,16 @@ Trunk groups PRs into a batch based on:
 * **Maximum wait time and target batch size** — A batch forms when either the target batch size fills, or the maximum wait time elapses with at least one PR present. With a maximum wait time of 0, a batch forms as soon as a testing slot is free, holding up to the target batch size of the PRs waiting.
 * **`--no-batch` flag** — PRs submitted with `--no-batch` (or `noBatch: true` via API) test in isolation, regardless of the batching configuration.
 
-If a PR ahead in the queue declares it impacts ALL targets, every PR queued behind it is serialized behind it — see the next section.
+If a PR ahead in the queue declares it impacts ALL targets, every PR queued behind it depends on it — see the next section.
 
-### An ALL-impacting PR serializes every downstream PR
+### Every downstream PR depends on an ALL-impacting PR
 
-A PR that impacts ALL targets becomes a prerequisite of *every* PR queued behind it. Even a downstream PR that shares no targets with it is serialized behind it and cannot test in parallel until the ALL-impacting PR resolves. Declaring ALL impact means the PR could affect anything, so Trunk cannot safely test anything queued after it in parallel.
+A PR that impacts ALL targets becomes a prerequisite of *every* PR queued behind it. Even a downstream PR that shares no targets with it is tested on top of it. Declaring ALL impact means the PR could affect anything, so Trunk cannot treat anything queued after it as independent of it.
 
-Concretely: if PR-A impacts ALL targets and PR-B impacts only `docs`, PR-B cannot test in parallel behind PR-A. PR-B waits until PR-A finishes. No parallel optimization is possible past an ALL-impacting PR.
+The PRs behind it don't depend on each other unless they share targets. For example, PR-A impacts ALL targets, PR-B impacts only `docs`, and PR-C impacts only `api`. PR-B and PR-C are each tested with PR-A's changes, but they test in separate lanes, and one can fail without affecting the other.
 
 <Info>
-ALL impact is a serialization point: every PR behind it depends on it regardless of target overlap, so parallel queues collapse to a single lane until the ALL-impacting PR clears.
+If an ALL-impacting PR fails and is removed, every PR behind it restarts. Declare ALL only for changes that can affect everything.
 </Info>
 
 ### Transitive dependents are usually captured by impacted targets
