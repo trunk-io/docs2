@@ -336,7 +336,9 @@ If an ALL-impacting PR fails and is removed, every PR behind it restarts. Declar
 
 A common worry: "PR-1 changes target X, PR-2 introduces a feature that depends on X's old behavior. Will they merge in parallel and break main?"
 
-If the two PRs share zero impacted targets, the queue treats them as parallel-safe. In practice this is rare: most impact-detection tools (Bazel, Nx, and similar) include transitive dependents when computing impacted targets. PR-2 would typically list target X as well, putting them in the same lane.
+If the two PRs share zero impacted targets, the queue treats them as parallel-safe. In practice this is rare: most impact-detection tools (Bazel, Nx, and similar) include transitive dependents when computing impacted targets. PR-1 lists everything that already depends on X, so a PR that touches any of it lands in the same lane.
+
+The exception is a dependency that PR-2 adds. When PR-1's targets were computed, nothing linked PR-2's code to X, and PR-2 may list only its own targets. The queue compares only the target names each PR uploads, so it can't see the new link. To cover this case, have your impact-detection setup also upload the targets a PR newly depends on, or upload ALL when a PR changes the dependency graph.
 
 If your impact-detection setup misses transitive dependents, you'll see false-parallel merges. That's a signal to widen your impact graph, not to disable parallel mode.
 
