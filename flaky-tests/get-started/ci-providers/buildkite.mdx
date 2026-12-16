@@ -13,6 +13,10 @@ Flaky Test support for source control providers like GitLab and BitBucket is sti
 
 Before you start on these steps, see the [Test Frameworks](../frameworks/) docs for instructions on producing a Trunk-compatible output for your test framework.
 
+<Info>
+**Setting up Dynamic CI on Buildkite?** [Set up OpenTelemetry for Buildkite](/setup/integrations/buildkite).
+</Info>
+
 ## Setup steps
 
 Work through the steps below in order. Once you've finished the last one, you're set up — navigate to [app.trunk.io](https://app.trunk.io) to see your results.
@@ -43,6 +47,8 @@ Create a [test collection](/flaky-tests/test-collections) under **Flaky Tests** 
 ## Add the Trunk Token as a Secret
 
 Store the Trunk slug and API token obtained in the previous step in your as a new [Buildkite CI secret](https://buildkite.com/docs/pipelines/security/secrets/managing) named `TRUNK_ORG_URL_SLUG` and `TRUNK_API_TOKEN` respectively.
+
+If you already use [Dynamic CI](/dynamic-ci/getting-started/buildkite), make sure the key in `TRUNK_API_TOKEN` also has **Upload test results**. You can edit its permissions in [API Keys](https://app.trunk.io/settings/developer/api-tokens).
 
 ## Upload to Trunk
 
