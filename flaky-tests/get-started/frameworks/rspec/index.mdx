@@ -61,7 +61,7 @@ Set these variables to upload test results:
 | Environment Variable | Description |
 | --- | --- |
 | `TRUNK_ORG_URL_SLUG` | Your Trunk organization URL slug |
-| `TRUNK_API_TOKEN` | Your Trunk organization API token |
+| `TRUNK_API_TOKEN` | A Trunk API key with the **Upload test results** permission |
 | `TRUNK_TEST_COLLECTION_ID` | The ID of the [test collection](/flaky-tests/test-collections) to upload to, copied from the collection in the Trunk app |
 
 These optional environment variables can be set in your project to change the behavior of the RSpec plugin.
@@ -101,7 +101,7 @@ You make an upload to Trunk using the following command:
 ```sh
 TRUNK_ORG_URL_SLUG=<TRUNK_ORG_URL_SLUG> \
 TRUNK_TEST_COLLECTION_ID=<TRUNK_TEST_COLLECTION_ID> \
-TRUNK_API_TOKEN=<TRUNK_ORG_TOKEN> \
+TRUNK_API_TOKEN=<TRUNK_API_KEY> \
 bundle exec rspec
 ```
 

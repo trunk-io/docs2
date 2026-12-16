@@ -47,7 +47,7 @@ You make an upload to Trunk using the following command:
 <CodeGroup>
 ```bash Linux (x64)
 SKU="trunk-analytics-cli-x86_64-unknown-linux.tar.gz"
-VERSION=$(curl -fsSL https://trunk.io/releases/analytics-cli/prod/channel.json | cut -d'"' -f4)
+VERSION=$(curl -fsSL https://trunk.io/releases/analytics-cli/prod/channel-1.json | cut -d'"' -f4)
 curl -fL --retry 3 \
   "https://trunk.io/releases/analytics-cli/prod/${VERSION}/${SKU}" \
   | tar -xz
@@ -56,11 +56,11 @@ chmod +x trunk-analytics-cli
 ./trunk-analytics-cli upload --xcresult-path "./test-results.xcresult" \
     --org-url-slug <TRUNK_ORG_URL_SLUG> \
     --test-collection-id <TRUNK_TEST_COLLECTION_ID> \
-    --token <TRUNK_ORG_TOKEN>
+    --token <TRUNK_API_KEY>
 ```
 ```bash Linux (arm64)
 SKU="trunk-analytics-cli-aarch64-unknown-linux.tar.gz"
-VERSION=$(curl -fsSL https://trunk.io/releases/analytics-cli/prod/channel.json | cut -d'"' -f4)
+VERSION=$(curl -fsSL https://trunk.io/releases/analytics-cli/prod/channel-1.json | cut -d'"' -f4)
 curl -fL --retry 3 \
   "https://trunk.io/releases/analytics-cli/prod/${VERSION}/${SKU}" \
   | tar -xz
@@ -69,11 +69,11 @@ chmod +x trunk-analytics-cli
 ./trunk-analytics-cli upload --xcresult-path "./test-results.xcresult" \
     --org-url-slug <TRUNK_ORG_URL_SLUG> \
     --test-collection-id <TRUNK_TEST_COLLECTION_ID> \
-    --token <TRUNK_ORG_TOKEN>
+    --token <TRUNK_API_KEY>
 ```
 ```bash macOS (arm64)
 SKU="trunk-analytics-cli-aarch64-apple-darwin.tar.gz"
-VERSION=$(curl -fsSL https://trunk.io/releases/analytics-cli/prod/channel.json | cut -d'"' -f4)
+VERSION=$(curl -fsSL https://trunk.io/releases/analytics-cli/prod/channel-1.json | cut -d'"' -f4)
 curl -fL --retry 3 \
   "https://trunk.io/releases/analytics-cli/prod/${VERSION}/${SKU}" \
   | tar -xz
@@ -82,11 +82,11 @@ chmod +x trunk-analytics-cli
 ./trunk-analytics-cli upload --xcresult-path "./test-results.xcresult" \
     --org-url-slug <TRUNK_ORG_URL_SLUG> \
     --test-collection-id <TRUNK_TEST_COLLECTION_ID> \
-    --token <TRUNK_ORG_TOKEN>
+    --token <TRUNK_API_KEY>
 ```
 ```bash macOS (x64)
 SKU="trunk-analytics-cli-x86_64-apple-darwin.tar.gz"
-VERSION=$(curl -fsSL https://trunk.io/releases/analytics-cli/prod/channel.json | cut -d'"' -f4)
+VERSION=$(curl -fsSL https://trunk.io/releases/analytics-cli/prod/channel-1.json | cut -d'"' -f4)
 curl -fL --retry 3 \
   "https://trunk.io/releases/analytics-cli/prod/${VERSION}/${SKU}" \
   | tar -xz
@@ -95,11 +95,11 @@ chmod +x trunk-analytics-cli
 ./trunk-analytics-cli upload --xcresult-path "./test-results.xcresult" \
     --org-url-slug <TRUNK_ORG_URL_SLUG> \
     --test-collection-id <TRUNK_TEST_COLLECTION_ID> \
-    --token <TRUNK_ORG_TOKEN>
+    --token <TRUNK_API_KEY>
 ```
 </CodeGroup>
 
-You can find your Trunk organization slug and token in the settings or by following these [instructions](/flaky-tests/get-started/ci-providers/otherci#trunk-organization-slug-and-token). The collection ID identifies the [test collection](/flaky-tests/test-collections) the results belong to, and you copy it from that collection in the Trunk app. After your upload, you can verify that Trunk has received and processed it successfully in the **Uploads** tab. Warnings will be displayed if the report has issues.
+You can find your Trunk organization slug in the settings, and create an API key with the **Upload test results** permission by following these [instructions](/flaky-tests/get-started/ci-providers/otherci#trunk-organization-slug-and-token). The collection ID identifies the [test collection](/flaky-tests/test-collections) the results belong to, and you copy it from that collection in the Trunk app. After your upload, you can verify that Trunk has received and processed it successfully in the **Uploads** tab. Warnings will be displayed if the report has issues.
 
 <Frame>
 <img className="block dark:hidden" src="/assets/_shared/data-uploads-light.png" alt="" />
@@ -121,7 +121,7 @@ Pass `--use-experimental-xcresult-test-locations` to take each test's file from 
     --use-experimental-xcresult-test-locations \
     --org-url-slug <TRUNK_ORG_URL_SLUG> \
     --test-collection-id <TRUNK_TEST_COLLECTION_ID> \
-    --token <TRUNK_ORG_TOKEN>
+    --token <TRUNK_API_KEY>
 ```
 
 With the flag set:
@@ -144,7 +144,7 @@ You can see exactly what the flag changes before sending anything to Trunk. Run 
     --use-experimental-xcresult-test-locations \
     --org-url-slug <TRUNK_ORG_URL_SLUG> \
     --test-collection-id <TRUNK_TEST_COLLECTION_ID> \
-    --token <TRUNK_ORG_TOKEN> \
+    --token <TRUNK_API_KEY> \
     --dry-run --disable-quarantining
 ```
 
