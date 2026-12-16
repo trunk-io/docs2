@@ -41,6 +41,15 @@ When the tracer merges, you are ready to switch:
 3. Tell your team about the new workflow. [Using the queue](./using-the-queue/) is a good place to start.
 
 </Step>
+<Step title="Enforce merging through Trunk">
+
+Make sure only Trunk can merge into your branch. In GitHub, navigate to **Settings** → **Rules** → **Rulesets** and create a ruleset for the branch that enables **Restrict updates**. Under **Bypass list**, add the Trunk GitHub App (`trunk-io`) and set its bypass mode to **Exempt**. Pull requests can then reach the branch only through Trunk Merge Queue. See [Configure branch protection](./getting-started/configure-branch-protection#option-a-github-rulesets-recommended) for the full setup.
+
+<Note>
+Do not make Trunk's status check a required check. A required Trunk check blocks every pull request that Trunk has not tested yet, so Trunk refuses that setup.
+</Note>
+
+</Step>
 </Steps>
 
 ***
