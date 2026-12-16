@@ -1,0 +1,16 @@
+---
+title: "Dynamic CI: Post CI results and list workflow runs in the beta API"
+description: "Post the CI jobs you already ran for a commit so Dynamic CI skips them on the pull request, and list a repository's workflow runs over a time range."
+date: 2026-12-16
+category: Dynamic CI
+type: new-feature
+---
+
+**Jobs you already ran before pushing no longer have to run again in CI.** Both endpoints are in the Dynamic CI beta API.
+
+### New features
+
+- **Post CI results.** [Post CI results for a commit](/api/beta/dynamic-ci/ci/post-ci-results-for-a-commit) right before `git push`, for example from a coding agent. Dynamic CI skips a job on the pull request when its newest result on the head commit is `passed`. Jobs set to Always run and jobs the merge queue runs still run. Post again after a new commit, an amend or a rebase. This needs the **Generate Dynamic CI plans** API key permission.
+- **Workflow runs over a time range.** [List a repository's workflow runs](/api/beta/dynamic-ci/ci/list-a-repositorys-workflow-runs-over-a-time-range) that finished in a window of up to 7 days, across GitHub Actions and Buildkite. Each run shows its job counts and failed jobs, so you can work out a failure rate.
+
+Beta endpoints can change without notice. See the [API reference](/api) for details.
