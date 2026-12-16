@@ -77,7 +77,9 @@ A collection's metrics begin at its first upload — there is no backfill — so
 
 You can view a table of all your test cases and their current status in Trunk Flaky Tests.
 
-Filters can also be set on the table to narrow test results down by test status, quarantine setting, ticket status, or by the name, file, or suite name of the test case.
+Filters can also be set on the table to narrow test results down by test status, quarantine setting, ticket status, or by the name, file, or suite name of the test case. The text filters match any part of the value and ignore case.
+
+By default, the table shows only tests that ran in the last 7 days. Select **30D** in the range toggle above the table to include tests that ran in the last 30 days. [`GET /v2/tests`](/api/tests/list-and-search-tests) has no such limit, so it can list flaky tests that the table doesn't show.
 
 The table is sorted by default by the number of PRs impacted by the case, which is the best way to measure the impact of a flaky test. You can click on each test case to view [the test case’s details](./dashboard#test-case-details).
 
