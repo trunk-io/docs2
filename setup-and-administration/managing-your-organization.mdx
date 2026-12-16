@@ -69,9 +69,15 @@ If your organization uses verified-domain auto-join (any user with a matching em
 
 If a user was already auto-joined as a Member before a higher-role invite was sent, re-clicking the invite link upgrades their membership to the invited role rather than producing an error.
 
+### Single sign-on (SSO)
+
 <Tip>
 Trunk also supports SSO login. If you wish to use SSO, please contact us at support@trunk.io. With SSO, your identity provider can also manage members and roles for you with [directory sync (SCIM)](./directory-sync).
 </Tip>
+
+Trunk support sends you a setup link that shows the values your identity provider needs. Other sign-in methods keep working after you set up SSO. If you want SSO to be the only way in, ask support to require it for your email domain. Other sign-in methods are then refused for that domain.
+
+Once SSO is required, removing someone in your identity provider stops them from signing in again. A Trunk session they already have keeps working until it expires. They stay a member in Trunk until an admin removes them, unless you use [directory sync](./directory-sync).
 
 ***
 
