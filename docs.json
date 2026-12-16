@@ -1215,6 +1215,41 @@
                     ]
                   }
                 ]
+              },
+              {
+                "group": "Flaky Tests",
+                "pages": [
+                  {
+                    "group": "Pull requests",
+                    "openapi": {
+                      "source": "/openapi-v2beta-flaky-tests.json",
+                      "directory": "/api/beta/flaky-tests"
+                    },
+                    "pages": [
+                      "GET /v2beta/tests/pull-requests"
+                    ]
+                  },
+                  {
+                    "group": "Merge queue",
+                    "openapi": {
+                      "source": "/openapi-v2beta-flaky-tests.json",
+                      "directory": "/api/beta/flaky-tests"
+                    },
+                    "pages": [
+                      "GET /v2beta/tests/verification-runs"
+                    ]
+                  },
+                  {
+                    "group": "Test uploads",
+                    "openapi": {
+                      "source": "/openapi-v2beta-flaky-tests.json",
+                      "directory": "/api/beta/flaky-tests"
+                    },
+                    "pages": [
+                      "GET /v2beta/test-uploads/{id}/test-runs"
+                    ]
+                  }
+                ]
               }
             ]
           }
