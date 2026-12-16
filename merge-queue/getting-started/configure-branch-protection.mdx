@@ -22,6 +22,8 @@ Trunk Merge Queue respects GitHub's branch protection rules and works with both 
 
 The configurations on this page (push restrictions for the `trunk-io` bot, and excluding `trunk-temp/**/*` and `trunk-merge/**/*` from protection) ensure branch protection doesn't _block_ Trunk from doing its job. They don't change either of the roles above.
 
+When you change a Classic branch protection rule, Trunk checks every waiting PR again. A ruleset change doesn't trigger that check. If a PR is still waiting after you edit a ruleset, comment `/trunk merge` on it again. To check every waiting PR at once, set the queue to **Paused** and then back to **Running**. No PRs merge while the queue is paused.
+
 ## Choose your testing approach
 
 Trunk Merge Queue can test pull requests in two ways. Choose the approach that fits your CI setup:
