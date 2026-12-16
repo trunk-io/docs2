@@ -89,6 +89,8 @@ These optional environment variables can be set in your project to change the be
 | `TRUNK_USE_UNCLONED_REPO`         | Set to 'true' for uncloned repo mode                      |
 | `TRUNK_LOCAL_UPLOAD_DIR`          | Directory to save test results locally (disables upload)  |
 | `DISABLE_RSPEC_TRUNK_FLAKY_TESTS` | Set to 'true' to completely disable Trunk                 |
+| `TRUNK_QUARANTINE_QUERY_FAILURE_EXIT` | Set to 'true' to stop the run at the first failing test if the plugin can't look up quarantined tests. By default, the run continues and no failures are quarantined |
+| `TRUNK_DEBUG`                     | Set to any value to print debug logs, for example when an upload fails |
 
 ## Try It Locally
 
