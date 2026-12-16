@@ -1,0 +1,15 @@
+---
+title: "Flaky Tests: Pass-on-retry Resolve after is capped at 14 days"
+description: "A pass-on-retry monitor's Resolve after period can be at most 14 days, in the web app and the API alike."
+date: 2026-12-16
+category: Flaky Tests
+type: update
+---
+
+**The web app and the API now share the same limit for a pass-on-retry monitor's recovery period.**
+
+### Updates
+
+- **14-day Resolve after limit.** A pass-on-retry monitor's **Resolve after** period can be up to 14 days (336 hours), whether you set it in the web app or when you [create](/api/testcollections/create-a-monitor) or [edit](/api/monitors/edit-a-monitor) a monitor through the API. The API previously accepted up to 30 days.
+
+See [Pass-on-retry monitor](/flaky-tests/detection/pass-on-retry-monitor) to choose a recovery period.
