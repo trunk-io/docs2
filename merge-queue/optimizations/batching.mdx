@@ -316,7 +316,7 @@ Use the merge queue graph view to see how batches and parallel-queue lanes overl
 Trunk groups PRs into a batch based on:
 
 * **Queue order** — PRs are considered for batching by [priority](./priority-merging), then by when they became ready to test, not when they were submitted.
-* **Target overlap** — In parallel mode, PRs only batch together if they share enough impacted-target overlap to belong to the same lane. PRs with disjoint target sets stay in separate lanes and don't batch with each other.
+* **Target overlap** — In parallel mode, PRs only batch together if they share enough impacted-target overlap to belong to the same lane. The overlap can be indirect: if PR-A shares a target with PR-B, and PR-B shares a different one with PR-C, all three can batch together. PRs that nothing connects stay in separate lanes and don't batch with each other.
 * **Maximum wait time and target batch size** — A batch forms when either the target batch size fills, or the maximum wait time elapses with at least one PR present. With a maximum wait time of 0, a batch forms as soon as a testing slot is free, holding up to the target batch size of the PRs waiting.
 * **`--no-batch` flag** — PRs submitted with `--no-batch` (or `noBatch: true` via API) test in isolation, regardless of the batching configuration.
 
