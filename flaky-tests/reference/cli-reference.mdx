@@ -321,7 +321,7 @@ The `upload` and `test` commands accept the following options:
 | `--repo-head-sha` `<REPO_HEAD_SHA>` | Value to override SHA of repository head. **Optional**. |
 | `--repo-head-branch <REPO_HEAD_BRANCH>` | Value to override branch of repository head. **Optional**. |
 | `--repo-head-commit-epoch <REPO_HEAD_COMMIT_EPOCH>` | Value to override commit epoch of repository head. **Optional**. |
-| `--codeowners-path <CODEOWNERS_PATH>` | Value to override CODEOWNERS file or directory path. **Optional**. |
+| `--codeowners-path <CODEOWNERS_PATH>` | Directory that contains your `CODEOWNERS` file, relative to the repository root, if it isn't in the root, `.github`, `.gitlab`, `.bitbucket` or `docs`. Pass the directory, not the file: a file path is ignored. Can also be set with the `TRUNK_CODEOWNERS_PATH` environment variable. **Optional**. |
 | `--use-bazel-target-for-codeowners` | When uploading a Bazel BEP file, use the Bazel target as a fallback path to associate test cases to codeowners. **Optional**. |
 | `--allow-empty-test-results` | Don't fail commands if test results are empty or missing. Use it when you sometimes skip all tests for certain CI jobs. Defaults to `true`. |
 | `--variant <VARIANT_NAME>` | Upload tests to a specific variant group. **Optional**. |
