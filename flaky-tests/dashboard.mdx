@@ -118,6 +118,8 @@ The **Monitors** tab opens on a monitor history swimlane: one row per monitor, e
 
 If you have a codeowners file configured in your repos, you will see who owns each flaky test in the test details view. We support code owners for [GitHub](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners) and [GitLab](https://docs.gitlab.com/ee/user/project/codeowners/) repos.
 
+Each upload matches its tests against the `CODEOWNERS` file in that CI job's checkout, and a test shows the owners from its most recent upload on any branch. If owners disappear or change unexpectedly, look for a recent run on a branch with an outdated `CODEOWNERS` file.
+
 <Frame caption="You can find the code owners of each test on the top right of the test details screen.">
 <img className="block dark:hidden" src="/assets/flaky-tests/details-code-owners-light.png" alt="" />
 <img className="hidden dark:block" src="/assets/flaky-tests/details-code-owners-dark.png" alt="" />
