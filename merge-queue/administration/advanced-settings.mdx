@@ -230,6 +230,8 @@ There are three ways to tell Merge Queue which status checks to wait on while te
 2. **Trunk UI override** — Configure required statuses directly in the Trunk UI.
 3. **`.trunk/trunk.yaml` override** — Declare required statuses in `merge.required_statuses`.
 
+Merge Queue uses only one of these and never combines them. Statuses set on the queue (in the Trunk UI, the API, or Terraform) win, then `.trunk/trunk.yaml`, then branch protection.
+
 All three work regardless of which testing mode you chose (Draft PR or Push-Triggered).
 
 <Info>
@@ -272,6 +274,8 @@ merge:
 ```
 
 The status check names must exactly match the CI job names that report status to GitHub.
+
+Merge Queue reads this file from the branch it is testing, so a PR that edits `merge.required_statuses` is tested with its own edit. Required statuses are the only queue setting you can keep in this file. To manage the other settings as code, use [Terraform](./terraform).
 
 ***
 
