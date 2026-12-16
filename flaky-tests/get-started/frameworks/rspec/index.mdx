@@ -54,6 +54,10 @@ bundle update rspec_trunk_flaky_tests
 If a failing test raises `RSpec::Core::MultipleExceptionError`, only one of the captured exceptions appears in the failure detail view today. See [Known limitations](../../../dashboard#known-limitations) for the current status and workaround.
 </Info>
 
+### Pending and skipped examples
+
+Results follow RSpec's own rules. A `pending` example that still fails counts as a pass. One that now passes counts as a failure, and you can quarantine it like any other failure. Skipped examples are reported as skipped.
+
 ### Environment Variables
 
 Set these variables to upload test results:
