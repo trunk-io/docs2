@@ -36,6 +36,11 @@ In BuildKite, navigate to **Settings** → **Notification Services**, then add a
 | Endpoint | `https://api.trunk.io/v2/ci/buildkite` |
 | Headers | `Authorization: Bearer <your Trunk API key>` |
 
+## Next
+
+- [Flaky Tests for Buildkite](/flaky-tests/get-started/ci-providers/buildkite): upload test results.
+- [Dynamic CI for Buildkite](/dynamic-ci/getting-started/buildkite): skip steps a change doesn't need.
+
 ## Troubleshooting
 
 **Nothing arrives at all.** The endpoint answers `401` for a token it does not recognize or that lacks **Write CI data**, and `200` for everything it accepts, including an export it skips. Check the token first, then the repository gate below. A header without the `Bearer ` prefix is also rejected with `401`, so check its format too.

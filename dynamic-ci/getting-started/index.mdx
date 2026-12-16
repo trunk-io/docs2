@@ -33,7 +33,7 @@ This guide takes you from no Trunk account to Dynamic CI skipping jobs on your p
   <Step title="Make an API key with the Generate Dynamic CI plans permission">
     [Create an API key](/api/authentication#create-an-api-key) at [API Keys](https://app.trunk.io/settings/developer/api-tokens), and select the **Generate Dynamic CI plans** permission. A new key has no permissions, and without this one every plan request fails and every job runs.
 
-    Store the key as a repository or organization secret named `TRUNK_API_TOKEN` (GitHub Actions), or in Buildkite's secret store with the same name.
+    Store the key as a repository or organization secret named `TRUNK_API_TOKEN` (GitHub Actions), or in Buildkite's secret store with the same name. If you already use Flaky Tests, make sure that key also has **Generate Dynamic CI plans**. You can edit its permissions in [API Keys](https://app.trunk.io/settings/developer/api-tokens).
   </Step>
 
   <Step title="Add Dynamic CI to your CI">

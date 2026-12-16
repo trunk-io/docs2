@@ -4,10 +4,16 @@ description: "Add the Dynamic CI plugin to a Buildkite pipeline."
 og:title: "Set up Trunk Dynamic CI for Buildkite"
 ---
 
+<Info>
+**Uploading test results from Buildkite?** [Configure test uploads in CI](/flaky-tests/get-started/ci-providers/buildkite).
+</Info>
+
 <Steps>
   <Step title="Store a Trunk API key in Buildkite">
     [Create a Trunk API key](/api/authentication) and add it to Buildkite's secret store as `TRUNK_API_TOKEN`.
     When you create it, select the **Generate Dynamic CI plans** permission. A new key has no permissions, and without this one Trunk refuses every plan request and every job runs.
+
+    If you already use [Flaky Tests](/flaky-tests/get-started/ci-providers/buildkite), make sure the key in `TRUNK_API_TOKEN` also has **Generate Dynamic CI plans**. You can edit its permissions in [API Keys](https://app.trunk.io/settings/developer/api-tokens).
   </Step>
   <Step title="Export Buildkite's CI data to Trunk">
     [Turn on Buildkite's OpenTelemetry export to Trunk](/setup/integrations/buildkite). Dynamic CI learns about your pipelines and steps from it.
