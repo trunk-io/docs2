@@ -374,11 +374,9 @@ So if a batch ahead of yours is removed (for example, because it failed bisectio
 If you're seeing unexplained re-tests of already-passing batches, check whether optimistic merging is disabled.
 </Info>
 
-### MQ-only failures aren't yet flakiness signals
+### Merge queue failures can be flakiness signals
 
-A test that fails in the merge queue but passes on main isn't currently fed into [Trunk Flaky Tests](../../flaky-tests/overview) as a flakiness signal. Similarly, bisection test runs aren't surfaced as flakiness data today.
-
-In practice, the queue's anti-flake protection (optimistic merging + PFD) catches a lot of these transient failures without needing a separate flakiness signal. But if you're trying to understand why an MQ-only flake doesn't show up in your flaky-test dashboard, that's why.
+If your CI uploads test results from merge queue runs, [Trunk Flaky Tests](../../flaky-tests/overview) can use them to detect flaky tests. A [pass-on-retry monitor](../../flaky-tests/detection/pass-on-retry-monitor) flags a test that fails and then passes on the same merge queue commit. You can also limit a [failure rate](../../flaky-tests/detection/failure-rate-monitor) or [failure count](../../flaky-tests/detection/failure-count-monitor) monitor to merge queue branches.
 
 ### Event-side view
 
