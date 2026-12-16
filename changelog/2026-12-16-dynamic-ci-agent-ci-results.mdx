@@ -1,0 +1,20 @@
+---
+title: "Dynamic CI: Skip jobs your agent already ran"
+description: "Coding agents can post the CI jobs they ran locally, so Dynamic CI skips a job that already passed on the commit. New beta endpoints also show a job's steps and list a repository's workflow runs."
+date: 2026-12-16
+category: Dynamic CI
+type: new-feature
+---
+
+**A coding agent can now tell Trunk which CI jobs it already ran and passed, so Dynamic CI does not run them again.** The new endpoints are in the [Dynamic CI beta API](/api/beta/dynamic-ci/ci/post-ci-results-for-a-commit).
+
+### New features
+
+- **Post CI results for a commit.** Right before `git push`, an agent [posts the result](/api/beta/dynamic-ci/ci/post-ci-results-for-a-commit) of each job it ran. Dynamic CI skips a job when its newest result on the pull request's head commit is `passed`. A job set to Always run, and every job in the merge queue, still runs. Results apply only to the commit they name, so post again after a new commit, an amend or a rebase. Needs an API key with the **Generate Dynamic CI plans** permission.
+- **Show what a job runs.** [Read one job's steps](/api/beta/dynamic-ci/dynamicci/show-what-a-job-runs) as Trunk parsed them from the workflow file on your default branch, with secret names redacted. An agent can compare them with the commands it ran before it posts a result.
+
+### Updates
+
+- **Workflow runs over a time range.** [List a repository's finished workflow runs](/api/beta/dynamic-ci/ci/list-a-repositorys-workflow-runs-over-a-time-range) on GitHub Actions or Buildkite, up to 7 days at a time, with jobs counted and failed jobs listed. Filter by conclusion, trigger, workflow or pull request, for example to work out a failure rate.
+
+These endpoints are in beta and can change. Read the [beta spec](https://api.trunk.io/v2beta/dynamic-ci/openapi.json) again before you depend on a field.
