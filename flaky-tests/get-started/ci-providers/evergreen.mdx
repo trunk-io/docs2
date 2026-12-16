@@ -18,23 +18,23 @@ Before you start on these steps, see the [Test Frameworks](../frameworks/) docs 
 Work through the steps below in order. Once you've finished the last one, you're set up — navigate to [app.trunk.io](https://app.trunk.io) to see your results.
 
 <Steps>
-  <Step title={<a href="#trunk-organization-slug-and-token">Get your Trunk organization slug, token, and collection ID</a>} />
-  <Step title={<a href="#store-the-trunk-token-as-a-project-variable">Store your token as a private Evergreen project variable</a>} />
+  <Step title={<a href="#trunk-organization-slug-and-token">Get your Trunk organization slug, API key, and collection ID</a>} />
+  <Step title={<a href="#store-the-trunk-token-as-a-project-variable">Store your API key as a private Evergreen project variable</a>} />
   <Step title={<a href="#upload-to-trunk">Configure your project to upload to Trunk</a>} />
   <Step title={<a href="#validate-your-uploads">Validate your uploads in Trunk</a>} />
 </Steps>
 
 ## Trunk Organization Slug and Token
 
-Before setting up uploads to Trunk, you must sign in to [app.trunk.io](https://app.trunk.io/login?intent=flaky%20tests) and obtain your Trunk organization slug, your token, and the ID of the test collection to upload to.
+Before setting up uploads to Trunk, you must sign in to [app.trunk.io](https://app.trunk.io/login?intent=flaky%20tests) and obtain your Trunk organization slug, an API key, and the ID of the test collection to upload to.
 
 ### Trunk Slug
 
 You can find your organization slug under **Settings** → **Organization** → **General**. You'll use it in your upload command in a later step.
 
-### Trunk Token
+### Trunk API Key
 
-You can find your token under **Settings** → **Developer** → **API Keys**, in the **Organization API token (v1)** section. Since this is a secret, do not leak it publicly. Ensure you get your _organization token_, not an API key or a repo token.
+Create an API key under **Settings** → **Developer** → **API Keys** with the **Create Key** button, and select the **Upload test results** permission. The key starts with `trunk_v2_` and is shown only once. See [Create an API key](/flaky-tests/get-started/trunk-cli#create-an-api-key).
 
 ### Test Collection ID
 
@@ -42,10 +42,10 @@ Create a [test collection](/flaky-tests/test-collections) under **Flaky Tests** 
 
 ## Store the Trunk Token as a Project Variable
 
-Store your Trunk API token as an Evergreen project variable so tasks can read it as an expansion.
+Store your Trunk API key as an Evergreen project variable so tasks can read it as an expansion.
 
 1. Open your project's settings in Evergreen and go to **Variables**.
-2. Add a variable named `trunk_token` with your Trunk organization API token as the value.
+2. Add a variable named `trunk_token` with your Trunk API key as the value.
 3. Check **Private** so the value is redacted from the projects page, the API, and task logs.
 4. Save the settings.
 
@@ -101,7 +101,7 @@ functions:
           elif [ -z "$COMMIT_BRANCH" ]; then
             export COMMIT_BRANCH="evergreen-patch/${version_id}"
           fi
-          VERSION=$(curl -fsSL https://trunk.io/releases/analytics-cli/prod/channel.json | cut -d'"' -f4)
+          VERSION=$(curl -fsSL https://trunk.io/releases/analytics-cli/prod/channel-1.json | cut -d'"' -f4)
           curl -fL --retry 3 "https://trunk.io/releases/analytics-cli/prod/$VERSION/trunk-analytics-cli-x86_64-unknown-linux.tar.gz" | tar -xz && chmod +x trunk-analytics-cli
           ./trunk-analytics-cli upload \
             --junit-paths "<XML_GLOB_PATH>" \
@@ -134,7 +134,7 @@ functions:
           elif [ -z "$COMMIT_BRANCH" ]; then
             export COMMIT_BRANCH="evergreen-patch/${version_id}"
           fi
-          VERSION=$(curl -fsSL https://trunk.io/releases/analytics-cli/prod/channel.json | cut -d'"' -f4)
+          VERSION=$(curl -fsSL https://trunk.io/releases/analytics-cli/prod/channel-1.json | cut -d'"' -f4)
           curl -fL --retry 3 "https://trunk.io/releases/analytics-cli/prod/$VERSION/trunk-analytics-cli-x86_64-unknown-linux.tar.gz" | tar -xz && chmod +x trunk-analytics-cli
           ./trunk-analytics-cli upload \
             --bazel-bep-path bep.json \

@@ -144,8 +144,6 @@ By default, the installer installs the latest `trunk` CLI, and `trunk flakytests
   On Windows, run `iex "& {$(irm https://install.trunk.io/install.ps1)} -Version <VERSION>"`.
 - **Trunk Analytics CLI.** Set `TRUNK_ANALYTICS_CLI_VERSION` to a version, such as `1.0.0`. The `trunk` CLI downloads each version once and caches it.
 
-Trunk Analytics CLI 1.0.0 and later accept only an API key. If you still upload with the legacy organization token, pin `TRUNK_ANALYTICS_CLI_VERSION` to a 0.17.x release and pass the token with `--token` or `TRUNK_API_TOKEN`. The `trunk` CLI passes a stored API key only to 1.0.0 and later.
-
 ## Updates
 
 The `trunk` CLI updates itself. Once a day it checks for a new version in the background and switches to it on the next run. It doesn't check when:

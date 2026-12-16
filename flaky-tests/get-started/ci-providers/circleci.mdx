@@ -18,23 +18,23 @@ Before you start on these steps, see the [Test Frameworks](../frameworks/) docs 
 Work through the steps below in order. Once you've finished the last one, you're set up — navigate to [app.trunk.io](https://app.trunk.io) to see your results.
 
 <Steps>
-  <Step title={<a href="#trunk-organization-slug-and-token">Get your Trunk organization slug, token, and collection ID</a>} />
-  <Step title={<a href="#add-the-trunk-token-as-a-secret">Set your slug and token as a variable in CI</a>} />
+  <Step title={<a href="#trunk-organization-slug-and-token">Get your Trunk organization slug, API key, and collection ID</a>} />
+  <Step title={<a href="#add-the-trunk-token-as-a-secret">Set your slug and API key as a variable in CI</a>} />
   <Step title={<a href="#upload-to-trunk">Configure your CI to upload to Trunk</a>} />
   <Step title={<a href="#validate-your-uploads">Validate your uploads in Trunk</a>} />
 </Steps>
 
 ## Trunk Organization Slug and Token
 
-Before setting up uploads to Trunk, you must sign in to [app.trunk.io](https://app.trunk.io/login?intent=flaky%20tests) and obtain your Trunk organization slug, your token, and the ID of the test collection to upload to.
+Before setting up uploads to Trunk, you must sign in to [app.trunk.io](https://app.trunk.io/login?intent=flaky%20tests) and obtain your Trunk organization slug, an API key, and the ID of the test collection to upload to.
 
 ### Trunk Slug
 
 You can find your organization slug under **Settings** → **Organization** → **General**. You'll save this as a variable in CI in a later step.
 
-### Trunk Token
+### Trunk API Key
 
-You can find your token under **Settings** → **Developer** → **API Keys**, in the **Organization API token (v1)** section. Since this is a secret, do not leak it publicly. Ensure you get your _organization token_, not an API key or a repo token.
+Create an API key under **Settings** → **Developer** → **API Keys** with the **Create Key** button, and select the **Upload test results** permission. The key starts with `trunk_v2_` and is shown only once. See [Create an API key](/flaky-tests/get-started/trunk-cli#create-an-api-key).
 
 ### Test Collection ID
 
@@ -42,7 +42,7 @@ Create a [test collection](/flaky-tests/test-collections) under **Flaky Tests** 
 
 ## Add the Trunk Token as a Secret
 
-Store your Trunk slug and API token in your CircleCI project settings under **Environment Variables** as new variables named `TRUNK_ORG_URL_SLUG` and `TRUNK_API_TOKEN` respectively.
+Store your Trunk slug and API key in your CircleCI project settings under **Environment Variables** as new variables named `TRUNK_ORG_URL_SLUG` and `TRUNK_API_TOKEN` respectively.
 
 ## Upload to Trunk
 
@@ -80,7 +80,7 @@ jobs:
       - run:
           name: Upload Test Results to Trunk.io
           command: |
-            VERSION=$(curl -fsSL https://trunk.io/releases/analytics-cli/prod/channel.json | cut -d'"' -f4)
+            VERSION=$(curl -fsSL https://trunk.io/releases/analytics-cli/prod/channel-1.json | cut -d'"' -f4)
             curl -fL --retry 3 "https://trunk.io/releases/analytics-cli/prod/${VERSION}/trunk-analytics-cli-x86_64-unknown-linux.tar.gz" | tar -xz && chmod +x trunk-analytics-cli
             ./trunk-analytics-cli upload --junit-paths "**/junit.xml" --org-url-slug <TRUNK_ORG_URL_SLUG> --test-collection-id <TRUNK_TEST_COLLECTION_ID> --token ${TRUNK_API_TOKEN}
 ```
@@ -97,7 +97,7 @@ jobs:
       - run:
           name: Upload Test Results to Trunk.io
           command: |
-            VERSION=$(curl -fsSL https://trunk.io/releases/analytics-cli/prod/channel.json | cut -d'"' -f4)
+            VERSION=$(curl -fsSL https://trunk.io/releases/analytics-cli/prod/channel-1.json | cut -d'"' -f4)
             curl -fL --retry 3 "https://trunk.io/releases/analytics-cli/prod/${VERSION}/trunk-analytics-cli-x86_64-unknown-linux.tar.gz" | tar -xz && chmod +x trunk-analytics-cli
             ./trunk-analytics-cli upload --bazel-bep-path <BEP_JSON_PATH> --org-url-slug <TRUNK_ORG_URL_SLUG> --test-collection-id <TRUNK_TEST_COLLECTION_ID> --token ${TRUNK_API_TOKEN}
 ```
@@ -114,7 +114,7 @@ jobs:
       - run:
           name: Upload Test Results to Trunk.io
           command: |
-            VERSION=$(curl -fsSL https://trunk.io/releases/analytics-cli/prod/channel.json | cut -d'"' -f4)
+            VERSION=$(curl -fsSL https://trunk.io/releases/analytics-cli/prod/channel-1.json | cut -d'"' -f4)
             curl -fL --retry 3 "https://trunk.io/releases/analytics-cli/prod/${VERSION}/trunk-analytics-cli-x86_64-unknown-linux.tar.gz" | tar -xz && chmod +x trunk-analytics-cli
             ./trunk-analytics-cli upload --xcresult-path <XCRESULT_PATH> --org-url-slug <TRUNK_ORG_URL_SLUG> --test-collection-id <TRUNK_TEST_COLLECTION_ID> --token ${TRUNK_API_TOKEN}
 ```
