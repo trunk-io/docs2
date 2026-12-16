@@ -481,12 +481,10 @@ For detailed guidance on using this setting effectively, see [Bisection Concurre
 ## Delete Merge Integration
 
 <Warning>
-CAUTION: Any queued merge requests will not be merged and all data will be lost.
-
-**Before deleting:** Make sure all important PRs in the queue are either merged manually or that you're prepared to resubmit them to a new queue.
+Deleting a queue removes its configuration and all of its data. You can't undo it.
 </Warning>
 
-This setting will delete the Merge Queue configuration and any queued merge requests will not be merged and all data will be lost.
+You can't delete a queue while PRs are queued or testing in it. Cancel them, or wait for them to merge or fail, then delete the queue. PRs that are submitted but still waiting to enter the queue don't block the deletion: Trunk removes their submissions, and the pull requests stay open.
 
 **When to use this:**
 
