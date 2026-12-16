@@ -5,11 +5,14 @@ og:title: "Reduce Trunk Dynamic CI false skips"
 ---
 
 A **false skip** is an agentic skip of a job that then failed: later in the same
-run, or in the merge queue. A rule skip, from a [path filter](/dynamic-ci/configuration/path-filters)
+run, in the merge queue, or in a later full run of the same commit. A rule skip, from a [path filter](/dynamic-ci/configuration/path-filters)
 or an **Always Skip** schedule, is never a false skip.
 
 The [Health page](https://app.trunk.io/dynamic-ci) shows each repository's
-false skip rate: false skips divided by agentic skips. Dynamic CI learns from
+false skip rate: false skips divided by agentic skips. The rate leaves out
+failures that the skip did not cause, such as a failure that passes on a retry,
+a canceled run, a failed upstream job, a failure also seen on other branches, or
+a break that another pull request in the merge queue caused. Dynamic CI learns from
 every false skip, and a job that failed in the merge queue always runs on the
 pull request's next push. We recommend turning on Enforced mode once the false
 skip rate is under 1%. When one job's rate stays high, use the fixes below.
@@ -83,8 +86,8 @@ Impacts are used on pull requests only.
 
 ## Fix or quarantine flaky tests
 
-Flaky tests can cause false skips: a skipped job that later fails only on a
-flaky test still counts as a false skip. Use [Flaky Tests monitors](/flaky-tests/detection)
+Flaky tests can look like false skips. The rate leaves out a failure that passes
+on a retry, but a flaky test that is never retried can still count as one. Use [Flaky Tests monitors](/flaky-tests/detection)
 to find the flaky tests in jobs with false skips, then fix them or
 [quarantine](/flaky-tests/quarantining) them. A quarantined test no longer
 fails the job.
