@@ -28,6 +28,16 @@ Given a stack like:
 
 You can submit from any point in the stack. So it is acceptable to enqueue from mid-stack - for example PR2 or from the top of the stack PR4. You don't have to wait for one part of a stack to merge before enqueuing another part. It is perfectly ok to enqueue from PR2 and from PR4 at the same time. We will sort it out and make sure all the code is tested correctly.
 
+### What merges together
+
+The pull request you enqueue and everything below it are tested together, and they merge or fail together. If one of them isn't ready to merge, for example because it needs a review, the whole group waits.
+
+To let the lower part of a stack merge first, enqueue it as well. If you enqueue both PR2 and PR4, PR1 and PR2 are tested and merged first. PR3 and PR4 wait for them, then Trunk checks them again and continues without another `/trunk merge`.
+
+### Pushing to a stack in the queue
+
+You can push to a pull request in a stack you already enqueued. The stack goes back to waiting and re-enters the queue when it's ready again. Each pull request must be based on the latest commit of the one below it, so after you push to a lower pull request, rebase the ones above it. Until you do, Trunk holds the stack and shows which pull request needs the rebase.
+
 ## Tracking a Stack in the Queue
 
 When you submit a stack the entry in the Merge Queue UI will reflect all the pull requests that are being tested collectively as seen below

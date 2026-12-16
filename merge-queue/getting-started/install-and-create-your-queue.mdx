@@ -21,7 +21,7 @@ The GitHub App installation must be initiated from the Trunk web app to properly
 ## Install the Trunk GitHub App
 
 1. [Sign in to app.trunk.io](https://app.trunk.io/login) and navigate to the **Merge Queue** tab. (First-time users will [create an organization](../../setup-and-administration/connecting-to-trunk) before accessing Merge Queue.)
-2. Click the **Create New Queue** button at the top right corner of the window.
+2. If your organization has no queue yet, the page to create one opens. Otherwise, click the menu button (**☰**) above the queue list and select **Create queue**.
 
 <Info>
 **The Trunk GitHub App is required for Merge Queue to function.** It grants Trunk Merge Queue the necessary permissions to create test branches, read CI results, and merge PRs in your repository. View [detailed permissions and what Trunk uses them for](../../setup-and-administration/github-app-permissions).
@@ -34,16 +34,15 @@ If the GitHub App is already installed, step 3 will be skipped automatically.
       1. Select whether to install on all repositories or only specific ones
       2. Review and approve the required permissions
       3. Complete the installation
-      4. After the GitHub App installation is complete, you'll be returned to the Trunk dashboard.
+      4. After the GitHub App installation is complete, you'll be returned to the page to create a queue.
 
 ## Create your first queue
 
 <Info>
-**Only Trunk organization admins can create a merge queue.** The **New Queue** button is visible only to admins. Non-admins who navigate to the create page see the **Create Queue** button in a disabled state with a tooltip: "Only organization admins can create a merge queue." To grant admin access, visit `Settings > Team Members` in the Trunk web app.
+**Only Trunk organization admins can create a merge queue.** Only admins see the queue menu, and the **Create Queue** button on the create page is disabled for everyone else. To grant admin access, navigate to **Settings** → **Organization** → **Team** → **Members** in the Trunk web app.
 </Info>
 
-4. In the **Merge Queue** tab, click the **New Queue** button at the top right corner of the window.
-5. Select a repository from the dropdown and enter the target branch to merge into. Click **Create Queue.**
+4. Select a repository from the dropdown and enter the target branch to merge into. Click **Create Queue**.
 
 <Frame>
 ![](/assets/merge-queue/getting-started/merge-add-repo_(1).png)

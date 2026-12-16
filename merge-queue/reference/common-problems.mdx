@@ -85,16 +85,18 @@ og:title: "Trunk Merge Queue FAQ"
   <Accordion title="Can I create multiple merge queues for a single repository?">
     Yes! You can create multiple queues within a single repository, with each queue targeting a different branch (e.g., `main`, `staging`, `release/v2`). Each queue operates independently with its own settings, required statuses, and merge behavior. A branch can only be associated with one queue.
 
-    To create an additional queue, click **New Queue** from the Merge Queue dashboard and select the same repository with a different target branch. See [Multiple queues per repository](../administration/advanced-settings#multiple-queues-per-repository) for details.
+    To create an additional queue, navigate to **Merge Queue**, click the menu button (**☰**) above the queue list and select **Create queue**. Then select the same repository with a different target branch. See [Multiple queues per repository](../administration/advanced-settings#multiple-queues-per-repository) for details.
 
     For validating significant changes to your CI process or queue configuration without impacting your primary workflow, you can use a fork of your repository. Set up and test a separate merge queue on the fork to make sure your changes work as expected before applying them to your primary repository.
 
   </Accordion>
 
-  <Accordion title="What are trunk-temp/* branches, and should CI run on them?">
+  <Accordion title="What are trunk-temp/* and trunk-conflict-investigation/* branches, and should CI run on them?">
     No, you should configure your CI to completely ignore `trunk-temp/*` branches. Running workflows on them will only create unnecessary or canceled builds.
 
     The `trunk-temp/*` branch is a temporary, intermediate branch that the merge queue uses to assemble the necessary commits for a test run. Once the build is prepared, this branch is immediately renamed to a `trunk-merge/*` branch.
+
+    Ignore `trunk-conflict-investigation/*` branches too. When a pull request in the queue has a merge conflict, Trunk creates one of these for a short time to find the change that caused it, then deletes it.
 
   </Accordion>
 </AccordionGroup>
@@ -148,8 +150,13 @@ og:title: "Trunk Merge Queue FAQ"
   or configure the queue to use a method your repo allows.
 </Accordion>
 
-  <Accordion title="Why do Dependabot and Renovate pull requests keep getting kicked from the queue?">
-    By default, both [dependabot](https://docs.github.com/en/code-security/dependabot/working-with-dependabot/managing-pull-requests-for-dependency-updates#changing-the-rebase-strategy-for-dependabot-pull-requests) and [renovate](https://docs.renovatebot.com/updating-rebasing/#updating-and-rebasing-branches) both will rebase their PRs whenever other PRs merge into their base branch. If that rebase happens when those PRs are in the queue, they will get kicked since they were updated. There are two ways to mitigate this:
+  <Accordion title="What happens if I push to a pull request that is in the queue?">
+    The pull request goes back to **Not Ready**, even if it was already testing. It stays submitted and re-enters the queue on its own once GitHub considers the new commit ready to merge, so you don't need to submit it again. Pull requests that were testing on top of it restart.
+
+  </Accordion>
+
+  <Accordion title="Why do Dependabot and Renovate pull requests keep restarting in the queue?">
+    By default, both [dependabot](https://docs.github.com/en/code-security/dependabot/working-with-dependabot/managing-pull-requests-for-dependency-updates#changing-the-rebase-strategy-for-dependabot-pull-requests) and [renovate](https://docs.renovatebot.com/updating-rebasing/#updating-and-rebasing-branches) both will rebase their PRs whenever other PRs merge into their base branch. If that rebase happens when those PRs are in the queue, they go back to waiting until their checks pass again, since they were updated. There are two ways to mitigate this:
 
     1. Both dependabot and renovate can be configured to not automatically rebase, while renovate can specifically be configured to only rebase if there's a merge conflict ([dependabot](https://docs.github.com/en/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file#rebase-strategy), [renovate](https://docs.renovatebot.com/configuration-options/#rebasewhen))
     2. Their PRs can be manually merged, and anything currently in the merge queue will restart with those merged changes

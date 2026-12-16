@@ -35,6 +35,8 @@ Many teams prefer a gradual migration approach where Trunk Merge Queue runs alon
 
 Enabling Trunk Merge Queue does not stop or prevent your current merging flow. GitHub's merge queue will continue to function normally and merge PRs as it always has. Your team can continue using their familiar workflow while you evaluate Trunk Merge Queue.
 
+If a ruleset on the branch requires GitHub's merge queue, GitHub refuses Trunk's merges. Move the **Require merge queue** rule into the ruleset that lists the Trunk GitHub App (`trunk-io`) as **Exempt** (see [Option A — GitHub Rulesets](./getting-started/configure-branch-protection#option-a-github-rulesets-recommended)), or into a ruleset of its own with the app on its bypass list. Don't add the app to a ruleset that requires reviews or status checks, because it would skip those too.
+
 ### Disable Comments During Evaluation
 
 To prevent confusion for developers who aren't yet aware of the migration, you can disable the comments Trunk leaves on PRs. This way, developers won't see unfamiliar comments about Trunk Merge Queue while you're still evaluating.

@@ -62,7 +62,7 @@ module.exports = defineConfig({
 ```
 
 <Info>
-The built-in Mocha JUnit reporter places the `file` attribute on `<testsuite>` elements but not on individual `<testcase>` elements. Trunk requires file paths on test cases for code owner matching. If you see warnings like "report has test cases with missing file or filepath", switch to the `cypress-junit-plugin` above.
+Trunk takes a test's file from its `<testcase>` element or, if it's missing there, from the `<testsuite>` that contains it. The built-in Mocha JUnit reporter puts the `file` attribute on a separate, empty `<testsuite>`, so your tests get no file and no code owners. If you see warnings like "report has test cases with missing file or filepath", switch to the `cypress-junit-plugin` above.
 </Info>
 
 ### Report File Path

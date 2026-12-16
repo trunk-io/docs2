@@ -4,7 +4,7 @@ description: "Reference for Trunk Merge Queue webhook events, lifecycle, and pay
 og:title: "Trunk Merge Queue webhooks"
 ---
 
-Trunk emits webhooks for Merge Queue events so you can react to PR and batch lifecycle changes from your own systems. Subscriptions are managed in the Trunk web app under **Merge Queue** → **Settings** → **Webhooks** and are powered by [Svix](https://docs.svix.com/). The full event catalog with JSON schemas lives in the Svix portal.
+Trunk emits webhooks for Merge Queue events so you can react to PR and batch lifecycle changes from your own systems. Subscriptions are managed in the Trunk web app under **Settings** → **Organization** → **Webhooks** and are powered by [Svix](https://docs.svix.com/). The full event catalog with JSON schemas lives in the Svix portal.
 
 <Card
   horizontal
@@ -22,7 +22,7 @@ Trunk emits webhooks for Merge Queue events so you can react to PR and batch lif
 Merge Queue events fall into two families and each must be subscribed to explicitly:
 
 - `pull_request.*` — events about an individual PR moving through the queue (queued, testing, merged, failed).
-- `pull_request_batch.*` — events about a batch of PRs being tested together (for example, `pull_request_batch.pending_failure`).
+- `pull_request_batch.*` — events about a batch of PRs being tested together (for example, `pull_request_batch.pending_failure`). `pull_request_batch.testing` is the closest match to GitHub's `merge_group` event: it carries the PR numbers, the test branch, and its commit.
 
 <Note>
 If you only see `pull_request.*` events arriving at your endpoint, you likely haven't subscribed to the batch family. Edit the **Events** list on your webhook subscription in the Trunk web app and enable `pull_request_batch.*` entries.
@@ -57,6 +57,20 @@ For most events the PR lifecycle and the batch lifecycle are the same — events
 ### Payload notes
 
 All webhook payloads include an ISO 8601 `timestamp` field marking when the state transition occurred. Use this for ordering events rather than your endpoint's receive time — receive time is subject to retry delays and out-of-order delivery.
+
+`pull_request.*` payloads can include these optional fields:
+
+- `submitter` — the username of the person who submitted the PR, which can differ from the PR's author. It's missing when Trunk can't match the submitter to a GitHub or GitLab username. Batch payloads have a `submitters` list instead.
+- `stacked_prs` — for a [stack](./using-the-queue/stacked-pull-requests), the other PRs that merge with this one, bottom first. Only the PR you submitted gets its own events.
+
+***
+
+### Filtering by queue
+
+Each Merge Queue event carries its queue in two forms, both in lowercase, so you can separate queues that share one endpoint:
+
+- **Tag** — `owner/repo/branch`. Filter the message log by it.
+- **Channel** — `owner.repo.branch`, with any character other than a letter, digit, `-`, `_` or `.` replaced by `.`. Set it on an endpoint to receive events from that queue only.
 
 ***
 

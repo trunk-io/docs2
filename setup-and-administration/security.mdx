@@ -51,6 +51,10 @@ Flaky Tests works by uploading test results from your CI jobs to Trunk's backend
 
 **Data retention:** Test results and analytics data are retained for 45 days to provide historical flakiness analysis and trends over time.
 
+### AI features
+
+Some features use AI, such as CI failure analysis and failure summaries. They're on by default. An organization admin can turn them off for everyone: navigate to **Settings** → **Organization** → **General** and toggle **Allow AI features** off. Trunk then stops sending your organization's data to AI models, generates no new analyses or summaries, and hides test failure summaries.
+
 ## How we protect your data
 
 ### Infrastructure Security
@@ -115,3 +119,7 @@ Our most recent SOC 2 Type II audit confirmed that:
 * No significant security incidents occurred during the audit period
 
 **To request a copy of our SOC 2 report**, please contact us at [security@trunk.io](mailto:security@trunk.io)
+
+### Subprocessors
+
+See the [list of subprocessors](https://trunk.io/subprocessors) that Trunk uses and where each one is located.

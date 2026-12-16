@@ -77,7 +77,9 @@ A collection's metrics begin at its first upload — there is no backfill — so
 
 You can view a table of all your test cases and their current status in Trunk Flaky Tests.
 
-Filters can also be set on the table to narrow test results down by test status, quarantine setting, ticket status, or by the name, file, or suite name of the test case.
+Filters can also be set on the table to narrow test results down by test status, quarantine setting, ticket status, or by the name, file, or suite name of the test case. The text filters match any part of the value and ignore case.
+
+By default, the table shows only tests that ran in the last 7 days. Select **30D** in the range toggle above the table to include tests that ran in the last 30 days. [`GET /v2/tests`](/api/tests/list-and-search-tests) has no such limit, so it can list flaky tests that the table doesn't show.
 
 The table is sorted by default by the number of PRs impacted by the case, which is the best way to measure the impact of a flaky test. You can click on each test case to view [the test case’s details](./dashboard#test-case-details).
 
@@ -117,6 +119,8 @@ The **Monitors** tab opens on a monitor history swimlane: one row per monitor, e
 ## Code owners
 
 If you have a codeowners file configured in your repos, you will see who owns each flaky test in the test details view. We support code owners for [GitHub](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners) and [GitLab](https://docs.gitlab.com/ee/user/project/codeowners/) repos.
+
+Each upload matches its tests against the `CODEOWNERS` file in that CI job's checkout, and a test shows the owners from its most recent upload on any branch. If owners disappear or change unexpectedly, look for a recent run on a branch with an outdated `CODEOWNERS` file.
 
 <Frame caption="You can find the code owners of each test on the top right of the test details screen.">
 <img className="block dark:hidden" src="/assets/flaky-tests/details-code-owners-light.png" alt="" />
@@ -237,7 +241,7 @@ The Summary tab, failure details, and Test History tab give you most of what you
 
 #### Drilling into the right parallel worker
 
-The CI job link in the run detail panel points to the parent build, not the specific worker that produced the failure. If your CI runs a single job, this is fine. If you fan out across many parallel workers (some customers run 40+), you'll have to click through workers in the CI provider to find the one whose log contains the failure.
+The CI job link in the run detail panel opens the job that uploaded the results. On GitLab CI, Buildkite and Semaphore, that is the specific job. On CircleCI, it is the parallel run if your build URLs start with `https://circleci.com/gh/` and you use the uploader or RSpec plugin 0.12.9 or later; otherwise it is the whole job. On GitHub Actions, it is the whole workflow run, not the specific job. If your CI runs a single job, or the link opens the specific job, this is fine. If you fan out across many parallel workers (some customers run 40+), you'll have to click through workers in the CI provider to find the one whose log contains the failure.
 
 To shortcut this, capture the per-worker URL at test run time and include it in your JUnit output so it surfaces in the failure detail. Most CI providers expose an environment variable for the running job's URL:
 

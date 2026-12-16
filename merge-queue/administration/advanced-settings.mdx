@@ -51,7 +51,7 @@ Each queue operates independently. PRs submitted to one queue don't interact wit
 
 ### Creating additional queues
 
-1. Navigate to **Merge Queue** and click **New Queue** at the top right
+1. Navigate to **Merge Queue**, click the menu button (**☰**) above the queue list and select **Create queue**
 2. Select the same repository and enter a different target branch
 3. Click **Create Queue**
 
@@ -187,7 +187,7 @@ See [Submit and cancel pull requests](../using-the-queue/reference) for more det
 
 > Testing concurrency can be set to any value, options are **5 (average)**, **25 (high)**, **50 (very high),** and **Custom**.
 
-Configure how many PRs may be tested in parallel. A larger number may increase throughput since more PRs are tested in parallel, but at the expense of CI since more jobs are running in parallel. When the queue is at capacity, PRs will still be submitted to it, but they will not begin testing until a PR leaves the queue.
+Configure how many test runs may happen in parallel. Without [batching](#batching), each test run is one PR. With batching, each batch is one test run, so a concurrency of 5 allows 5 batches at once. A larger number may increase throughput since more PRs are tested in parallel, but at the expense of CI since more jobs are running in parallel. When the queue is at capacity, PRs will still be submitted to it, but they will not begin testing until a PR leaves the queue.
 
 <Frame caption="Concurrency caps how many PRs test at once; the active testing window slides down the queue as PRs finish.">
 <img src="/assets/merge-queue/administration/testing-concurrency.svg" alt="A queue of six PRs where only two test at a time inside a concurrency window; as the front pair finishes, the window slides to the next pair." />
@@ -220,6 +220,14 @@ For example, assuming a timeout of 4 hours:
 
 ***
 
+## Stale PR Timeout
+
+> Set a duration in days and hours. Default is **Off**.
+
+Cancels a submitted PR that is still waiting to enter the queue after this long. A PR waits while GitHub doesn't consider it mergeable, for example when one of its own required checks failed. Trunk doesn't re-run a PR's own checks, so without a timeout the PR stays submitted until someone fixes or re-runs them. PRs that are already in the queue aren't affected.
+
+***
+
 ## Required Status Checks
 
 > Configure which CI status checks must pass before a PR can merge through the queue.
@@ -229,6 +237,8 @@ There are three ways to tell Merge Queue which status checks to wait on while te
 1. **GitHub branch protection rules** (default) — Trunk infers required statuses from the protected branch's required status checks.
 2. **Trunk UI override** — Configure required statuses directly in the Trunk UI.
 3. **`.trunk/trunk.yaml` override** — Declare required statuses in `merge.required_statuses`.
+
+Merge Queue uses only one of these and never combines them. Statuses set on the queue (in the Trunk UI, the API, or Terraform) win, then `.trunk/trunk.yaml`, then branch protection.
 
 All three work regardless of which testing mode you chose (Draft PR or Push-Triggered).
 
@@ -272,6 +282,8 @@ merge:
 ```
 
 The status check names must exactly match the CI job names that report status to GitHub.
+
+Merge Queue reads this file from the branch it is testing, so a PR that edits `merge.required_statuses` is tested with its own edit. Required statuses are the only queue setting you can keep in this file. To manage the other settings as code, use [Terraform](./terraform).
 
 ***
 
@@ -418,7 +430,7 @@ When Label Commands is enabled, set the label that submits a PR to the queue. Th
 When enabled, Trunk applies a label to each PR reflecting its current state in the merge queue (for example, queued, testing, or failed) and updates it as the PR moves through the queue. This surfaces queue status directly in GitHub's PR list and label filters.
 
 <Info>
-Once a PR has been given a state label, Trunk continues to manage that PR's labels even if this setting is later disabled. Disabling State Labels stops new PRs from being labeled, but PRs already labeled keep having their labels updated.
+When you turn State Labels off, Trunk stops adding labels. A PR that still has a state label loses it the next time its queue state changes. You can also remove the label by hand.
 </Info>
 
 ***
@@ -457,7 +469,7 @@ Controls whether the [Trunk browser extension](../browser-extensions) is active 
 
 ### Bisection Concurrency
 
-Configure how many PRs can be tested simultaneously during batch failure isolation (bisection). This setting is independent from the main Testing Concurrency and only applies when batches fail and need to be split to identify the failing PR.
+Configure how many test runs can happen simultaneously during batch failure isolation (bisection). This setting is independent from the main Testing Concurrency and only applies when batches fail and need to be split to identify the failing PR.
 
 **Default:** Same as Testing Concurrency (automatically mirrors your main concurrency setting)
 
@@ -477,12 +489,10 @@ For detailed guidance on using this setting effectively, see [Bisection Concurre
 ## Delete Merge Integration
 
 <Warning>
-CAUTION: Any queued merge requests will not be merged and all data will be lost.
-
-**Before deleting:** Make sure all important PRs in the queue are either merged manually or that you're prepared to resubmit them to a new queue.
+Deleting a queue removes its configuration and all of its data. You can't undo it.
 </Warning>
 
-This setting will delete the Merge Queue configuration and any queued merge requests will not be merged and all data will be lost.
+You can't delete a queue while PRs are queued or testing in it. Cancel them, or wait for them to merge or fail, then delete the queue. PRs that are submitted but still waiting to enter the queue don't block the deletion: Trunk removes their submissions, and the pull requests stay open.
 
 **When to use this:**
 

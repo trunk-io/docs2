@@ -48,6 +48,10 @@ or
 trunk merge <pr-number> -p <level>
 ```
 
+### Enable via the API
+
+Send `priorityName` (such as `"high"`) or `priorityValue`, not both, when you [submit a pull request](/api/mergequeues/submit-a-pull-request-to-a-merge-queue). The API key needs the **Merge and cancel PRs** and **Set priority on PRs** [permissions](/api/authentication#permissions).
+
 ### Valid priority levels
 
 | label | number | note |

@@ -84,7 +84,7 @@ The v1 API will be deprecated soon. With the v2 API, set `"allowBatching": false
 
 When a PR is submitted with no-batch:
 
-* **Queue position is unchanged** — The PR maintains its position in the queue based on when it was submitted
+* **Queue position is unchanged** — The PR keeps the same position in the queue that it would have without `--no-batch`
 * **No restarts triggered** — Submitting a no-batch PR doesn't restart testing for other PRs already in the queue
 * **Tests in isolation** — The PR is guaranteed to test by itself, not grouped with other PRs
 * **Other PRs unaffected** — Batching continues normally for all other PRs in the queue
@@ -119,8 +119,8 @@ With independent bisection concurrency, you can:
 
 When you set a higher bisection concurrency:
 
-1. **Main queue concurrency** controls how many PRs test simultaneously in the normal queue
-2. **Bisection concurrency** controls how many PRs test simultaneously during failure isolation
+1. **Main queue concurrency** controls how many test runs happen simultaneously in the normal queue. With batching on, each batch is one test run
+2. **Bisection concurrency** controls how many test runs happen simultaneously during failure isolation
 3. Both run independently - bisection tests don't count against your main queue limit
 
 <Accordion title="Example scenario:">
@@ -128,7 +128,7 @@ When you set a higher bisection concurrency:
 * Bisection concurrency: 15
 * Batch `ABCD` fails and needs to be split
 
-The bisection process can spin up 15 test runners to quickly isolate which PR failed, while your main queue continues processing 5 PRs normally. Developers get faster feedback about failures without slowing down successful merges.
+The bisection process can spin up 15 test runners to quickly isolate which PR failed, while your main queue continues with 5 test runs of its own. Developers get faster feedback about failures without slowing down successful merges.
 </Accordion>
 
 ### Configuring bisection concurrency
@@ -315,28 +315,30 @@ Use the merge queue graph view to see how batches and parallel-queue lanes overl
 
 Trunk groups PRs into a batch based on:
 
-* **FIFO order** — PRs are considered for batching in the order they were submitted to the queue.
-* **Target overlap** — In parallel mode, PRs only batch together if they share enough impacted-target overlap to belong to the same lane. PRs with disjoint target sets stay in separate lanes and don't batch with each other.
+* **Queue order** — PRs are considered for batching by [priority](./priority-merging), then by when they became ready to test, not when they were submitted.
+* **Target overlap** — In parallel mode, PRs only batch together if they share enough impacted-target overlap to belong to the same lane. The overlap can be indirect: if PR-A shares a target with PR-B, and PR-B shares a different one with PR-C, all three can batch together. PRs that nothing connects stay in separate lanes and don't batch with each other.
 * **Maximum wait time and target batch size** — A batch forms when either the target batch size fills, or the maximum wait time elapses with at least one PR present. With a maximum wait time of 0, a batch forms as soon as a testing slot is free, holding up to the target batch size of the PRs waiting.
 * **`--no-batch` flag** — PRs submitted with `--no-batch` (or `noBatch: true` via API) test in isolation, regardless of the batching configuration.
 
-If a PR ahead in the queue declares it impacts ALL targets, every PR queued behind it is serialized behind it — see the next section.
+If a PR ahead in the queue declares it impacts ALL targets, every PR queued behind it depends on it — see the next section.
 
-### An ALL-impacting PR serializes every downstream PR
+### Every downstream PR depends on an ALL-impacting PR
 
-A PR that impacts ALL targets becomes a prerequisite of *every* PR queued behind it. Even a downstream PR that shares no targets with it is serialized behind it and cannot test in parallel until the ALL-impacting PR resolves. Declaring ALL impact means the PR could affect anything, so Trunk cannot safely test anything queued after it in parallel.
+A PR that impacts ALL targets becomes a prerequisite of *every* PR queued behind it. Even a downstream PR that shares no targets with it is tested on top of it. Declaring ALL impact means the PR could affect anything, so Trunk cannot treat anything queued after it as independent of it.
 
-Concretely: if PR-A impacts ALL targets and PR-B impacts only `docs`, PR-B cannot test in parallel behind PR-A. PR-B waits until PR-A finishes. No parallel optimization is possible past an ALL-impacting PR.
+The PRs behind it don't depend on each other unless they share targets. For example, PR-A impacts ALL targets, PR-B impacts only `docs`, and PR-C impacts only `api`. PR-B and PR-C are each tested with PR-A's changes, but they test in separate lanes, and one can fail without affecting the other.
 
 <Info>
-ALL impact is a serialization point: every PR behind it depends on it regardless of target overlap, so parallel queues collapse to a single lane until the ALL-impacting PR clears.
+If an ALL-impacting PR fails and is removed, every PR behind it restarts. Declare ALL only for changes that can affect everything.
 </Info>
 
 ### Transitive dependents are usually captured by impacted targets
 
 A common worry: "PR-1 changes target X, PR-2 introduces a feature that depends on X's old behavior. Will they merge in parallel and break main?"
 
-If the two PRs share zero impacted targets, the queue treats them as parallel-safe. In practice this is rare: most impact-detection tools (Bazel, Nx, and similar) include transitive dependents when computing impacted targets. PR-2 would typically list target X as well, putting them in the same lane.
+If the two PRs share zero impacted targets, the queue treats them as parallel-safe. In practice this is rare: most impact-detection tools (Bazel, Nx, and similar) include transitive dependents when computing impacted targets. PR-1 lists everything that already depends on X, so a PR that touches any of it lands in the same lane.
+
+The exception is a dependency that PR-2 adds. When PR-1's targets were computed, nothing linked PR-2's code to X, and PR-2 may list only its own targets. The queue compares only the target names each PR uploads, so it can't see the new link. To cover this case, have your impact-detection setup also upload the targets a PR newly depends on, or upload ALL when a PR changes the dependency graph.
 
 If your impact-detection setup misses transitive dependents, you'll see false-parallel merges. That's a signal to widen your impact graph, not to disable parallel mode.
 
@@ -372,11 +374,9 @@ So if a batch ahead of yours is removed (for example, because it failed bisectio
 If you're seeing unexplained re-tests of already-passing batches, check whether optimistic merging is disabled.
 </Info>
 
-### MQ-only failures aren't yet flakiness signals
+### Merge queue failures can be flakiness signals
 
-A test that fails in the merge queue but passes on main isn't currently fed into [Trunk Flaky Tests](../../flaky-tests/overview) as a flakiness signal. Similarly, bisection test runs aren't surfaced as flakiness data today.
-
-In practice, the queue's anti-flake protection (optimistic merging + PFD) catches a lot of these transient failures without needing a separate flakiness signal. But if you're trying to understand why an MQ-only flake doesn't show up in your flaky-test dashboard, that's why.
+If your CI uploads test results from merge queue runs, [Trunk Flaky Tests](../../flaky-tests/overview) can use them to detect flaky tests. A [pass-on-retry monitor](../../flaky-tests/detection/pass-on-retry-monitor) flags a test that fails and then passes on the same merge queue commit. You can also limit a [failure rate](../../flaky-tests/detection/failure-rate-monitor) or [failure count](../../flaky-tests/detection/failure-count-monitor) monitor to merge queue branches.
 
 ### Event-side view
 

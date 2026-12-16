@@ -9,7 +9,7 @@ og:title: "Direct to queue in Trunk Merge Queue"
 Direct to queue lets a GitHub repository admin send a pull request directly to the Trunk Merge Queue even when branch protection requirements are not satisfied. The PR is still tested by the queue exactly like any other PR — only the final protection gate is bypassed at merge time, using the [Trunk Sudo GitHub App](../../setup-and-administration/trunk-sudo-app).
 
 <Info>
-**Direct to queue is admin-only and can only be triggered by a GitHub comment.** Trunk verifies admin identity via GitHub comment authorship, which is why other submission paths (CLI, checkbox, web app) don't support it. If a non-admin posts `/trunk merge --direct`, Trunk will reply on the PR with a rejection comment explaining that the command requires admin access.
+**Direct to queue is admin-only.** When you comment `/trunk merge --direct`, Trunk checks that the comment's author is a GitHub repository admin. If a non-admin posts it, Trunk replies on the PR with a rejection comment explaining that the command requires admin access. The API checks the API key's permissions instead.
 </Info>
 
 ## Why use it
@@ -39,7 +39,9 @@ On any pull request, post:
 `--force` is still accepted as an alias for `--direct`, so existing automation keeps working.
 </Note>
 
-Trunk verifies admin identity through GitHub comment authorship, so the command is only accepted through the PR comment flow.
+### Via the API
+
+Send `"direct": true` when you [submit a pull request](/api/mergequeues/submit-a-pull-request-to-a-merge-queue). The API key needs the **Merge and cancel PRs** and **Merge PRs with direct to queue** [permissions](/api/authentication#permissions).
 
 ## What happens step by step
 
