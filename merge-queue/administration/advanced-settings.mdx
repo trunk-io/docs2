@@ -220,6 +220,14 @@ For example, assuming a timeout of 4 hours:
 
 ***
 
+## Stale PR Timeout
+
+> Set a duration in days and hours. Default is **Off**.
+
+Cancels a submitted PR that is still waiting to enter the queue after this long. A PR waits while GitHub doesn't consider it mergeable, for example when one of its own required checks failed. Trunk doesn't re-run a PR's own checks, so without a timeout the PR stays submitted until someone fixes or re-runs them. PRs that are already in the queue aren't affected.
+
+***
+
 ## Required Status Checks
 
 > Configure which CI status checks must pass before a PR can merge through the queue.
