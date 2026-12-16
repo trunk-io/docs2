@@ -1,0 +1,26 @@
+---
+title: "Weekly update: Nested virtualization, CI results and new beta APIs"
+description: "Runners can start their own VMs, agents can post CI results to Dynamic CI, and new beta APIs cover workflow runs, job steps and test results by pull request."
+date: 2026-12-16
+category: Web App
+type: new-feature
+---
+
+**This week's updates span Runners, Dynamic CI, Merge Queue and Flaky Tests.**
+
+### New features
+
+- **Runners: Nested virtualization.** Add `nested-virt=true` to a job's `runs-on` label so the job can start its own VMs, such as an Android emulator or a QEMU test. For a template whose build starts VMs, set `build.nested_virtualization: true`. See [Nested virtualization](/runners/actions/runs-on#nested-virtualization).
+- **Dynamic CI: Post CI results for a commit (beta).** An agent can post the result of each CI job it ran, right before `git push`. Dynamic CI skips a job when the newest result for it on the head commit is `passed`. Jobs set to Always run and merge queue jobs still run. Post again after a new commit, amend or rebase. See [Post CI results for a commit](/api/beta/dynamic-ci/ci/post-ci-results-for-a-commit).
+- **Dynamic CI: Show what a job runs (beta).** Get one job's steps as Trunk parsed them from the workflow file, so an agent can compare them with what it ran before posting a result. See [Show what a job runs](/api/beta/dynamic-ci/dynamicci/show-what-a-job-runs).
+- **Dynamic CI: List workflow runs (beta).** List a repository's finished GitHub Actions runs and Buildkite builds over up to 7 days, with job counts and failed jobs. See [List a repository's workflow runs](/api/beta/dynamic-ci/ci/list-a-repositorys-workflow-runs-over-a-time-range).
+- **Flaky Tests: Test results by pull request and merge queue run (beta).** List the pull requests and merge queue verification runs with test results, and list every test run in one upload. See [List pull requests](/api/beta/flaky-tests/tests/list-pull-requests), [List merge queue verification runs](/api/beta/flaky-tests/tests/list-merge-queue-verification-runs) and [List an upload's test runs](/api/beta/flaky-tests/testuploads/list-an-uploads-test-runs).
+- **List pull requests across your organization.** [List pull requests](/api/pullrequests/list-pull-requests) returns your organization's pull requests when you send no `number` or `branch`. Filter by `repositoryId`, `state` and `author`. Each pull request now includes `draft` and `updatedAt`.
+
+### Updates
+
+- **Preview deployments on a pull request.** [Get a pull request](/api/pullrequests/get-a-pull-request) returns the head commit's preview deployments on GitHub, such as those from Mintlify, Vercel or Netlify.
+- **Larger impacted targets uploads.** [Upload a pull request's impacted targets](/api/impactedtargets/upload-a-pull-requests-impacted-targets) accepts up to 500,000 targets in a body of up to 20 MB.
+- **Dynamic CI: More false skips found.** A skipped job that fails later in the same run now counts as a false skip. See [Reduce false skips](/dynamic-ci/guides/reduce-false-skips).
+- **Flaky Tests: "Change quarantine status" permission.** The **Quarantine tests** API key permission is now **Change quarantine status**. It controls quarantine overrides only. Quarantining failures at upload time needs only **Upload test results**. See [Permissions](/api/authentication#permissions).
+- **Buildkite: API keys need Write CI data.** The API key you give Buildkite must have the **Write CI data** permission. Without it, Trunk answers `401`. See [Buildkite](/setup/integrations/buildkite).
