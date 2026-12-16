@@ -119,8 +119,8 @@ With independent bisection concurrency, you can:
 
 When you set a higher bisection concurrency:
 
-1. **Main queue concurrency** controls how many PRs test simultaneously in the normal queue
-2. **Bisection concurrency** controls how many PRs test simultaneously during failure isolation
+1. **Main queue concurrency** controls how many test runs happen simultaneously in the normal queue. With batching on, each batch is one test run
+2. **Bisection concurrency** controls how many test runs happen simultaneously during failure isolation
 3. Both run independently - bisection tests don't count against your main queue limit
 
 <Accordion title="Example scenario:">
@@ -128,7 +128,7 @@ When you set a higher bisection concurrency:
 * Bisection concurrency: 15
 * Batch `ABCD` fails and needs to be split
 
-The bisection process can spin up 15 test runners to quickly isolate which PR failed, while your main queue continues processing 5 PRs normally. Developers get faster feedback about failures without slowing down successful merges.
+The bisection process can spin up 15 test runners to quickly isolate which PR failed, while your main queue continues with 5 test runs of its own. Developers get faster feedback about failures without slowing down successful merges.
 </Accordion>
 
 ### Configuring bisection concurrency

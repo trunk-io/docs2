@@ -187,7 +187,7 @@ See [Submit and cancel pull requests](../using-the-queue/reference) for more det
 
 > Testing concurrency can be set to any value, options are **5 (average)**, **25 (high)**, **50 (very high),** and **Custom**.
 
-Configure how many PRs may be tested in parallel. A larger number may increase throughput since more PRs are tested in parallel, but at the expense of CI since more jobs are running in parallel. When the queue is at capacity, PRs will still be submitted to it, but they will not begin testing until a PR leaves the queue.
+Configure how many test runs may happen in parallel. Without [batching](#batching), each test run is one PR. With batching, each batch is one test run, so a concurrency of 5 allows 5 batches at once. A larger number may increase throughput since more PRs are tested in parallel, but at the expense of CI since more jobs are running in parallel. When the queue is at capacity, PRs will still be submitted to it, but they will not begin testing until a PR leaves the queue.
 
 <Frame caption="Concurrency caps how many PRs test at once; the active testing window slides down the queue as PRs finish.">
 <img src="/assets/merge-queue/administration/testing-concurrency.svg" alt="A queue of six PRs where only two test at a time inside a concurrency window; as the front pair finishes, the window slides to the next pair." />
@@ -457,7 +457,7 @@ Controls whether the [Trunk browser extension](../browser-extensions) is active 
 
 ### Bisection Concurrency
 
-Configure how many PRs can be tested simultaneously during batch failure isolation (bisection). This setting is independent from the main Testing Concurrency and only applies when batches fail and need to be split to identify the failing PR.
+Configure how many test runs can happen simultaneously during batch failure isolation (bisection). This setting is independent from the main Testing Concurrency and only applies when batches fail and need to be split to identify the failing PR.
 
 **Default:** Same as Testing Concurrency (automatically mirrors your main concurrency setting)
 
