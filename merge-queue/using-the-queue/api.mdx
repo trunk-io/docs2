@@ -30,7 +30,7 @@ A GitHub Actions job that uploads impacted targets can [authenticate without a k
 Endpoints address resources by `id`. Look IDs up once and store them:
 
 1. **Queue:** [`GET /v2/merge-queues`](/api/mergequeues/list-merge-queues) lists your organization's queues, each with its `id`, `repositoryId`, `repositoryUrl`, and `targetBranch`. To list one repository's queues, get its ID from [`GET /v2/repositories?providerUrl=https://github.com/<owner>/<repo>`](/api/repositories/resolve-a-repository-by-its-provider-url) (`.data[0].id`), then call `GET /v2/merge-queues?repositoryId=<id>&targetBranch=<branch>`.
-2. **Pull request:** [`GET /v2/pull-requests?repositoryId=…&number=…`](/api/pullrequests/resolve-pull-requests-by-repository-coordinates) resolves up to 50 comma-separated pull request numbers at once (set `limit=50`, since the default page is 25), or one head `branch`. It finds only pull requests Trunk's GitHub App has already seen. If you just opened one, retry shortly.
+2. **Pull request:** [`GET /v2/pull-requests?repositoryId=…&number=…`](/api/pullrequests/list-pull-requests) resolves up to 50 comma-separated pull request numbers at once (set `limit=50`, since the default page is 25), or one head `branch`. It finds only pull requests Trunk's GitHub App has already seen. If you just opened one, retry shortly.
 
 ```bash
 curl "https://api.trunk.io/v2/pull-requests?repositoryId=7c9e6679-7425-40de-944b-e07fc1f90ae7&number=4901" \

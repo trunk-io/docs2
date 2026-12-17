@@ -1,0 +1,18 @@
+---
+title: "Merge Queue: List pull requests and preview deployments in the v2 API"
+description: "List your organization's pull requests through the v2 API, and read a pull request's draft state, last update and preview deployments."
+date: 2026-12-11
+category: Merge Queue
+type: new-feature
+---
+
+**Your scripts and agents can now list pull requests across your organization.**
+
+### New features
+
+- **List pull requests.** [List pull requests](/api/pullrequests/list-pull-requests) without a `number` or `branch` to get every open pull request, plus those closed or merged in the last 14 days, most recently updated first. Filter by `repositoryId`, `state` and `author`. Use `author=me` for your own GitHub pull requests.
+- **Preview deployments.** [Get a pull request](/api/pullrequests/get-a-pull-request) returns `deployments`, the head commit's preview deployments on GitHub, such as Mintlify, Vercel or Netlify, with links to open them. Trunk records deployments where the Trunk Runners GitHub App is installed.
+
+### Updates
+
+- **Draft and last update.** Pull requests now include `draft` and `updatedAt`.

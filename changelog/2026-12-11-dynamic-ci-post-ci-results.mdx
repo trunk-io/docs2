@@ -1,0 +1,17 @@
+---
+title: "Dynamic CI: Post CI results from an agent"
+description: "An agent can post the CI jobs it already ran for a commit, so Dynamic CI skips them on the pull request. False skips now also count failures in a later run of the same commit."
+date: 2026-12-11
+category: Dynamic CI
+type: new-feature
+---
+
+**Ran the tests before you pushed? Dynamic CI can now skip those jobs on the pull request.**
+
+### New features
+
+- **Post CI results.** [Post CI results for a commit](/api/beta/dynamic-ci/ci/post-ci-results-for-a-commit) right before `git push`. When the newest result for a job on the pull request's head commit is `passed`, Dynamic CI skips that job. Jobs set to Always run and jobs the merge queue runs still run. A new commit, amend or rebase needs new results. The key needs the **Generate Dynamic CI plans** permission.
+
+### Updates
+
+- **More false skips caught.** A skipped job that fails in a later run of the same pull-request commit now counts as a false skip. See [Reduce false skips](/dynamic-ci/guides/reduce-false-skips).
