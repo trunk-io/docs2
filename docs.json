@@ -423,14 +423,14 @@
             ]
           },
           {
-            "group": "Configuration",
+            "group": "Settings",
             "pages": [
-              "dynamic-ci/configuration/jobs",
-              "dynamic-ci/configuration/matrices",
-              "dynamic-ci/configuration/signals",
-              "dynamic-ci/configuration/path-filters",
-              "dynamic-ci/configuration/mode",
-              "dynamic-ci/configuration/gating-signals"
+              "dynamic-ci/settings/jobs",
+              "dynamic-ci/settings/matrices",
+              "dynamic-ci/settings/signals",
+              "dynamic-ci/settings/path-filters",
+              "dynamic-ci/settings/mode",
+              "dynamic-ci/settings/gating-signals"
             ]
           },
           {
@@ -3251,11 +3251,15 @@
     },
     {
       "source": "/dynamic-ci/configuration",
-      "destination": "/dynamic-ci/configuration/jobs"
+      "destination": "/dynamic-ci/settings/jobs"
+    },
+    {
+      "source": "/dynamic-ci/configuration/:slug*",
+      "destination": "/dynamic-ci/settings/:slug*"
     },
     {
       "source": "/dynamic-ci/settings",
-      "destination": "/dynamic-ci/configuration/mode"
+      "destination": "/dynamic-ci/settings/mode"
     },
     {
       "source": "/actions",

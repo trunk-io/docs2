@@ -105,7 +105,7 @@ Once a workflow calls Dynamic CI, Trunk checks its gating and reports problems.
 
 Dynamic CI works on top of the job selection you already have. If your workflow already skips some jobs on its own conditions, such as a paths filter or your own change detection, Dynamic CI should only be asked about the jobs those conditions keep. Otherwise it recommends skipping jobs your workflow skips anyway, and counts those skips as its savings.
 
-- **If your selection is paths filters only**, such as dorny/paths-filter, move the filters into Trunk. A job whose filters the change doesn't touch then gets a rule skip, which is free. See [Move your paths filters from your workflow](/dynamic-ci/configuration/path-filters#move-your-paths-filters-from-your-workflow).
+- **If your selection is paths filters only**, such as dorny/paths-filter, move the filters into Trunk. A job whose filters the change doesn't touch then gets a rule skip, which is free. See [Move your paths filters from your workflow](/dynamic-ci/settings/path-filters#move-your-paths-filters-from-your-workflow).
 - **If your selection does more**, or your filters don't fit in Trunk, keep it in your workflow and pass only the jobs it keeps in `job-keys`.
 
 ### Pass only the jobs your selection keeps
@@ -175,7 +175,7 @@ If your selection is more than one filter step, compute the list of job keys it 
 ## Check your setup
 
 1. Open a pull request. Dynamic CI's verdicts show on the pull request's **Dynamic CI** tab, and every decision shows on the [Dynamic CI page](https://app.trunk.io/dynamic-ci).
-2. Your repository starts in **Learning** mode, which records verdicts but skips nothing. We recommend that you [turn on enforcement](/dynamic-ci/configuration/mode) once the false skip rate is under 1%.
+2. Your repository starts in **Learning** mode, which records verdicts but skips nothing. We recommend that you [turn on enforcement](/dynamic-ci/settings/mode) once the false skip rate is under 1%.
 
 ## Reduce false skips
 
@@ -183,11 +183,11 @@ If your build tool knows how much of the codebase a change reaches, send it to D
 
 ## Matrix jobs
 
-<Card title="Matrix jobs" icon="table-cells" href="/dynamic-ci/configuration/matrices">
+<Card title="Matrix jobs" icon="table-cells" href="/dynamic-ci/settings/matrices">
   Decide a matrix job by variation, and choose the keys to group it by.
 </Card>
 
-A matrix job runs or skips as a whole unless you [decide it by variation](/dynamic-ci/configuration/matrices). Once you have, make the two changes below. They need `trunk-io/dynamic-ci` v0.1.8 or later; `@v1` picks it up.
+A matrix job runs or skips as a whole unless you [decide it by variation](/dynamic-ci/settings/matrices). Once you have, make the two changes below. They need `trunk-io/dynamic-ci` v0.1.8 or later; `@v1` picks it up.
 
 ### Require a fan-in job
 

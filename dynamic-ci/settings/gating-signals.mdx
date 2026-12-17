@@ -15,7 +15,7 @@ Submitting a pull request to the merge queue clears every gate.
 
 ## Turn on a gate
 
-Gates are set per repository on the [Mode tab](https://app.trunk.io/dynamic-ci/configuration/mode), in the **Gating signals** section. Choose the repository from the menu in the page title. Only an organization admin can change a gate, and every change is logged in the repository's **History**.
+Gates are set per repository on the [Mode tab](https://app.trunk.io/dynamic-ci/settings/mode), in the **Gating signals** section. Choose the repository from the menu in the page title. Only an organization admin can change a gate, and every change is logged in the repository's **History**.
 
 - **Draft PR** is a switch.
 - **Review approval** has four choices:
@@ -46,7 +46,7 @@ A gate never holds:
 
 ### In Learning mode
 
-In **Learning** mode a gate holds nothing: every job runs, as for any pull request in Learning mode. Dynamic CI records the skips the gate would have made, and once the gate clears, what it would have decided then, so you can see both on the Decisions page before you enforce. A pull request on the [allow list](/dynamic-ci/configuration/mode#allow-list) is held as in Enforced mode.
+In **Learning** mode a gate holds nothing: every job runs, as for any pull request in Learning mode. Dynamic CI records the skips the gate would have made, and once the gate clears, what it would have decided then, so you can see both on the Decisions page before you enforce. A pull request on the [allow list](/dynamic-ci/settings/mode#allow-list) is held as in Enforced mode.
 
 ## When the gates clear
 

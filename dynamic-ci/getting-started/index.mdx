@@ -63,12 +63,12 @@ This guide takes you from no Trunk account to Dynamic CI skipping jobs on your p
   </Step>
 
   <Step title="Set up a merge queue">
-    Turn on [Trunk Merge Queue](/merge-queue/getting-started) or [GitHub's merge queue](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-a-merge-queue) for the repository's default branch. Enforced mode skips jobs on pull requests, and the merge queue runs the required checks again before each merge, so a skipped job cannot merge a break into your default branch. See [What Enforced mode needs](/dynamic-ci/configuration/mode#what-enforced-mode-needs).
+    Turn on [Trunk Merge Queue](/merge-queue/getting-started) or [GitHub's merge queue](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-a-merge-queue) for the repository's default branch. Enforced mode skips jobs on pull requests, and the merge queue runs the required checks again before each merge, so a skipped job cannot merge a break into your default branch. See [What Enforced mode needs](/dynamic-ci/settings/mode#what-enforced-mode-needs).
 
     **Buildkite:** also connect a Buildkite API key in [Buildkite settings](https://app.trunk.io/settings/organization/buildkite). Buildkite does not report jobs that did not run, and Trunk reads them with the key to show what Dynamic CI saved.
   </Step>
 
   <Step title="Turn on Enforced mode">
-    We recommend this once the false skip rate is under 1%. Open [Dynamic CI](https://app.trunk.io/dynamic-ci), select your repository, and set the mode to **Enforced**. Only an organization admin can change it. To start with a few engineers or labeled pull requests first, use the [allow list](/dynamic-ci/configuration/mode#allow-list).
+    We recommend this once the false skip rate is under 1%. Open [Dynamic CI](https://app.trunk.io/dynamic-ci), select your repository, and set the mode to **Enforced**. Only an organization admin can change it. To start with a few engineers or labeled pull requests first, use the [allow list](/dynamic-ci/settings/mode#allow-list).
   </Step>
 </Steps>

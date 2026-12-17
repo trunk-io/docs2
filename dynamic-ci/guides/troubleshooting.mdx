@@ -15,9 +15,9 @@ instructions in the output. The code in brackets at the end names the case:
 
 | Code or message | What to do |
 | --- | --- |
-| `REPO_IN_SHADOW_MODE` | Nothing is wrong: the repository is in [Learning mode](/dynamic-ci/configuration/mode), which records verdicts and skips nothing. We recommend switching it to **Enforced** once the false skip rate is under 1%. |
+| `REPO_IN_SHADOW_MODE` | Nothing is wrong: the repository is in [Learning mode](/dynamic-ci/settings/mode), which records verdicts and skips nothing. We recommend switching it to **Enforced** once the false skip rate is under 1%. |
 | `WORKFLOW_NOT_RECOGNIZED` | Let one run of the workflow finish, then push again. |
-| `MERGE_QUEUE_REQUIRED` | Set up Trunk Merge Queue or GitHub's merge queue on the default branch. See [What Enforced mode needs](/dynamic-ci/configuration/mode#what-enforced-mode-needs). |
+| `MERGE_QUEUE_REQUIRED` | Set up Trunk Merge Queue or GitHub's merge queue on the default branch. See [What Enforced mode needs](/dynamic-ci/settings/mode#what-enforced-mode-needs). |
 | `BILLING_PAUSED` | An admin adds a payment method, or pays the open invoice, in [Billing](https://app.trunk.io/settings/organization/billing). |
 | `BUILDKITE_API_KEY_REQUIRED` | Connect a Buildkite API key with the `read_builds` scope in [Buildkite settings](https://app.trunk.io/settings/organization/buildkite). Skips resume on a later build. |
 | `ORG_NOT_ENABLED`, `REPO_NOT_ENABLED` | [Ask us](https://slack.trunk.io) to turn Dynamic CI on. |
@@ -34,8 +34,8 @@ instructions in the output. The code in brackets at the end names the case:
 - **It is required and there is no merge queue.** A job a merge needs, or a job
   a required job `needs:`, always runs unless a merge queue runs it again
   before merge. Set up a merge queue.
-- **Its schedule is Always Run.** Check it in [Configuration → Jobs](/dynamic-ci/configuration/jobs).
-- **The pull request is in Learning mode** and not on the [allow list](/dynamic-ci/configuration/mode#allow-list).
+- **Its schedule is Always Run.** Check it in [Settings → Jobs](/dynamic-ci/settings/jobs).
+- **The pull request is in Learning mode** and not on the [allow list](/dynamic-ci/settings/mode#allow-list).
 - **The job doesn't read its verdict.** On GitHub Actions, its `if:` must
   compare `needs.dynamic-ci.outputs.<job>` with `!= 'false'`. On Buildkite,
   the step needs a `key:` and must be in the pipeline you pipe through the
@@ -49,12 +49,12 @@ instructions in the output. The code in brackets at the end names the case:
 - **Run it now.** [Force Run](/dynamic-ci/force-run) the job, then rerun.
 - **A path filter skipped it.** A rule skip never counts as a false skip, so a
   filter that leaves out a path the job needs skips it with no warning. Check
-  the job's [path filters](/dynamic-ci/configuration/path-filters).
+  the job's [path filters](/dynamic-ci/settings/path-filters).
 - **A gate held the pull request.** With the Draft PR or Review approval gate
   on, jobs are skipped until the pull request is ready for review or approved,
   and the step says so. Mark it ready, get an approval, submit it to the merge
   queue, or Force Run the job. See
-  [Gating signals](/dynamic-ci/configuration/gating-signals).
+  [Gating signals](/dynamic-ci/settings/gating-signals).
 - **The agent skipped it.** See [Reduce false skips](/dynamic-ci/guides/reduce-false-skips).
 - **It ran on a push to a long-lived branch.** A push to a branch with an open
   pull request, such as `develop` with a pull request into `main`, is decided
@@ -62,7 +62,7 @@ instructions in the output. The code in brackets at the end names the case:
   in a post-merge workflow on such a branch, or set
   `ignore-signals: mid-pr-stack` there.
 
-## A job is missing from Configuration → Jobs
+## A job is missing from Settings → Jobs
 
 The Jobs tab lists a job once Dynamic CI has decided it in the last 14 days, or
 once you change its settings. A job with no decision in the last 30 days and no

@@ -4,11 +4,11 @@ sidebarTitle: "Jobs"
 description: "Find a job in the Trunk app and set its schedule for pull requests and the merge queue."
 ---
 
-Dynamic CI is configured job by job on the [Jobs tab](https://app.trunk.io/dynamic-ci/configuration/jobs) in the Trunk web app. Each job has a schedule that controls how it is evaluated on pull requests and in the merge queue, plus optional [path filters](/dynamic-ci/configuration/path-filters) that tell Dynamic CI which changes are relevant to it.
+Dynamic CI is configured job by job on the [Jobs tab](https://app.trunk.io/dynamic-ci/settings/jobs) in the Trunk web app. Each job has a schedule that controls how it is evaluated on pull requests and in the merge queue, plus optional [path filters](/dynamic-ci/settings/path-filters) that tell Dynamic CI which changes are relevant to it.
 
 ## Find a job
 
-The Configuration tab lists every job managed by Dynamic CI across your repositories. Use the filters at the top to narrow the list:
+The Jobs tab in Settings lists every job managed by Dynamic CI across your repositories. Use the filters at the top to narrow the list:
 
 - **Repositories**: show jobs from one repository or all of them.
 - **Workflows**: show jobs from a specific workflow file, such as `pr.yaml`.
@@ -17,7 +17,7 @@ The Configuration tab lists every job managed by Dynamic CI across your reposito
 Each row shows the job's workflow, a summary of what it does, its typical runtime, and its current schedule.
 
 <Frame>
-  ![The Configuration tab in Dynamic CI, with repository and workflow filters, a job search box, and a list of jobs showing workflow, summary, runtime, and schedule.](/assets/ci/dynamic-ci/configuration-jobs.png)
+  ![The Jobs tab in Dynamic CI Settings, with repository and workflow filters, a job search box, and a list of jobs showing workflow, summary, runtime, and schedule.](/assets/ci/dynamic-ci/configuration-jobs.png)
 </Frame>
 
 Click a job to expand its settings. After making changes, click **Save** to apply them or **Discard** to revert.
@@ -28,7 +28,7 @@ The schedule controls how Dynamic CI evaluates a job. You set it separately for 
 
 | Schedule | Pull requests | Merge queue |
 | --- | --- | --- |
-| **Automatic** | The default. Dynamic CI skips the job when the change doesn't match its [path filter](/dynamic-ci/configuration/path-filters); otherwise the agent decides. | — |
+| **Automatic** | The default. Dynamic CI skips the job when the change doesn't match its [path filter](/dynamic-ci/settings/path-filters); otherwise the agent decides. | — |
 | **Paths** | — | Dynamic CI skips the job only when the change doesn't match its path filter. |
 | **Always Run** | The job runs every time. | The default. The job runs every time. |
 | **Always Skip** | The job is skipped every time. [Force Run](/dynamic-ci/force-run), a [force-run label](/dynamic-ci/force-run#force-run-labels) and [Run Before Queue](/dynamic-ci/run-before-queue) can still run it. | The job is skipped every time. |
@@ -37,7 +37,7 @@ The merge queue is the last check before a change lands, so the agent never skip
 
 ## Matrix variations
 
-A matrix job runs or skips as a whole by default. To skip some of its variations and run others, pick the keys to group it by under **Matrix variations → Group by**. See [Matrix jobs](/dynamic-ci/configuration/matrices).
+A matrix job runs or skips as a whole by default. To skip some of its variations and run others, pick the keys to group it by under **Matrix variations → Group by**. See [Matrix jobs](/dynamic-ci/settings/matrices).
 
 ## Run Before Queue
 

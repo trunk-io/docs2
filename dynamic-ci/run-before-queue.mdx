@@ -25,12 +25,12 @@ jobs that are quick to run, and leave slow suites to the merge queue.
 ## Prerequisites
 
 - **Trunk Merge Queue** for the repository. Run Before Queue runs only for pull requests submitted to it.
-- **Dynamic CI on** for the repository: **Enforced**, or **Learning** with the pull request on the [allow list](/dynamic-ci/configuration/mode#allow-list). In Learning mode, a pull request that isn't on the allow list enters the queue without Run Before Queue.
+- **Dynamic CI on** for the repository: **Enforced**, or **Learning** with the pull request on the [allow list](/dynamic-ci/settings/mode#allow-list). In Learning mode, a pull request that isn't on the allow list enters the queue without Run Before Queue.
 - **GitHub Actions:** the [Trunk app](/setup/integrations/github/trunk-app) installed with **Actions: read & write**, and `trunk-io/dynamic-ci@v1`.
 - **Buildkite:**
   - A Buildkite API token in [Buildkite settings](https://app.trunk.io/settings/organization/buildkite) with the scopes in [the Buildkite setup](/dynamic-ci/getting-started/buildkite).
   - The Dynamic CI plugin v0.1.10 or later.
-- **The job's setting.** In [Configuration → Jobs](/dynamic-ci/configuration/jobs#run-before-queue), set **Run Before Queue** to **On the head commit** or **On any commit**, and **In a stack** to **Top PR only** or **Every PR**.
+- **The job's setting.** In [Settings → Jobs](/dynamic-ci/settings/jobs#run-before-queue), set **Run Before Queue** to **On the head commit** or **On any commit**, and **In a stack** to **Top PR only** or **Every PR**.
 
 | Setting | Behavior |
 | --- | --- |
@@ -45,7 +45,7 @@ enters the queue, such as lightweight freshness checks.
 
 Use **On any commit** as insurance for a more aggressive skip configuration. You
 can let Dynamic CI skip a job on most pushes, with narrow
-[path filters](/dynamic-ci/configuration/path-filters) or even **Always Skip**
+[path filters](/dynamic-ci/settings/path-filters) or even **Always Skip**
 on pull requests, and still make sure it runs before the pull request enters
 the queue. If the job already passed on any commit of the pull request, the pull
 request enters the queue without running it again. Otherwise Trunk runs it once
@@ -55,7 +55,7 @@ the pull request out of the queue.
 A job set to **On any commit** counts as done when either is true:
 
 - It ran on the head commit, as for **On the head commit**. A failed run on the head commit counts.
-- It passed on any commit of the pull request, including a run Trunk started. A pass means every variation of one attempt of the job succeeded. For a job [decided by variation](/dynamic-ci/configuration/matrices), each variation can pass in a different attempt (see [How Trunk runs the jobs](#how-trunk-runs-the-jobs)).
+- It passed on any commit of the pull request, including a run Trunk started. A pass means every variation of one attempt of the job succeeded. For a job [decided by variation](/dynamic-ci/settings/matrices), each variation can pass in a different attempt (see [How Trunk runs the jobs](#how-trunk-runs-the-jobs)).
 
 These don't count as a pass:
 
@@ -93,7 +93,7 @@ stack needs, for example a job that uploads impacted targets for a parallel
 queue. A job set to **Top PR only** runs once for the stack.
 
 A matrix job runs every variation, unless it is
-[decided by variation](/dynamic-ci/configuration/matrices) on GitHub Actions.
+[decided by variation](/dynamic-ci/settings/matrices) on GitHub Actions.
 Then Trunk doesn't run the job if each variation that Dynamic CI decided on the
 head commit ran there; for **On any commit**, a variation that passed in one
 attempt on a commit of the pull request counts too. Otherwise Trunk's run skips
@@ -153,7 +153,7 @@ To unblock the pull request, do one of these:
 ## Related
 
 <CardGroup cols={2}>
-  <Card title="Jobs" icon="sliders" href="/dynamic-ci/configuration/jobs#run-before-queue">
+  <Card title="Jobs" icon="sliders" href="/dynamic-ci/settings/jobs#run-before-queue">
     Turn on Run Before Queue for a job.
   </Card>
 

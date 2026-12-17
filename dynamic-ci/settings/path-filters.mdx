@@ -3,7 +3,7 @@ title: "Path filters"
 description: "Tell Dynamic CI which changed files are relevant to each job."
 ---
 
-Path filters describe which changed files are relevant to a job. Create a filter on the [Path Filters tab](https://app.trunk.io/dynamic-ci/configuration/paths-filters) in the Trunk web app, then apply it to one or more jobs. You can also set a job's filter on the [Jobs tab](/dynamic-ci/configuration/jobs).
+Path filters describe which changed files are relevant to a job. Create a filter on the [Path Filters tab](https://app.trunk.io/dynamic-ci/settings/paths-filters) in the Trunk web app, then apply it to one or more jobs. You can also set a job's filter on the [Jobs tab](/dynamic-ci/settings/jobs).
 
 ## Syntax
 
@@ -24,17 +24,17 @@ A job's filter holds at most 64 patterns and 64 `!` patterns, each up to 256 cha
 
 ## How filters affect a decision
 
-A path filter is a rule. When a change touches none of a job's filters, Dynamic CI skips the job without consulting its agent: that is a **rule skip**. When the change touches the filters, or Trunk could not read the whole change (for example, a change to more than 300 files), the job is decided as usual by its [schedule](/dynamic-ci/configuration/jobs) and the agent.
+A path filter is a rule. When a change touches none of a job's filters, Dynamic CI skips the job without consulting its agent: that is a **rule skip**. When the change touches the filters, or Trunk could not read the whole change (for example, a change to more than 300 files), the job is decided as usual by its [schedule](/dynamic-ci/settings/jobs) and the agent.
 
 Rule skips are free. Dynamic CI shows them beside the agentic skips, but never counts them as CI hours or cost saved. See [What counts as savings](/dynamic-ci#what-counts-as-savings).
 
 **A rule skip is never reported as a false skip.** If a filter leaves out a path the job depends on, Dynamic CI skips the job when that path changes, with no warning. Make each filter list every path its job depends on.
 
-Path filters skip jobs only in Enforced mode, or on a pull request on the [allow list](/dynamic-ci/configuration/mode#allow-list). In Learning mode, Dynamic CI records the rule skip and the job runs.
+Path filters skip jobs only in Enforced mode, or on a pull request on the [allow list](/dynamic-ci/settings/mode#allow-list). In Learning mode, Dynamic CI records the rule skip and the job runs.
 
 ### In the merge queue
 
-In the merge queue, a job's schedule is **Always run** by default, so every job runs whatever its filter says. To let a filter skip a job in the queue, set the job's merge queue schedule to **Paths** on the [Jobs tab](/dynamic-ci/configuration/jobs). Do this only for a job whose filter lists every path it depends on: the queue is the last check before a change lands. See [Merge queues](/dynamic-ci/merge-queue).
+In the merge queue, a job's schedule is **Always run** by default, so every job runs whatever its filter says. To let a filter skip a job in the queue, set the job's merge queue schedule to **Paths** on the [Jobs tab](/dynamic-ci/settings/jobs). Do this only for a job whose filter lists every path it depends on: the queue is the last check before a change lands. See [Merge queues](/dynamic-ci/merge-queue).
 
 Jobs with path filters show a **Path filters** badge in the job list.
 
@@ -44,13 +44,13 @@ If your workflow already skips jobs with [dorny/paths-filter](https://github.com
 
 <Steps>
   <Step title="Create a filter in Trunk for each of your filters">
-    On the [Path Filters tab](https://app.trunk.io/dynamic-ci/configuration/paths-filters), create a filter and paste the patterns of one of your `filters:` entries into the **YAML** editor. Trunk reads dorny/paths-filter's syntax, including `!` patterns and change types, and lists any pattern it can't read under **Problems**.
+    On the [Path Filters tab](https://app.trunk.io/dynamic-ci/settings/paths-filters), create a filter and paste the patterns of one of your `filters:` entries into the **YAML** editor. Trunk reads dorny/paths-filter's syntax, including `!` patterns and change types, and lists any pattern it can't read under **Problems**.
   </Step>
   <Step title="Apply each filter to the jobs it gates">
     Apply the filter to every job whose `if:` reads that filter's output today. A job your workflow gates on several filters needs all of their patterns in one filter.
   </Step>
   <Step title="Check that each filter is complete">
-    A rule skip is never reported as a false skip, so check the filters while the repository is in [Learning mode](/dynamic-ci/configuration/mode). On the Decisions page, compare the jobs Dynamic CI would have skipped by path filter with the jobs your workflow skipped. Where Dynamic CI would skip a job your workflow ran, the filter is missing a path.
+    A rule skip is never reported as a false skip, so check the filters while the repository is in [Learning mode](/dynamic-ci/settings/mode). On the Decisions page, compare the jobs Dynamic CI would have skipped by path filter with the jobs your workflow skipped. Where Dynamic CI would skip a job your workflow ran, the filter is missing a path.
   </Step>
   <Step title="Remove your filter step when you switch to Enforced">
     Learning mode skips nothing outside its allow list, rule skips included, so keep your workflow's own filter step and conditions until the repository is Enforced. Then remove the filter job, its outputs and the `needs.changes.outputs.<filter> == 'true'` checks, and keep the `needs.dynamic-ci.outputs.<job> != 'false'` check on each job.

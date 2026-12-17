@@ -6,7 +6,7 @@ category: Dynamic CI
 type: new-feature
 ---
 
-**Dynamic CI can now hold a pull request's CI until it is ready, and start it again on its own when it is.** Turn on a gate for a repository on the [Mode tab](https://app.trunk.io/dynamic-ci/configuration/mode), under **Gating signals**.
+**Dynamic CI can now hold a pull request's CI until it is ready, and start it again on its own when it is.** Turn on a gate for a repository on the [Mode tab](https://app.trunk.io/dynamic-ci/settings/mode), under **Gating signals**.
 
 ### New features
 
@@ -20,4 +20,4 @@ type: new-feature
 - **Gating signals in the figures.** A job a gate skipped, whose run Trunk never started again, is a rule skip listed as **Gating signals**. Rule skips are free and never count as savings.
 - **Learning mode.** A gate holds nothing in Learning mode, except on allow-listed pull requests. The Decisions page shows what it would have skipped.
 
-The gates need the [Trunk app](/setup/integrations/github/trunk-app) on the repository, whatever your CI provider. See [Gating signals](/dynamic-ci/configuration/gating-signals).
+The gates need the [Trunk app](/setup/integrations/github/trunk-app) on the repository, whatever your CI provider. See [Gating signals](/dynamic-ci/settings/gating-signals).
