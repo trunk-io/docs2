@@ -5,7 +5,7 @@ og:title: "Reduce Trunk Dynamic CI false skips"
 ---
 
 A **false skip** is an agentic skip of a job that then failed: later in the same
-run, in the merge queue, or in a later full run of the same commit. A rule skip, from a [path filter](/dynamic-ci/configuration/path-filters)
+run, in the merge queue, or in a later full run of the same commit. A rule skip, from a [path filter](/dynamic-ci/settings/path-filters)
 or an **Always Skip** schedule, is never a false skip.
 
 The [Health page](https://app.trunk.io/dynamic-ci) shows each repository's
@@ -20,7 +20,7 @@ skip rate is under 1%. When one job's rate stays high, use the fixes below.
 ## Run the job before the queue
 
 With Trunk Merge Queue, set the job to [Run Before Queue](/dynamic-ci/run-before-queue)
-(beta) in [Configuration → Jobs](/dynamic-ci/configuration/jobs#run-before-queue).
+(beta) in [Settings → Jobs](/dynamic-ci/settings/jobs#run-before-queue).
 Dynamic CI still skips it on most pushes, but Trunk makes sure it has run
 before the pull request enters the merge queue, so a break is caught on the
 pull request rather than evicting it from the queue and restarting tests on other
@@ -79,7 +79,7 @@ with a warning, and the run continues.
   </Tab>
 </Tabs>
 
-Then turn on **Impact reach** in **Configuration** → **Signals** in the Trunk
+Then turn on **Impact reach** in **Settings** → **Signals** in the Trunk
 web app, and set the largest count for each source. A job runs when a count
 is above its limit. To set limits for one job only, [ask us](https://slack.trunk.io).
 Impacts are used on pull requests only.
@@ -95,7 +95,7 @@ fails the job.
 ## Run the job every time
 
 If a job must never be skipped on a pull request, set its pull request
-schedule to **Always Run** in [Configuration → Jobs](/dynamic-ci/configuration/jobs).
+schedule to **Always Run** in [Settings → Jobs](/dynamic-ci/settings/jobs).
 
 ## Tell us
 

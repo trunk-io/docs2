@@ -14,7 +14,7 @@ The [Decisions endpoint](/api/beta/dynamic-ci/dynamicci/list-dynamic-cis-decisio
 
 ## Read the agentic skips
 
-Only a skip that Dynamic CI's agent decided can save time. A skip that a rule decided, such as a [paths filter](/dynamic-ci/configuration/path-filters), is never counted as a saving. So ask only for the agentic skips:
+Only a skip that Dynamic CI's agent decided can save time. A skip that a rule decided, such as a [paths filter](/dynamic-ci/settings/path-filters), is never counted as a saving. So ask only for the agentic skips:
 
 ```bash
 curl -H "Authorization: Bearer $TRUNK_API_KEY" \

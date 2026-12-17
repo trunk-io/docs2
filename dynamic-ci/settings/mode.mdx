@@ -6,7 +6,7 @@ description: "Choose Learning or Enforced mode for each repository, and use the 
 
 Dynamic CI runs in one of two modes per repository: **Learning** or **Enforced**. Use these settings to try Dynamic CI safely and roll it out across your organization step by step, starting with a few engineers or labeled pull requests before you turn it on for everyone.
 
-Manage these settings on the [Mode tab](https://app.trunk.io/dynamic-ci/configuration/mode) in the Trunk web app. Choose the repository from the menu in the page title.
+Manage these settings on the [Mode tab](https://app.trunk.io/dynamic-ci/settings/mode) in the Trunk web app. Choose the repository from the menu in the page title.
 
 ![The Dynamic CI settings table. Each repository has a Mode dropdown set to Learning or Enforced, and an Allow list column showing engineers and GitHub labels. Enforced repositories show "Not used when enforced".](/assets/ci/dynamic-ci/settings-modes.png)
 
@@ -14,8 +14,8 @@ Manage these settings on the [Mode tab](https://app.trunk.io/dynamic-ci/configur
 
 | Mode | What Dynamic CI does |
 | --- | --- |
-| **Learning** | The scoring engine is active and scores every job, but does not skip any jobs, including jobs your [path filters](/dynamic-ci/configuration/path-filters) exclude. The only exception is pull requests on the allow list. |
-| **Enforced** | Dynamic CI is fully active and skips jobs based on its scores and your [job configuration](/dynamic-ci/configuration/jobs). |
+| **Learning** | The scoring engine is active and scores every job, but does not skip any jobs, including jobs your [path filters](/dynamic-ci/settings/path-filters) exclude. The only exception is pull requests on the allow list. |
+| **Enforced** | Dynamic CI is fully active and skips jobs based on its scores and your [job settings](/dynamic-ci/settings/jobs). |
 
 To change a repository's mode, pick **Learning** or **Enforced** from the **Mode** dropdown in its row.
 
@@ -32,7 +32,7 @@ If a repository in Enforced mode loses its merge queue, or the organization has 
 
 | The repository has | On pull requests, Dynamic CI | In the merge queue |
 | --- | --- | --- |
-| Trunk Merge Queue | Can skip any job, including required jobs | Runs every job, unless a job set to **Paths** has a [paths filter](/dynamic-ci/configuration/path-filters#in-the-merge-queue) that excludes the change |
+| Trunk Merge Queue | Can skip any job, including required jobs | Runs every job, unless a job set to **Paths** has a [paths filter](/dynamic-ci/settings/path-filters#in-the-merge-queue) that excludes the change |
 | Trunk Merge Queue with Direct Merge Mode on | Can skip any job, including required jobs | Runs every job as above, but a pull request that merges directly is not tested in the queue |
 | GitHub's merge queue | Can skip any job, including required jobs | Runs every job, unless a job set to **Paths** has a paths filter that excludes the change |
 | No merge queue | Learning mode only: skips nothing | No queue |

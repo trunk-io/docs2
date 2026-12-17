@@ -27,7 +27,7 @@ runs.
 
 ## Add the plugin to your upload step
 
-Pipe your pipeline through the filter on its way to upload. Your repository starts in **Learning** mode, so Trunk records a verdict for every step and skips nothing until you [turn on enforcement](/dynamic-ci/configuration/mode).
+Pipe your pipeline through the filter on its way to upload. Your repository starts in **Learning** mode, so Trunk records a verdict for every step and skips nothing until you [turn on enforcement](/dynamic-ci/settings/mode).
 
 ```yaml
 steps:
@@ -45,7 +45,7 @@ steps:
 
 - Pin an exact [release](https://github.com/trunk-io/dynamic-ci-buildkite-plugin/releases), v0.1.3 or later.
 - Don't pass `--no-interpolation` to `buildkite-agent pipeline upload`.
-- `trigger:` steps are never skipped. A `parallelism:` step runs or skips as a whole. So does a `matrix:` step, unless you [decide it by variation](/dynamic-ci/configuration/matrices).
+- `trigger:` steps are never skipped. A `parallelism:` step runs or skips as a whole. So does a `matrix:` step, unless you [decide it by variation](/dynamic-ci/settings/matrices).
 
 ## If your pipeline already selects steps
 
@@ -59,7 +59,7 @@ pipeline skips anyway, and counts those skips as its savings.
 - **Steps that stay in the pipeline but skip on their own**, with `if_changed:`,
   `if:` or `skip:`, are still asked about:
   - If the condition is about paths, such as `if_changed:`, move it into Trunk
-    as a [path filter](/dynamic-ci/configuration/path-filters#move-your-paths-filters-from-your-workflow).
+    as a [path filter](/dynamic-ci/settings/path-filters#move-your-paths-filters-from-your-workflow).
     A step the change doesn't touch then gets a rule skip, which is free.
   - Otherwise, pass only the steps your conditions keep. Export them as a
     comma-separated list in the upload step's command, before the filter runs:
@@ -83,7 +83,7 @@ plugins:
       exclude-keys: deploy-master,publish-release
 ```
 
-Or set them to **Always run** on the [Jobs tab](https://app.trunk.io/dynamic-ci/configuration/jobs).
+Or set them to **Always run** on the [Jobs tab](https://app.trunk.io/dynamic-ci/settings/jobs).
 
 <AccordionGroup>
   <Accordion title="Run it beside your pipeline (dry run)">
@@ -133,7 +133,7 @@ If your build tool knows how much of the codebase a change reaches, send it to D
 
 ## Matrix steps
 
-A `matrix:` step runs or skips as a whole unless you [decide it by variation](/dynamic-ci/configuration/matrices). Once you have, nothing in your pipeline changes beyond the plugin, which must be v0.1.9 or later. When Trunk skips some variations of a step, the plugin leaves them out of the step it uploads, and the upload step's log counts them.
+A `matrix:` step runs or skips as a whole unless you [decide it by variation](/dynamic-ci/settings/matrices). Once you have, nothing in your pipeline changes beyond the plugin, which must be v0.1.9 or later. When Trunk skips some variations of a step, the plugin leaves them out of the step it uploads, and the upload step's log counts them.
 
 - **A matrix with no dimension names** (`matrix: [amd64, arm64]`): the skipped
   values are removed from the list.

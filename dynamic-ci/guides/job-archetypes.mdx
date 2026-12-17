@@ -6,7 +6,7 @@ og:title: "Recommended Trunk Dynamic CI settings for each kind of job"
 
 Most CI jobs fall into a few kinds, and each kind has a setup that works well
 with Dynamic CI. For each kind, this page gives the pull request
-[schedule](/dynamic-ci/configuration/jobs#schedule), the
+[schedule](/dynamic-ci/settings/jobs#schedule), the
 [Run Before Queue](/dynamic-ci/run-before-queue) setting, and whether the job
 should be a required status check, in GitHub or in Trunk Merge Queue.
 
@@ -71,7 +71,7 @@ and release steps.
 A job that runs one variation per OS, version or shard.
 
 - **Schedule:** as for its kind of test, decided
-  [by variation](/dynamic-ci/configuration/matrices), so Dynamic CI can skip
+  [by variation](/dynamic-ci/settings/matrices), so Dynamic CI can skip
   some variations and run others.
 - **Run Before Queue:** as for its kind of test.
 - **Required check:** Require a
