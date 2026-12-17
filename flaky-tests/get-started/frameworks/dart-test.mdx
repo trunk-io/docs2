@@ -23,7 +23,7 @@ Before you can upload to Trunk, you need to output a Trunk-compatible report. Da
 dart pub global activate junitreport
 ```
 
-Then, you can convert test reports to a JUnit format by piping it to `tojunit`and piping the output to a file like this:
+Then, you can convert test reports to a JUnit format by piping it to `tojunit` and piping the output to a file like this:
 
 ```sh
 dart test <TEST_PATH> --reporter json | tojunit > junit.xml

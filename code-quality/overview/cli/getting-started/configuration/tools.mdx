@@ -9,7 +9,7 @@ Each tool definition shares a set of attributes:
 |---|---|
 | `name` | The name of the tool. Must be unique. |
 | `known_good_version` | The default version to initialize the tool at (required). |
-| `shims` | A list of binaries exposed by the tool. Each of these will correspond to one identically named executable installed in `.trunk/tools.`In the most common case, there is exactly one shim matching the name of the tool. We'll discuss other cases below. |
+| `shims` | A list of binaries exposed by the tool. Each of these will correspond to one identically named executable installed in `.trunk/tools`. In the most common case, there is exactly one shim matching the name of the tool. We'll discuss other cases below. |
 | `environment` | You can specify an environment for the tool. We provide the `${tool}` template argument that resolves to the installation directory of the tool. By default, we prepend this to `$PATH` within the shim script, so this is used to locate the binary. For legacy reasons, `${linter}` also resolves to this directory. |
 
 > Note: If the tool has a `runtime` attribute, the runtime's environment is merged in to its environment (discussed in the examples below).
