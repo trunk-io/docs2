@@ -1,0 +1,17 @@
+---
+title: "Dynamic CI: Post local CI results and list workflow runs in the beta API"
+description: "Agents can post the results of jobs they ran locally so Dynamic CI skips them, see what a job runs, and list a repository's workflow runs over a time range."
+date: 2026-12-17
+category: Dynamic CI
+type: new-feature
+---
+
+**Agents that already ran a job locally can now tell Dynamic CI, so CI doesn't run it again.** These endpoints are in the Dynamic CI beta API. Their shape can change, so fetch the [beta spec](https://api.trunk.io/v2beta/dynamic-ci/openapi.json) again before you depend on a field.
+
+### New features
+
+- **Post CI results for a commit.** [Post the result](/api/beta/dynamic-ci/ci/post-ci-results-for-a-commit) of each job you ran, immediately before `git push`. Dynamic CI skips a job when the newest result for it on the pull request's head commit is `passed`. Jobs set to Always run, and jobs the merge queue runs, still run. Post again after a new commit, an amend or a rebase. This needs the **Generate Dynamic CI plans** API key permission.
+- **Show what a job runs.** [Read a job's steps](/api/beta/dynamic-ci/dynamicci/show-what-a-job-runs) as Trunk parsed them from the workflow file on the default branch. Compare them with the commands you ran before you post a result.
+- **Workflow runs over a time range.** [List a repository's workflow runs](/api/beta/dynamic-ci/ci/list-a-repositorys-workflow-runs-over-a-time-range) on GitHub Actions or Buildkite that finished in a range of up to 7 days. Each run has its jobs counted and its failed jobs listed.
+
+To find the job names and ids these endpoints take, [list the jobs Dynamic CI sees](/api/beta/dynamic-ci/dynamicci/list-the-jobs-dynamic-ci-sees). See [Authentication](/api/authentication#api-keys) to create an API key.
