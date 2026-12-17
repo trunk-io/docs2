@@ -2030,9 +2030,14 @@
             "type": "integer",
             "description": "How many legs (matrix legs, shards or parallel steps) the estimate counts: the lower median of the leg counts of the job's five most recent runs.",
             "example": 6
+          },
+          "costMicroUsd": {
+            "type": ["integer", "null"],
+            "description": "What `durationMs` costs, in millionths of a US dollar: each leg priced at the runner Dynamic CI estimated it on, at the runner's price in effect in the hour it decided (your organization's own price where you set one), with each leg's billing rounding. Null when Trunk cannot price the whole estimate: a leg on a runner with no price, a decision recorded without its runners, or prices that did not load.",
+            "example": 24000
           }
         },
-        "required": ["durationMs", "legCount"],
+        "required": ["durationMs", "legCount", "costMicroUsd"],
         "description": "What running the job costs, as Dynamic CI estimated it when it decided, from the job's own runs (the variation's runs, for a decision per matrix variation). Recorded with the decision and never recomputed."
       },
       "DecisionGate": {
