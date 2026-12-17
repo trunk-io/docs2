@@ -1,0 +1,51 @@
+---
+title: "Code Quality: CLI 1.30.0 and Plugins 1.12.0"
+description: "Trunk CLI 1.30.0 and trunk-io/plugins 1.12.0 are available now, with larger linter batches, Linux tool install fixes, new tools and linter fixes."
+slug: "code-quality-cli-1-30-0-and-plugins-1-12-0"
+date: "2026-12-17"
+category: "Code Quality"
+type: "update"
+---
+
+**Trunk CLI 1.30.0 and [trunk-io/plugins 1.12.0](https://github.com/trunk-io/plugins/releases/tag/v1.12.0) are available now.** Run `trunk upgrade` to get them.
+
+<Warning>
+  Plugins 1.12.0 requires Trunk CLI 1.30.0 or later. Older CLIs can't load it and report `Requires trunk version '>=1.30.0-beta.0'`. Run `trunk upgrade` to update the CLI and plugins together.
+</Warning>
+
+**✨ Batching improvements**
+
+- Linter commands can set `max_batch_size: -1` to pass as many files per call as the platform's command-line length allows, instead of the default 64.
+- oxlint and oxfmt now use this. On a 20,000-file repo, oxlint dropped from 313 calls (9.3s) to 20 calls (0.8s), with the same issues found.
+- dart parses the JSON output of `dart analyze` and batches from the project root.
+
+**🐛 CLI fixes**
+
+- regal, snyk and terragrunt install on Linux again. Since CLI 1.25.1, some raw tool downloads were misread as RAR archives.
+- PHP tool installs through phive now use `GITHUB_AUTH_TOKEN`, so they no longer hit GitHub's API rate limit (HTTP 403).
+
+**🎁 New**
+
+- New tools: pulumi, d2, jj and nx.
+- New tool: HOL Guard. Thank you @kantorcodes for the contribution!
+- New linter: glsec. Thank you @predictor2718 for the contribution!
+
+**✨ Improvements**
+
+- ty upgraded to 1.0.0.
+- toml-tidy updated to 0.7.0.
+- actionlint now uses kjanat/actionlint instead of rhysd/actionlint.
+- PHP updated to 8.4, installed from packages.sury.org.
+- jq downloads arm64 builds for 1.7 and later.
+- osv-scanner locates `pubspec.lock` findings.
+- Updated the `known_good_version` for node.
+
+**🐛 Fixes**
+
+- Repaired grype, semgrep and nixpkgs-fmt.
+- yq downloads the 64-bit binary on x86_64.
+- shellcheck autofixes now work on lines with multibyte characters.
+- pinact uses double-dash long flags for version 5 and no longer caches upgrade results.
+- The terraform-docs action now generates docs: it writes or updates `README.md` in each changed module, accepts `.terraform-docs.yml` and `.terraform-docs.yaml`, and blocks the commit if terraform-docs fails.
+
+Thank you to everyone who contributed to this release, including first-time contributors @chris3ware, @kantorcodes and @predictor2718!
