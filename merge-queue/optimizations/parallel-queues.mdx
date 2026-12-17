@@ -62,7 +62,7 @@ We ship several pre-built solutions for popular build systems to automatically c
 With `auth: github-actions`, the Bazel and Nx actions upload without a stored Trunk secret. On a public repository they also upload from fork pull requests once an admin [allows them](/merge-queue/optimizations/parallel-queues/github-actions#allow-uploads-from-forks). To do the same with another build system, see [Upload impacted targets from GitHub Actions](/merge-queue/optimizations/parallel-queues/github-actions).
 
 **Enable Parallel Modes**\
-Merge can be swapped between `Single` and `Parallel` mode at any time. If there are no PRs in the merge queue when switching, the switch will be immediate. If there are PRs in the queue, then Merge will go into the `Switching Modes` state, where it'll wait for all currently testing PRs to merge before switching modes. During this time, PRs will not be able to enter the queue.
+Merge can be swapped between `Single` and `Parallel` mode at any time. If there are no PRs in the merge queue when switching, the switch will be immediate. If there are PRs in the queue, then Merge will go into the `Switching Modes` state, where it'll wait for all currently testing PRs to merge before switching modes. During this time, PRs will not be able to enter the queue. They stay submitted and are checked again after the switch. In `Parallel` mode, each of them needs impacted targets for its latest commit, so set up the upload before you switch, and re-run it on any open PR that doesn't have targets yet.
 
 Switching modes can be done from the `Merge Queue Mode` section of your queue's `Settings` tab (open `Merge Queue`, select your queue, then `Settings`).
 

@@ -38,3 +38,12 @@ The above sample GitHub action code will calculate the impacted targets of your 
 `auth: github-actions` logs the job in to Trunk with the run's own GitHub credential through [`trunk-io/login`](https://github.com/trunk-io/login), so there's no Trunk secret to store, and the action uploads through the v2 API. On a public repository it also works on fork pull requests once an admin [allows them](/merge-queue/optimizations/parallel-queues/github-actions#allow-uploads-from-forks). On a private repository, fork pull requests can upload only if you leave out `auth` (below). The login runs only on Linux (x64 or arm64) and macOS (arm64) runners; elsewhere, use a stored token.
 
 To use a stored token instead, leave out `auth` and `id-token: write`, and pass `trunk-token: ${{ secrets.TRUNK_API_TOKEN }}`. Set that secret to your organization API token, from the **Organization API token (v1)** section of [Settings → Developer → API Keys](https://app.trunk.io/settings/developer/api-tokens). This uploads through the v1 [`/setImpactedTargets`](/api/v1/set-impacted-targets-for-a-pull-request) endpoint, which will be deprecated soon; API keys don't work. On a fork pull request, which gets no secrets by default, this mode uploads with the workflow run's ID instead of the token. That works on private repositories too and needs no fork setting.
+
+The action also accepts these optional inputs:
+
+| Input | What it does |
+| --- | --- |
+| `package-manager` | `pnpm`, `yarn`, or `npm`. By default, the action detects it from your lock file. |
+| `skip-install` | Set to `true` to skip installing packages, for example when an earlier step already did. |
+| `nx-bin` | A command or path that runs Nx. The action uses it instead of the package manager and skips the install. |
+| `impact-all-filters-path` | Path to a file of [path filters](https://github.com/dorny/paths-filter). When a pull request changes a matching file, the action uploads `ALL` instead of a target list. Keep the patterns narrow: one that covers all of `.github`, for example, makes every workflow edit impact everything. |

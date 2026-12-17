@@ -28,7 +28,7 @@ You can find your organization slug under **Settings** → **Organization** → 
 
 ### Trunk API Key
 
-Create an API key under **Settings** → **Developer** → **API Keys** with the **Create Key** button, and select the **Upload test results** permission. The key starts with `trunk_v2_` and is shown only once. See [Create an API key](/flaky-tests/get-started/trunk-cli#create-an-api-key).
+[Create an API key](https://app.trunk.io/settings/developer/api-tokens) under **Settings** → **Developer** → **API Keys** with the **Create Key** button, and select the **Upload test results** permission. The key starts with `trunk_v2_` and is shown only once.
 
 ### Test Collection ID
 
@@ -153,16 +153,6 @@ jobs:
 </CodeGroup>
 
 See the [GitHub Actions Reference page](https://github.com/trunk-io/analytics-uploader) for all available CLI arguments and usage.
-
-### Upgrading from v2
-
-Version 3 of the action runs the Trunk Analytics CLI 1.x through the `trunk` CLI. To move a workflow from `@v2` to `@v3`:
-
-- Replace the `token` value with an API key that has the **Upload test results** permission. The Trunk Analytics CLI 1.x refuses the legacy organization token. To keep using that token for now, stay on `@v2`, which runs a 0.x release of the Trunk Analytics CLI.
-- Set `test-collection-id` on every step. It's required.
-- Remove the `hide-banner` and `public-repo-id` inputs. Version 3 doesn't have them. For uploads from fork pull requests, use [`allow-forked-pr-uploads`](../fork-pr-uploads).
-
-`quarantine: false` still turns off quarantining for the step.
 
 ### Enable quarantining
 

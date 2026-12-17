@@ -3,7 +3,7 @@ title: "Multiple Repositories and Forks"
 description: "Learn how Trunk identifies repositories, track tests across forks and multiple repositories, and enable test uploads from fork PR workflows."
 og:title: "Tracking tests across repos and forks in Trunk"
 ---
-Trunk Flaky Tests identifies repositories by their **git remote URL**, not by the API token. You can safely use the same organization API token across multiple repositories, including forks, without mixing test results.
+Trunk Flaky Tests identifies repositories by their **git remote URL**, not by the API token. You can safely use the same API key across multiple repositories, including forks, without mixing test results.
 
 ## Collections, repositories, and variants
 
@@ -42,7 +42,7 @@ For example, if your company forks `metabase/metabase` to `your-company/metabase
 | Original    | `github.com/metabase/metabase`            | `metabase/metabase`        |
 | Your fork   | `github.com/your-company/metabase-fork`   | `your-company/metabase-fork` |
 
-You can use the same organization API token for both repositories. Trunk creates separate repo entries and keeps all test data isolated.
+You can use the same API key for both repositories. Trunk creates separate repo entries and keeps all test data isolated.
 
 <Info>
 No special configuration is needed for forks. As long as your fork has a different remote URL (which it does by default), Trunk keeps the data separate automatically.

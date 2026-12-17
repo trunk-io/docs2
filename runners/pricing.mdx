@@ -5,6 +5,7 @@ description: "Usage-based pricing for compute, memory, and storage."
 
 You pay for the CPUs and memory a job's machine has while the job runs, plus the
 cache and template storage your organization keeps. There is no plan to buy.
+Usage is paid from [prepaid credits](#credits).
 
 | Resource         | Price                      |
 | ---------------- | -------------------------- |
@@ -29,6 +30,18 @@ The columns are the values of the `memory` option. See
 A job with no `size` runs on the
 [default machine](/runners/actions/sizes#the-default-machine) (2 CPUs, 8 GiB):
 $0.006 per minute, so a 10-minute job costs $0.06.
+
+## Credits
+
+One credit is $1, and usage is taken from your credit balance. To buy credits, navigate
+to **Settings** → **Organization** → **Billing** and click **Buy credits** under
+**Runner Credit Balance**. If your organization has a contract, contact
+[support@trunk.io](mailto:support@trunk.io) instead.
+
+To keep your balance topped up, click **Manage auto-reload** and turn auto-reload on. When the balance falls below
+your threshold, Trunk charges your saved card to bring it back up to your target. For example,
+with a threshold of $10 and a target of $100, a balance of $9 is topped up to
+$100.
 
 ## Keeping costs down
 

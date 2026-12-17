@@ -23,7 +23,7 @@ The Trunk API uses conventional HTTP status codes to show whether a request succ
 | `403 Forbidden` | The credential is valid, but it isn't permitted to make this request. |
 | `404 Not Found` | The resource doesn't exist. |
 | `409 Conflict` | The request conflicts with the resource's current state. For example, the pull request is already in the queue. |
-| `413 Content Too Large` | The request body is larger than 512 KB. |
+| `413 Content Too Large` | The request body is larger than 512 KB, or 20 MB for `PUT /v2/impacted-targets`. |
 | `422 Unprocessable Content` | The request is valid, but Trunk can't do it in the current state. If you send it again with no change, you get the same response. |
 | `429 Too Many Requests` | The request is over a [rate limit](/api/rate-limits). |
 | `500`, `502`, `503`, `504` | An error occurred at Trunk, or the request took longer than its time limit, usually 5 seconds. |

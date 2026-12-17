@@ -19,6 +19,8 @@ Do not turn off GitHub Merge Queue yet. Your team continues to merge pull reques
 
 Two merge queues now manage one branch. This is temporary: it lets you confirm that Trunk can test and merge pull requests before you depend on it.
 
+If a ruleset on the branch requires GitHub's merge queue, GitHub refuses Trunk's merges. Move the **Require merge queue** rule into the ruleset that lists the Trunk GitHub App (`trunk-io`) as **Exempt** (see [Option A — GitHub Rulesets](./getting-started/configure-branch-protection#option-a-github-rulesets-recommended)), or into a ruleset of its own with the app on its bypass list. Don't add the app to a ruleset that requires reviews or status checks, because it would skip those too.
+
 </Step>
 <Step title="Turn off GitHub comments in Trunk">
 

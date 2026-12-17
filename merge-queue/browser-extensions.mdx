@@ -56,10 +56,12 @@ Submission goes through the same backend as the `/trunk merge` comment and the T
 
 ## Remove a pull request from the queue
 
-If a PR is already in the queue, the panel shows a **Cancel** action.
+If a PR is already in the queue, the panel shows a **Remove** action.
 
-1. Click **Cancel** in the Trunk panel on the PR page.
+1. Click **Remove** in the Trunk panel on the PR page.
 2. The PR is removed from the queue immediately, the same as running `/trunk cancel`.
+
+If the PR is testing, or has passed its tests and is waiting to merge, the extension asks you to confirm before you remove it, or before you close it or convert it to a draft on GitHub, because the PRs behind it restart.
 
 ## Track testing progress
 
@@ -142,7 +144,7 @@ The extension does **not** ask you for credentials, API tokens, or a separate pa
   </Accordion>
 
   <Accordion title="Why don't I see the overlay on a PR?" defaultOpen>
-    The overlay only appears on pull requests in repositories that your Trunk organization has configured a queue for. If you're signed in and still don't see it, confirm the repository in **Settings** → **Repositories** in the Trunk web app.
+    The overlay only appears on pull requests that target a branch your Trunk organization has configured a queue for, or that belong to a stack ending at that branch. If you're signed in and still don't see it, confirm the repository in **Settings** → **Repositories** in the Trunk web app.
   </Accordion>
 
   <Accordion title="Does the extension work in other Chromium browsers?" defaultOpen>

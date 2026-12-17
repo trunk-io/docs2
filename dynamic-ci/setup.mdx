@@ -27,8 +27,7 @@ The docs links in this file already end in `.md`, so open them as they are. The 
 Ask these in one message. Fill in your best guess from the workflows, so the user can reply "ok" or change a value.
 
 1. **Which workflows?** List the workflows you would manage (step 2) and the ones you would leave alone, with one reason each.
-2. **Access.** Dynamic CI is in private beta. Ask the user to confirm each item. Do not wait for them before you open the pull request, but come back to each open item in step 8.
-   - Dynamic CI is turned on for their Trunk organization: [Dynamic CI](https://app.trunk.io/dynamic-ci) opens for them. If not, they ask Trunk on [Slack](https://slack.trunk.io).
+2. **Access.** Ask the user to confirm each item. Do not wait for them before you open the pull request, but come back to each open item in step 8.
    - Trunk CI is set up for the repository, so Trunk has the CI history it decides from. See [Getting started](https://docs.trunk.io/dynamic-ci/getting-started.md).
    - A Trunk API key is stored as the Actions secret `TRUNK_API_TOKEN` (step 3).
 3. **Required checks.** Which checks does branch protection require on the default branch? Read them yourself if you can (`gh api repos/{owner}/{repo}/branches/{branch}/protection`, and `gh api repos/{owner}/{repo}/rulesets`). Ask only if you cannot.
@@ -58,6 +57,8 @@ In each workflow you manage, gate the jobs that test, build or check the change.
 - **A job that runs on failure.** One whose `if:` uses `always()` or `failure()`.
 
 When you are unsure about a job, leave it ungated and say so in the pull request. An ungated job runs exactly as before.
+
+A job whose `name:` is only an expression (`name: ${{ matrix.target }}`) can render any name, so Trunk cannot tell its runs from other jobs' runs. Give the name fixed text, such as `name: Tests (${{ matrix.target }})`, and list the renamed jobs in the pull request, with any required check that uses the old name.
 
 ## 3. Store the API key
 
@@ -244,7 +245,7 @@ Check every edited workflow before you commit:
 4. Every condition starts with `!cancelled()` and compares with `!= 'false'`.
 5. No gated job is read by an ungated job for outputs or artifacts, and every job that reports for a gated job passes when that job is skipped.
 6. Every matrix job has a reporting job, and reads the output that fits its shape: `-exclude` at `exclude:`, `-matrix` at `matrix:`, `-include` at `include:`.
-7. Every job name is the same as before your edits.
+7. Every job name is the same as before your edits, except a name that was only an expression and now has fixed text.
 8. The file is valid. Run `actionlint` if it is installed.
 
 ## 7. Open the pull request
@@ -253,6 +254,7 @@ Create a branch, commit and open a pull request titled "Add Trunk Dynamic CI". I
 
 - The workflows and jobs now managed, and the jobs left alone with the reason for each.
 - The matrix jobs, and which are wired by variation and which run as one unit.
+- The jobs whose names now have fixed text, and the required checks to update for them.
 - What the user still has to do (steps 8 to 10).
 - Which events the filter job runs on, and what that means for the user's merge queue.
 - That nothing is skipped until the repository is set to **Enforced**.
@@ -285,9 +287,9 @@ Ask the user: "Merge it now?" If they say yes, merge it the way the repository m
 Start with what is still open, first line first: the key, the merge, and any access item from step 1. Then give what you set up, with the pull request link, and what is left for the user:
 
 1. **Change required checks.** For each matrix job, require its reporting job (for example `test-pass`) in place of the per-variation checks. Do this before turning on enforcement. Never change branch protection yourself.
-2. **Look at the verdicts.** After the merge, each pull request's verdicts appear in [Dynamic CI](https://app.trunk.io/dynamic-ci), and [Issues](https://app.trunk.io/dynamic-ci/issues) lists any job whose gate is wired wrongly.
+2. **Look at the verdicts.** After the merge, each pull request's verdicts appear in [Dynamic CI](https://app.trunk.io/dynamic-ci), and [Health](https://app.trunk.io/dynamic-ci/health#issues) lists any job whose gate is wired wrongly.
 3. **Group matrix jobs** under [Configuration → Jobs](https://app.trunk.io/dynamic-ci/configuration/jobs) → **Group by**. See [Matrix jobs](https://docs.trunk.io/dynamic-ci/configuration/matrices.md) for which keys to pick.
-4. **Turn on enforcement** under [Configuration → Mode](https://app.trunk.io/dynamic-ci/configuration/mode) when the verdicts look right, for a few engineers or a label first. See [Learning and Enforced modes](https://docs.trunk.io/dynamic-ci/configuration/mode.md).
+4. **Turn on enforcement** under [Configuration → Mode](https://app.trunk.io/dynamic-ci/configuration/mode) for a few engineers or a label first. We recommend this once the false skip rate is under 1%. See [Learning and Enforced modes](https://docs.trunk.io/dynamic-ci/configuration/mode.md).
 
 Suggest at most two next steps that fit the repository, such as [path filters](https://docs.trunk.io/dynamic-ci/configuration/path-filters.md) for a repository that uses `dorny/paths-filter`, or [Force Run](https://docs.trunk.io/dynamic-ci/force-run.md) for a job someone wants on one pull request.
 

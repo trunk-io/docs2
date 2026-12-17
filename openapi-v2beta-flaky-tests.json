@@ -1,0 +1,1260 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Trunk Flaky Tests API (beta)",
+    "version": "0.1.0",
+    "description": "Flaky Tests endpoints in beta. An endpoint and this spec can change at any time, without notice. Fetch this spec again at least every 5 minutes to stay current, and do not commit a script or integration that depends on a beta endpoint. Endpoints move to `/v2` when they are stable. Authentication, errors and rate limits are those of the Trunk API v2.",
+    "contact": {
+      "name": "Trunk Support",
+      "url": "https://docs.trunk.io"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://api.trunk.io",
+      "description": "Production"
+    }
+  ],
+  "security": [
+    {
+      "apiKey": []
+    },
+    {
+      "trunkToken": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "tests",
+      "x-group": "Tests"
+    },
+    {
+      "name": "testUploads",
+      "x-group": "Test uploads"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "apiKey": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "An API key, sent as `Authorization: Bearer <key>`. An organization admin creates one at [API Keys](https://app.trunk.io/settings/developer/api-tokens) and chooses the permissions it holds. A new key starts with no permissions: it can read merge queues but change nothing in them, and it cannot get a Dynamic CI plan. Each endpoint that needs a permission names it in its description; the Dynamic CI plan endpoints need **Generate Dynamic CI plans**."
+      },
+      "trunkToken": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-trunk-token",
+        "description": "A short-lived token that Trunk's own tools send in the `x-trunk-token` header: the `trunk` CLI after `trunk auth login`, and the `trunk-io/login` action in a GitHub Actions run. Your own integrations should use an API key instead. Never send `Authorization` and `x-trunk-token` on the same request.\n\n**A token from a GitHub Actions run can only upload and read impacted targets** (`PUT /v2/impacted-targets` and `GET /v2/pull-requests/{id}/impacted-targets`), for the repository the run belongs to. On a pull request from a fork it can also call the Flaky Tests CLI endpoints. Every other endpoint refuses it."
+      }
+    },
+    "schemas": {
+      "TestPullRequestList": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TestPullRequest"
+            },
+            "maxItems": 100
+          },
+          "nextCursor": {
+            "type": ["string", "null"],
+            "description": "Opaque cursor for the next page, or null on the last page. Pass it back verbatim as `cursor`; do not construct or inspect one.",
+            "example": "AQEKZm9vYmFy"
+          },
+          "hasMore": {
+            "type": "boolean",
+            "description": "True when another page is available.",
+            "example": true
+          },
+          "total": {
+            "type": "integer",
+            "description": "Total rows matching the filter. Present only when the request set `includeTotal=true`.",
+            "example": 1247
+          }
+        },
+        "required": ["data", "nextCursor", "hasMore"]
+      },
+      "TestPullRequest": {
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "description": "The pull request's number in its repository.",
+            "example": 4901
+          },
+          "repositoryId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "7a1f0e3d-2b4c-4d5e-8f90-123456789abc"
+          },
+          "testCollectionId": {
+            "type": "string",
+            "description": "The test collection the uploads belong to.",
+            "example": "aB3xY9kQ"
+          },
+          "author": {
+            "type": ["string", "null"],
+            "description": "The newest upload's commit author: the email when the CI provider reported one, otherwise the author's name.",
+            "example": "octocat"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/TestPullRequestOutcome"
+          },
+          "firstUploadAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-15T09:42:20.618Z"
+          },
+          "lastUploadAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-15T11:04:28.223Z"
+          },
+          "uploadCount": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 4
+          },
+          "failingUploadCount": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Uploads with at least one failure that was not quarantined.",
+            "example": 1
+          },
+          "testCount": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "The sum of `testCount` over every upload.",
+            "example": 5497
+          },
+          "unquarantinedFailureCount": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "The sum of `unquarantinedFailureCount` over every upload.",
+            "example": 1
+          },
+          "quarantinedFailureCount": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "The sum of `quarantinedFailureCount` over every upload.",
+            "example": 0
+          },
+          "uploads": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TestPullRequestUpload"
+            },
+            "maxItems": 100,
+            "description": "The pull request's uploads, oldest first. At most the newest 100; `uploadCount` counts all of them."
+          }
+        },
+        "required": [
+          "number",
+          "repositoryId",
+          "testCollectionId",
+          "author",
+          "outcome",
+          "firstUploadAt",
+          "lastUploadAt",
+          "uploadCount",
+          "failingUploadCount",
+          "testCount",
+          "unquarantinedFailureCount",
+          "quarantinedFailureCount",
+          "uploads"
+        ],
+        "description": "A pull request with test results in one test collection, and every upload Trunk still has for it."
+      },
+      "TestPullRequestOutcome": {
+        "type": "string",
+        "enum": ["clean", "rescued", "notRescued"],
+        "description": "`notRescued` when any upload had a failure that was not quarantined, `rescued` when every failure was quarantined, `clean` when no upload had a failure.",
+        "example": "notRescued"
+      },
+      "TestPullRequestUpload": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The upload's id, as `GET /v2/test-uploads/{id}` takes it.",
+            "example": "f47ac10b-58cc-4372-a567-0e02b2c3d479"
+          },
+          "sha": {
+            "type": "string",
+            "example": "9c58bf40e5c1a2b3d4e5f60718293a4b5c6d7e8f"
+          },
+          "branch": {
+            "type": "string",
+            "example": "feature/faster-tests"
+          },
+          "workflow": {
+            "type": "string",
+            "description": "The CI workflow the upload came from.",
+            "example": "CI"
+          },
+          "jobName": {
+            "type": "string",
+            "description": "The CI job within that workflow.",
+            "example": "unit"
+          },
+          "jobUrl": {
+            "type": "string",
+            "description": "Link to the CI job that uploaded. Empty when unknown.",
+            "example": "https://github.com/acme/widgets/actions/runs/1"
+          },
+          "uploadedAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-15T17:35:05.797Z"
+          },
+          "testCount": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 1374
+          },
+          "unquarantinedFailureCount": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Tests that failed and were not quarantined. A test that failed and then passed on a retry in the same upload is not counted.",
+            "example": 1
+          },
+          "quarantinedFailureCount": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Tests that failed while quarantined.",
+            "example": 0
+          },
+          "failures": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TestPullRequestFailure"
+            },
+            "maxItems": 100,
+            "description": "With `include=failures`: the tests the two failure counts count, ordered by `testId`. At most 100."
+          }
+        },
+        "required": [
+          "id",
+          "sha",
+          "branch",
+          "workflow",
+          "jobName",
+          "jobUrl",
+          "uploadedAt",
+          "testCount",
+          "unquarantinedFailureCount",
+          "quarantinedFailureCount"
+        ],
+        "description": "One upload of test results from a CI job."
+      },
+      "TestPullRequestFailure": {
+        "type": "object",
+        "properties": {
+          "testId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The test's id, as `GET /v2/tests/{testId}` and its runs and status history take it.",
+            "example": "4b6f2a1c-8d3e-8f5a-9b7c-0e1d2c3b4a59"
+          },
+          "quarantined": {
+            "type": "boolean",
+            "description": "Whether the failure was quarantined.",
+            "example": false
+          }
+        },
+        "required": ["testId", "quarantined"],
+        "description": "A test the upload counted as failed."
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "$ref": "#/components/schemas/ErrorCode"
+              },
+              "message": {
+                "type": "string",
+                "description": "Human-readable description of what went wrong. Not stable — do not parse.",
+                "example": "An unexpected error occurred"
+              }
+            },
+            "required": ["code", "message"]
+          }
+        },
+        "required": ["error"],
+        "description": "The error envelope. Every error this API itself returns has this shape, except a `413` for a body over 512 KB and a `504` for a request that runs past its time limit, which are plain text. Responses from Trunk's edge, such as a `401`, a `403` for a missing credential, a `429` or a `503`, can arrive before the request reaches the API and may not have it, so read `error.code` only when the body is JSON with an `error` object."
+      },
+      "ErrorCode": {
+        "type": "string",
+        "enum": [
+          "AUTHENTICATION_REQUIRED",
+          "INVALID_TOKEN",
+          "INSUFFICIENT_PERMISSIONS",
+          "INTERNAL_ERROR",
+          "VALIDATION_FAILED",
+          "NOT_FOUND",
+          "INVALID_CURSOR",
+          "OUT_OF_RANGE",
+          "TEST_UPLOAD_NOT_FOUND",
+          "RATE_LIMIT_EXCEEDED"
+        ],
+        "description": "Stable machine-readable error identifier. Switch on this, never on `message`. A shipped code's meaning never changes, but **new codes may be added within v2** — treat an unrecognized code as a generic failure of its HTTP status rather than failing closed.",
+        "example": "INTERNAL_ERROR"
+      },
+      "TestVerificationRunList": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TestVerificationRun"
+            },
+            "maxItems": 100
+          },
+          "nextCursor": {
+            "type": ["string", "null"],
+            "description": "Opaque cursor for the next page, or null on the last page. Pass it back verbatim as `cursor`; do not construct or inspect one.",
+            "example": "AQEKZm9vYmFy"
+          },
+          "hasMore": {
+            "type": "boolean",
+            "description": "True when another page is available.",
+            "example": true
+          },
+          "total": {
+            "type": "integer",
+            "description": "Total rows matching the filter. Present only when the request set `includeTotal=true`.",
+            "example": 1247
+          }
+        },
+        "required": ["data", "nextCursor", "hasMore"]
+      },
+      "TestVerificationRun": {
+        "type": "object",
+        "properties": {
+          "verificationRunId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The merge queue verification run, as `GET /v2/merge-queue-verification-runs/{id}` takes it. That run lists the pull requests it tested and its status, and a pull request's queue-entry history names the run that failed it.",
+            "example": "a1b2c3d4-e5f6-4718-9a0b-1c2d3e4f5061"
+          },
+          "repositoryId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "7a1f0e3d-2b4c-4d5e-8f90-123456789abc"
+          },
+          "testCollectionId": {
+            "type": "string",
+            "description": "The test collection the uploads belong to.",
+            "example": "aB3xY9kQ"
+          },
+          "testedSha": {
+            "type": "string",
+            "description": "The commit the run tested, from its newest upload.",
+            "example": "1f0a9b8c7d6e5f40312233445566778899aabbcc"
+          },
+          "isBisection": {
+            "type": "boolean",
+            "description": "Whether the run's test branch ends in `-bisection`: a run testing a split of a batch that failed.",
+            "example": false
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/TestPullRequestOutcome"
+          },
+          "firstUploadAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-15T09:42:20.618Z"
+          },
+          "lastUploadAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-15T09:58:02.410Z"
+          },
+          "uploadCount": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 1
+          },
+          "failingUploadCount": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Uploads with at least one failure that was not quarantined.",
+            "example": 1
+          },
+          "testCount": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "The sum of `testCount` over every upload.",
+            "example": 16096
+          },
+          "unquarantinedFailureCount": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "The sum of `unquarantinedFailureCount` over every upload.",
+            "example": 1
+          },
+          "quarantinedFailureCount": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "The sum of `quarantinedFailureCount` over every upload.",
+            "example": 0
+          },
+          "uploads": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TestPullRequestUpload"
+            },
+            "maxItems": 100,
+            "description": "The run's uploads, oldest first. A rerun of its failed checks adds an upload. At most the newest 100; `uploadCount` counts all of them."
+          }
+        },
+        "required": [
+          "verificationRunId",
+          "repositoryId",
+          "testCollectionId",
+          "testedSha",
+          "isBisection",
+          "outcome",
+          "firstUploadAt",
+          "lastUploadAt",
+          "uploadCount",
+          "failingUploadCount",
+          "testCount",
+          "unquarantinedFailureCount",
+          "quarantinedFailureCount",
+          "uploads"
+        ],
+        "description": "A merge queue verification run with test results in one test collection, and every upload Trunk still has for it."
+      },
+      "TestUploadRunList": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TestUploadRun"
+            },
+            "maxItems": 100
+          },
+          "nextCursor": {
+            "type": ["string", "null"],
+            "description": "Opaque cursor for the next page, or null on the last page. Pass it back verbatim as `cursor`; do not construct or inspect one.",
+            "example": "AQEKZm9vYmFy"
+          },
+          "hasMore": {
+            "type": "boolean",
+            "description": "True when another page is available.",
+            "example": true
+          },
+          "total": {
+            "type": "integer",
+            "description": "Total rows matching the filter. Present only when the request set `includeTotal=true`.",
+            "example": 1247
+          }
+        },
+        "required": ["data", "nextCursor", "hasMore"]
+      },
+      "TestUploadRun": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The run's id, as the `ids` filter of `GET /v2/tests/{testId}/test-runs` takes it.",
+            "example": "1f9ddce9-b5f5-5676-8eef-770e11cf761f"
+          },
+          "testId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The test's id, as `GET /v2/tests/{testId}` takes it.",
+            "example": "4b6f2a1c-8d3e-8f5a-9b7c-0e1d2c3b4a59"
+          },
+          "conclusion": {
+            "$ref": "#/components/schemas/TestUploadRunConclusion"
+          },
+          "quarantined": {
+            "type": "boolean",
+            "description": "Whether the test was quarantined when it ran.",
+            "example": false
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-15T15:39:28.873Z"
+          },
+          "endedAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-15T15:39:30.120Z"
+          }
+        },
+        "required": [
+          "id",
+          "testId",
+          "conclusion",
+          "quarantined",
+          "startedAt",
+          "endedAt"
+        ],
+        "description": "One run of one test in an upload. A test retried in the upload has a run per attempt."
+      },
+      "TestUploadRunConclusion": {
+        "type": "string",
+        "enum": ["success", "failure", "skipped"],
+        "description": "How a single test run finished.",
+        "example": "failure"
+      }
+    },
+    "parameters": {}
+  },
+  "paths": {
+    "/v2beta/tests/pull-requests": {
+      "get": {
+        "operationId": "tests.listPullRequests",
+        "tags": ["tests"],
+        "summary": "List pull requests",
+        "description": "Lists the pull requests with test results, one row per pull request and test collection, highest pull request number first. By default it reads every test collection in your organization; pass `testCollectionId` to narrow to one.\n\nA pull request is listed when one of its uploads was made between `uploadedAfter` and `uploadedBefore`, at most 30 days apart. `uploadedBefore` defaults to now and `uploadedAfter` to 30 days before it. A listed pull request then carries every upload Trunk still has for it (45 days), and its counts and `outcome` cover all of them. Only completed uploads from pull request branches are read; merge queue runs are listed by `GET /v2beta/tests/verification-runs`.\n\nFailure counts are what the test uploader reported: a test that failed and then passed on a retry in the same upload is not counted. With `include=failures`, each upload lists the tests whose last run in it failed; look one up with `GET /v2/tests/{testId}`, its runs or its status history.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25,
+              "description": "Page size, between 1 and 100.",
+              "example": 25
+            },
+            "required": false,
+            "description": "Page size, between 1 and 100.",
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "Opaque cursor from a previous response's `nextCursor`. A cursor is bound to the operation and filter it was minted for.",
+              "example": "AQEKZm9vYmFy"
+            },
+            "required": false,
+            "description": "Opaque cursor from a previous response's `nextCursor`. A cursor is bound to the operation and filter it was minted for.",
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "description": "Set true to include `total` in the response.",
+              "example": false
+            },
+            "required": false,
+            "description": "Set true to include `total` in the response.",
+            "name": "includeTotal",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "Only this test collection.",
+              "example": "aB3xY9kQ"
+            },
+            "required": false,
+            "description": "Only this test collection.",
+            "name": "testCollectionId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "description": "Only pull requests with an upload at or after this time.",
+              "example": "2026-12-01T00:00:00.000Z"
+            },
+            "required": false,
+            "description": "Only pull requests with an upload at or after this time.",
+            "name": "uploadedAfter",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "description": "Only pull requests with an upload strictly before this time.",
+              "example": "2026-12-15T00:00:00.000Z"
+            },
+            "required": false,
+            "description": "Only pull requests with an upload strictly before this time.",
+            "name": "uploadedBefore",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/TestPullRequestOutcome"
+                },
+                {
+                  "description": "Only pull requests with this outcome. `notRescued`: an upload had a failure that was not quarantined. `rescued`: there were failures, and every one was quarantined. `clean`: no upload had a failure."
+                }
+              ]
+            },
+            "required": false,
+            "description": "Only pull requests with this outcome. `notRescued`: an upload had a failure that was not quarantined. `rescued`: there were failures, and every one was quarantined. `clean`: no upload had a failure.",
+            "name": "outcome",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": ["integer", "null"],
+              "minimum": 0,
+              "description": "Only pull requests whose uploads have at least this many failures that were not quarantined, in total.",
+              "example": 1
+            },
+            "required": false,
+            "description": "Only pull requests whose uploads have at least this many failures that were not quarantined, in total.",
+            "name": "minUnquarantinedFailures",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": ["failures"],
+              "description": "`failures` adds each upload's failed tests as `failures`."
+            },
+            "required": false,
+            "description": "`failures` adds each upload's failed tests as `failures`.",
+            "name": "include",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of pull requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TestPullRequestList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`VALIDATION_FAILED` | `INVALID_CURSOR` | `OUT_OF_RANGE`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "VALIDATION_FAILED": {
+                    "summary": "VALIDATION_FAILED",
+                    "value": {
+                      "error": {
+                        "code": "VALIDATION_FAILED",
+                        "message": "Invalid input: expected number, received string"
+                      }
+                    }
+                  },
+                  "INVALID_CURSOR": {
+                    "summary": "INVALID_CURSOR",
+                    "value": {
+                      "error": {
+                        "code": "INVALID_CURSOR",
+                        "message": "Invalid or expired cursor."
+                      }
+                    }
+                  },
+                  "OUT_OF_RANGE": {
+                    "summary": "OUT_OF_RANGE",
+                    "value": {
+                      "error": {
+                        "code": "OUT_OF_RANGE",
+                        "message": "The window from uploadedAfter to uploadedBefore must be at most 30 days"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`AUTHENTICATION_REQUIRED` | `INVALID_TOKEN`. A malformed, expired, or deleted credential. Trunk's edge usually answers this before the request reaches the API, with a body that is not this envelope (`{\"error\": \"unauthorized: invalid api key\"}` for a bad API key, or plain text for a bad `x-trunk-token`), so branch on the status. A request with no credential at all gets `403` from the edge.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "AUTHENTICATION_REQUIRED": {
+                    "summary": "AUTHENTICATION_REQUIRED",
+                    "value": {
+                      "error": {
+                        "code": "AUTHENTICATION_REQUIRED",
+                        "message": "No credential was supplied"
+                      }
+                    }
+                  },
+                  "INVALID_TOKEN": {
+                    "summary": "INVALID_TOKEN",
+                    "value": {
+                      "error": {
+                        "code": "INVALID_TOKEN",
+                        "message": "The supplied token failed verification"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`INSUFFICIENT_PERMISSIONS`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "INSUFFICIENT_PERMISSIONS": {
+                    "summary": "INSUFFICIENT_PERMISSIONS",
+                    "value": {
+                      "error": {
+                        "code": "INSUFFICIENT_PERMISSIONS",
+                        "message": "The supplied credential is missing the required permission"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`RATE_LIMIT_EXCEEDED`. Trunk's edge answers this, and does not yet wrap it in the error envelope or send `Retry-After`: treat any `429` as rate limiting, whatever its body, and retry with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "RATE_LIMIT_EXCEEDED": {
+                    "summary": "RATE_LIMIT_EXCEEDED",
+                    "value": {
+                      "error": {
+                        "code": "RATE_LIMIT_EXCEEDED",
+                        "message": "Rate limit exceeded; retry with backoff"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`INTERNAL_ERROR`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "INTERNAL_ERROR": {
+                    "summary": "INTERNAL_ERROR",
+                    "value": {
+                      "error": {
+                        "code": "INTERNAL_ERROR",
+                        "message": "An unexpected error occurred"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2beta/tests/verification-runs": {
+      "get": {
+        "operationId": "tests.listVerificationRuns",
+        "tags": ["tests"],
+        "summary": "List merge queue verification runs",
+        "description": "Lists the merge queue verification runs with test results, one row per run and test collection, newest first. By default it reads every test collection in your organization; pass `testCollectionId` to narrow to one. A run's pull requests, status and the pull request it failed are on `GET /v2/merge-queue-verification-runs/{id}` and the queue-entry history.\n\nA run is listed when one of its uploads was made between `uploadedAfter` and `uploadedBefore`, at most 30 days apart. `uploadedBefore` defaults to now and `uploadedAfter` to 30 days before it. A listed run then carries every upload Trunk still has for it (45 days), and its counts and `outcome` cover all of them. Only completed uploads from Trunk merge queue test branches (`trunk-merge/pr-<number>/<verificationRunId>`) are read.\n\nFailure counts are what the test uploader reported: a test that failed and then passed on a retry in the same upload is not counted. With `include=failures`, each upload lists the tests whose last run in it failed; look one up with `GET /v2/tests/{testId}`, its runs or its status history.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25,
+              "description": "Page size, between 1 and 100.",
+              "example": 25
+            },
+            "required": false,
+            "description": "Page size, between 1 and 100.",
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "Opaque cursor from a previous response's `nextCursor`. A cursor is bound to the operation and filter it was minted for.",
+              "example": "AQEKZm9vYmFy"
+            },
+            "required": false,
+            "description": "Opaque cursor from a previous response's `nextCursor`. A cursor is bound to the operation and filter it was minted for.",
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "description": "Set true to include `total` in the response.",
+              "example": false
+            },
+            "required": false,
+            "description": "Set true to include `total` in the response.",
+            "name": "includeTotal",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "Only this test collection.",
+              "example": "aB3xY9kQ"
+            },
+            "required": false,
+            "description": "Only this test collection.",
+            "name": "testCollectionId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "description": "Only runs with an upload at or after this time.",
+              "example": "2026-12-01T00:00:00.000Z"
+            },
+            "required": false,
+            "description": "Only runs with an upload at or after this time.",
+            "name": "uploadedAfter",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "description": "Only runs with an upload strictly before this time.",
+              "example": "2026-12-15T00:00:00.000Z"
+            },
+            "required": false,
+            "description": "Only runs with an upload strictly before this time.",
+            "name": "uploadedBefore",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/TestPullRequestOutcome"
+                },
+                {
+                  "description": "Only runs with this outcome. `notRescued`: an upload had a failure that was not quarantined. `rescued`: there were failures, and every one was quarantined. `clean`: no upload had a failure."
+                }
+              ]
+            },
+            "required": false,
+            "description": "Only runs with this outcome. `notRescued`: an upload had a failure that was not quarantined. `rescued`: there were failures, and every one was quarantined. `clean`: no upload had a failure.",
+            "name": "outcome",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": ["integer", "null"],
+              "minimum": 0,
+              "description": "Only runs whose uploads have at least this many failures that were not quarantined, in total.",
+              "example": 1
+            },
+            "required": false,
+            "description": "Only runs whose uploads have at least this many failures that were not quarantined, in total.",
+            "name": "minUnquarantinedFailures",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": ["failures"],
+              "description": "`failures` adds each upload's failed tests as `failures`."
+            },
+            "required": false,
+            "description": "`failures` adds each upload's failed tests as `failures`.",
+            "name": "include",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of verification runs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TestVerificationRunList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`VALIDATION_FAILED` | `INVALID_CURSOR` | `OUT_OF_RANGE`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "VALIDATION_FAILED": {
+                    "summary": "VALIDATION_FAILED",
+                    "value": {
+                      "error": {
+                        "code": "VALIDATION_FAILED",
+                        "message": "Invalid input: expected number, received string"
+                      }
+                    }
+                  },
+                  "INVALID_CURSOR": {
+                    "summary": "INVALID_CURSOR",
+                    "value": {
+                      "error": {
+                        "code": "INVALID_CURSOR",
+                        "message": "Invalid or expired cursor."
+                      }
+                    }
+                  },
+                  "OUT_OF_RANGE": {
+                    "summary": "OUT_OF_RANGE",
+                    "value": {
+                      "error": {
+                        "code": "OUT_OF_RANGE",
+                        "message": "The window from uploadedAfter to uploadedBefore must be at most 30 days"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`AUTHENTICATION_REQUIRED` | `INVALID_TOKEN`. A malformed, expired, or deleted credential. Trunk's edge usually answers this before the request reaches the API, with a body that is not this envelope (`{\"error\": \"unauthorized: invalid api key\"}` for a bad API key, or plain text for a bad `x-trunk-token`), so branch on the status. A request with no credential at all gets `403` from the edge.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "AUTHENTICATION_REQUIRED": {
+                    "summary": "AUTHENTICATION_REQUIRED",
+                    "value": {
+                      "error": {
+                        "code": "AUTHENTICATION_REQUIRED",
+                        "message": "No credential was supplied"
+                      }
+                    }
+                  },
+                  "INVALID_TOKEN": {
+                    "summary": "INVALID_TOKEN",
+                    "value": {
+                      "error": {
+                        "code": "INVALID_TOKEN",
+                        "message": "The supplied token failed verification"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`INSUFFICIENT_PERMISSIONS`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "INSUFFICIENT_PERMISSIONS": {
+                    "summary": "INSUFFICIENT_PERMISSIONS",
+                    "value": {
+                      "error": {
+                        "code": "INSUFFICIENT_PERMISSIONS",
+                        "message": "The supplied credential is missing the required permission"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`RATE_LIMIT_EXCEEDED`. Trunk's edge answers this, and does not yet wrap it in the error envelope or send `Retry-After`: treat any `429` as rate limiting, whatever its body, and retry with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "RATE_LIMIT_EXCEEDED": {
+                    "summary": "RATE_LIMIT_EXCEEDED",
+                    "value": {
+                      "error": {
+                        "code": "RATE_LIMIT_EXCEEDED",
+                        "message": "Rate limit exceeded; retry with backoff"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`INTERNAL_ERROR`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "INTERNAL_ERROR": {
+                    "summary": "INTERNAL_ERROR",
+                    "value": {
+                      "error": {
+                        "code": "INTERNAL_ERROR",
+                        "message": "An unexpected error occurred"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2beta/test-uploads/{id}/test-runs": {
+      "get": {
+        "operationId": "testUploads.listTestRuns",
+        "tags": ["testUploads"],
+        "summary": "List an upload's test runs",
+        "description": "Lists every test run in one upload that started within 6 hours of the upload, newest first. A test retried in the upload has a run per attempt. Look a test up with `GET /v2/tests/{testId}`, and its other runs with `GET /v2/tests/{testId}/test-runs`. Requires read access to the upload's test collection.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "The upload's id, as `GET /v2beta/tests/pull-requests` and `GET /v2/test-uploads/{id}` return it.",
+              "example": "f47ac10b-58cc-4372-a567-0e02b2c3d479"
+            },
+            "required": true,
+            "description": "The upload's id, as `GET /v2beta/tests/pull-requests` and `GET /v2/test-uploads/{id}` return it.",
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25,
+              "description": "Page size, between 1 and 100.",
+              "example": 25
+            },
+            "required": false,
+            "description": "Page size, between 1 and 100.",
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "Opaque cursor from a previous response's `nextCursor`. A cursor is bound to the operation and filter it was minted for.",
+              "example": "AQEKZm9vYmFy"
+            },
+            "required": false,
+            "description": "Opaque cursor from a previous response's `nextCursor`. A cursor is bound to the operation and filter it was minted for.",
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "description": "Set true to include `total` in the response.",
+              "example": false
+            },
+            "required": false,
+            "description": "Set true to include `total` in the response.",
+            "name": "includeTotal",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/TestUploadRunConclusion"
+                },
+                {
+                  "description": "Only runs that finished this way."
+                }
+              ]
+            },
+            "required": false,
+            "description": "Only runs that finished this way.",
+            "name": "conclusion",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of the upload's test runs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TestUploadRunList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`VALIDATION_FAILED` | `INVALID_CURSOR`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "VALIDATION_FAILED": {
+                    "summary": "VALIDATION_FAILED",
+                    "value": {
+                      "error": {
+                        "code": "VALIDATION_FAILED",
+                        "message": "Invalid input: expected number, received string"
+                      }
+                    }
+                  },
+                  "INVALID_CURSOR": {
+                    "summary": "INVALID_CURSOR",
+                    "value": {
+                      "error": {
+                        "code": "INVALID_CURSOR",
+                        "message": "Invalid or expired cursor."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`AUTHENTICATION_REQUIRED` | `INVALID_TOKEN`. A malformed, expired, or deleted credential. Trunk's edge usually answers this before the request reaches the API, with a body that is not this envelope (`{\"error\": \"unauthorized: invalid api key\"}` for a bad API key, or plain text for a bad `x-trunk-token`), so branch on the status. A request with no credential at all gets `403` from the edge.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "AUTHENTICATION_REQUIRED": {
+                    "summary": "AUTHENTICATION_REQUIRED",
+                    "value": {
+                      "error": {
+                        "code": "AUTHENTICATION_REQUIRED",
+                        "message": "No credential was supplied"
+                      }
+                    }
+                  },
+                  "INVALID_TOKEN": {
+                    "summary": "INVALID_TOKEN",
+                    "value": {
+                      "error": {
+                        "code": "INVALID_TOKEN",
+                        "message": "The supplied token failed verification"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`TEST_UPLOAD_NOT_FOUND`: no such upload in your organization, or it is more than 45 days old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "TEST_UPLOAD_NOT_FOUND": {
+                    "summary": "TEST_UPLOAD_NOT_FOUND",
+                    "value": {
+                      "error": {
+                        "code": "TEST_UPLOAD_NOT_FOUND",
+                        "message": "No test upload found with ID f47ac10b-58cc-4372-a567-0e02b2c3d479"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`RATE_LIMIT_EXCEEDED`. Trunk's edge answers this, and does not yet wrap it in the error envelope or send `Retry-After`: treat any `429` as rate limiting, whatever its body, and retry with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "RATE_LIMIT_EXCEEDED": {
+                    "summary": "RATE_LIMIT_EXCEEDED",
+                    "value": {
+                      "error": {
+                        "code": "RATE_LIMIT_EXCEEDED",
+                        "message": "Rate limit exceeded; retry with backoff"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`INTERNAL_ERROR`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "INTERNAL_ERROR": {
+                    "summary": "INTERNAL_ERROR",
+                    "value": {
+                      "error": {
+                        "code": "INTERNAL_ERROR",
+                        "message": "An unexpected error occurred"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "webhooks": {}
+}

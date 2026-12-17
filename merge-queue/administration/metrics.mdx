@@ -52,6 +52,8 @@ In repositories with multiple teams or distinct components (like a TypeScript/Py
 
 **PRs can affect multiple targets.** A PR that changes both frontend and backend code will be counted in metrics when filtering by either `frontend` OR `backend`. This means the numbers may not sum to 100% when viewing multiple target filters separately.
 
+**Selecting several targets narrows the results.** The dashboard shows only PRs that impact all of the selected targets. PRs that uploaded `ALL` always match.
+
 **"All Targets" shows aggregate performance.** Selecting "All Targets" displays metrics for every PR, regardless of which targets it impacts. This is the default view and shows overall queue health.
 
 ### Requirements
@@ -103,7 +105,7 @@ Conclusions are tagged with a reason to give further insights into how merges pa
 | Failure | PR updated at merge time | PR updated as Trunk was attempting to merge it |
 | Cancel | Canceled by user | PR explicitly canceled by user |
 | Cancel | PR closed | PR closed (not merged) |
-| Cancel | PR pushed to | New commits pushed to the PR branch while in the merge queue |
+| Cancel | PR pushed to | New commits pushed to the PR branch while in the merge queue. A push no longer cancels a PR, so you see this reason only in older data |
 | Cancel | PR draft | PR was converted to a draft, which cannot be merged |
 | Cancel | PR base branch changed | Base branch of PR in the merge queue changed |
 | Cancel | Admin requested | Trunk employee canceled PR during a support session (extreme cases) |

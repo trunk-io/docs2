@@ -24,11 +24,11 @@ To change a repository's mode, pick **Learning** or **Enforced** from the **Mode
 Any repository can use Learning mode. Enforced mode needs two things:
 
 - **A merge queue on the repository's default branch.** Use [Trunk Merge Queue](/merge-queue/getting-started) or [GitHub's merge queue](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-a-merge-queue). Enforced mode skips jobs on pull requests. The merge queue runs the required checks again before each merge, so a skipped job cannot merge a break into your default branch. Branch protection is not needed.
-- **A payment method on your organization.** The first 14 days after you add the first card are free.
+- **A payment method on your organization.** The first 14 days are free and don't need one. They start the first time your organization uses Enforced mode or the [allow list](#allow-list). After them, the allow list needs a payment method too.
 
-A Trunk Merge Queue with [Direct Merge Mode](/merge-queue/optimizations/direct-merge-to-main) on counts as a merge queue, so Enforced mode does not pause for it. But when the queue is empty, it merges a pull request directly, without a test run. A pull request that merges directly does not go through the queue, so the jobs that Dynamic CI skipped on it do not run before the merge. While Direct Merge Mode is on for a repository that skips jobs, the Dynamic CI [Issues](https://app.trunk.io/dynamic-ci/issues) tab shows a high-priority issue for it. To make sure that every skipped job runs before the merge, turn off Direct Merge Mode in the queue's settings.
+A Trunk Merge Queue with [Direct Merge Mode](/merge-queue/optimizations/direct-merge-to-main) on counts as a merge queue, so Enforced mode does not pause for it. But when the queue is empty, it merges a pull request directly, without a test run. A pull request that merges directly does not go through the queue, so the jobs that Dynamic CI skipped on it do not run before the merge. While Direct Merge Mode is on for a repository that skips jobs, the Dynamic CI [Health](https://app.trunk.io/dynamic-ci/health#issues) page shows a high-priority issue for it. To make sure that every skipped job runs before the merge, turn off Direct Merge Mode in the queue's settings.
 
-If a repository in Enforced mode loses its merge queue, or the organization has no valid payment method, Enforced mode pauses: every job runs, and the Dynamic CI step in your CI log says why. The mode stays Enforced, and Dynamic CI skips jobs again on the next run after you fix it.
+If a repository in Enforced mode loses its merge queue, or the organization has no valid payment method after its free days, Enforced mode pauses: every job runs, and the Dynamic CI step in your CI log says why. The mode stays Enforced, and Dynamic CI skips jobs again on the next run after you fix it. Pull requests on the Learning mode [allow list](#allow-list) also run every job when the organization has no valid payment method after its free days.
 
 | The repository has | On pull requests, Dynamic CI | In the merge queue |
 | --- | --- | --- |
@@ -71,6 +71,6 @@ Click the pencil icon in the **Allow list** column to add or remove entries. A r
     Turn on Trunk Merge Queue or GitHub's merge queue for the default branch, and add a payment method. See [What Enforced mode needs](#what-enforced-mode-needs).
   </Step>
   <Step title="Switch to Enforced">
-    Set the repository to Enforced to apply Dynamic CI to every pull request.
+    Set the repository to Enforced to apply Dynamic CI to every pull request. We recommend doing so once the false skip rate is under 1%.
   </Step>
 </Steps>

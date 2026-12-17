@@ -7,7 +7,7 @@ og:title: "Managing your Trunk organization"
 
 You can find your organization slug under **Settings** → **Organization** → **General**. Your token is under **Settings** → **Developer** → **API Keys**, in the **Organization API token (v1)** section. To reveal, rotate, or create it, see [Finding your API token](./apis/#finding-your-api-token).
 
-The Trunk Analytics CLI and most legacy Flaky Tests [APIs](/api/v1) use your organization's slug and token. The token also authenticates the v1 Merge Queue API and tools that don't accept API keys yet, including the Trunk MCP server's token sign-in. The API uses [API keys](/api/authentication) instead.
+Most legacy Flaky Tests [APIs](/api/v1) use your organization's slug and token. To upload test results, use an [API key](/api/authentication) with the **Upload test results** permission. The token also authenticates the v1 Merge Queue API and tools that don't accept API keys yet, including the Trunk MCP server's token sign-in. The API uses [API keys](/api/authentication) instead.
 
 <Tabs>
 <Tab title="Slug">
@@ -59,15 +59,25 @@ From this page you can copy the member invite link or revoke the invite using th
 ![](/assets/setup-and-administration/org-team-pending-invites.png)
 </Frame>
 
+### Joining by email domain
+
+To let people with your company's email address join without an invite, an organization admin can navigate to **Settings** → **Organization** → **Team** → **Domains** and click **Add Domain**. New people join as Members. You can add only the domain of your own email address, and public email providers aren't accepted. For another domain, contact [support@trunk.io](mailto:support@trunk.io).
+
 ### Verified domain auto-join and pending invites
 
 If your organization uses verified-domain auto-join (any user with a matching email domain is automatically added), a pending invite's role takes precedence over the default Member role. When a user signs in for the first time and a pending invite exists for their email address, they join with the invited role (for example, Admin) and the invite is marked accepted.
 
 If a user was already auto-joined as a Member before a higher-role invite was sent, re-clicking the invite link upgrades their membership to the invited role rather than producing an error.
 
+### Single sign-on (SSO)
+
 <Tip>
-Trunk also supports SSO login. If you wish to use SSO, please contact us at support@trunk.io.
+Trunk also supports SSO login. If you wish to use SSO, please contact us at support@trunk.io. With SSO, your identity provider can also manage members and roles for you with [directory sync (SCIM)](./directory-sync).
 </Tip>
+
+Trunk support sends you a setup link that shows the values your identity provider needs. Other sign-in methods keep working after you set up SSO. If you want SSO to be the only way in, ask support to require it for your email domain. Other sign-in methods are then refused for that domain.
+
+Once SSO is required, removing someone in your identity provider stops them from signing in again. A Trunk session they already have keeps working until it expires. They stay a member in Trunk until an admin removes them, unless you use [directory sync](./directory-sync).
 
 ***
 

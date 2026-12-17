@@ -32,7 +32,7 @@
     "primary": {
       "type": "button",
       "label": "Get a demo",
-      "href": "https://calendly.com/trunk/demo"
+      "href": "https://savvycal.com/trunkio/demo-with-trunk"
     }
   },
   "navigation": {
@@ -353,6 +353,7 @@
                   "flaky-tests/recipes/explain-failed-pr-tests",
                   "flaky-tests/recipes/route-flaky-tests-to-owners",
                   "flaky-tests/recipes/alert-on-test-escalation",
+                  "flaky-tests/recipes/runs-behind-a-detection",
                   "flaky-tests/recipes/weekly-triage-digest"
                 ]
               },
@@ -492,6 +493,7 @@
             "pages": [
               "setup-and-administration/connecting-to-trunk",
               "setup-and-administration/managing-your-organization",
+              "setup-and-administration/directory-sync",
               "setup-and-administration/support",
               "setup-and-administration/billing",
               "setup-and-administration/security"
@@ -1177,8 +1179,29 @@
                     },
                     "pages": [
                       "GET /v2beta/dynamic-ci/pr-jobs",
+                      "GET /v2beta/dynamic-ci/pr-jobs/steps",
                       "GET /v2beta/dynamic-ci/force-overrides",
                       "PATCH /v2beta/dynamic-ci/force-overrides"
+                    ]
+                  },
+                  {
+                    "group": "CI results",
+                    "openapi": {
+                      "source": "/openapi-v2beta-dynamic-ci.json",
+                      "directory": "/api/beta/dynamic-ci"
+                    },
+                    "pages": [
+                      "PUT /v2beta/ci/results"
+                    ]
+                  },
+                  {
+                    "group": "Workflow runs",
+                    "openapi": {
+                      "source": "/openapi-v2beta-dynamic-ci.json",
+                      "directory": "/api/beta/dynamic-ci"
+                    },
+                    "pages": [
+                      "GET /v2beta/ci/workflow-runs"
                     ]
                   },
                   {
@@ -1189,6 +1212,41 @@
                     },
                     "pages": [
                       "GET /v2beta/dynamic-ci/decisions"
+                    ]
+                  }
+                ]
+              },
+              {
+                "group": "Flaky Tests",
+                "pages": [
+                  {
+                    "group": "Pull requests",
+                    "openapi": {
+                      "source": "/openapi-v2beta-flaky-tests.json",
+                      "directory": "/api/beta/flaky-tests"
+                    },
+                    "pages": [
+                      "GET /v2beta/tests/pull-requests"
+                    ]
+                  },
+                  {
+                    "group": "Merge queue",
+                    "openapi": {
+                      "source": "/openapi-v2beta-flaky-tests.json",
+                      "directory": "/api/beta/flaky-tests"
+                    },
+                    "pages": [
+                      "GET /v2beta/tests/verification-runs"
+                    ]
+                  },
+                  {
+                    "group": "Test uploads",
+                    "openapi": {
+                      "source": "/openapi-v2beta-flaky-tests.json",
+                      "directory": "/api/beta/flaky-tests"
+                    },
+                    "pages": [
+                      "GET /v2beta/test-uploads/{id}/test-runs"
                     ]
                   }
                 ]
@@ -1255,6 +1313,8 @@
               {
                 "group": "December",
                 "pages": [
+                  "changelog/2026-12-09-dynamic-ci-approval-gate-excluding-bots",
+                  "changelog/2026-12-09-flaky-tests-api-detection-evidence-and-runs-by-id",
                   "changelog/2026-12-07-dynamic-ci-gating-signals",
                   "changelog/2026-12-04-dynamic-ci-agentic-skips",
                   "changelog/2026-12-01-ci-autopilot-ci-runs-api"

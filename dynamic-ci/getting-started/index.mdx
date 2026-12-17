@@ -4,10 +4,6 @@ description: "Set up Dynamic CI from nothing to your first skipped job."
 og:title: "Get started with Trunk Dynamic CI"
 ---
 
-<Warning>
-  Dynamic CI is in **private beta**. [Reach out to Trunk](https://slack.trunk.io) for access.
-</Warning>
-
 This guide takes you from no Trunk account to Dynamic CI skipping jobs on your pull requests. Each step links to the page with the details.
 
 <Tip>
@@ -37,7 +33,7 @@ This guide takes you from no Trunk account to Dynamic CI skipping jobs on your p
   <Step title="Make an API key with the Generate Dynamic CI plans permission">
     [Create an API key](/api/authentication#create-an-api-key) at [API Keys](https://app.trunk.io/settings/developer/api-tokens), and select the **Generate Dynamic CI plans** permission. A new key has no permissions, and without this one every plan request fails and every job runs.
 
-    Store the key as a repository or organization secret named `TRUNK_API_TOKEN` (GitHub Actions), or in Buildkite's secret store with the same name.
+    Store the key as a repository or organization secret named `TRUNK_API_TOKEN` (GitHub Actions), or in Buildkite's secret store with the same name. If you already use Flaky Tests, make sure that key also has **Generate Dynamic CI plans**. You can edit its permissions in [API Keys](https://app.trunk.io/settings/developer/api-tokens).
   </Step>
 
   <Step title="Add Dynamic CI to your CI">
@@ -63,7 +59,7 @@ This guide takes you from no Trunk account to Dynamic CI skipping jobs on your p
   </Step>
 
   <Step title="Add a payment method">
-    Add a card in [Billing](https://app.trunk.io/settings/organization/billing). Learning mode is free. Enforced mode needs a payment method, and the first 14 days after you add the first card are free.
+    Add a card in [Billing](https://app.trunk.io/settings/organization/billing). Learning mode is free. Enforced mode and the allow list are free for 14 days from the first time you use either. After that, they need a payment method.
   </Step>
 
   <Step title="Set up a merge queue">
@@ -73,6 +69,6 @@ This guide takes you from no Trunk account to Dynamic CI skipping jobs on your p
   </Step>
 
   <Step title="Turn on Enforced mode">
-    When the recommendations look right, open [Dynamic CI](https://app.trunk.io/dynamic-ci), select your repository, and set the mode to **Enforced**. Only an organization admin can change it. To start with a few engineers or labeled pull requests first, use the [allow list](/dynamic-ci/configuration/mode#allow-list).
+    We recommend this once the false skip rate is under 1%. Open [Dynamic CI](https://app.trunk.io/dynamic-ci), select your repository, and set the mode to **Enforced**. Only an organization admin can change it. To start with a few engineers or labeled pull requests first, use the [allow list](/dynamic-ci/configuration/mode#allow-list).
   </Step>
 </Steps>

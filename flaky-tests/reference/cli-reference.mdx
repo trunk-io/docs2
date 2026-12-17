@@ -37,10 +37,6 @@ See [Trunk CLI](/flaky-tests/get-started/trunk-cli) for Windows, pinning version
 
 You can download the Trunk Analytics CLI and run it yourself, without the `trunk` CLI. Pass it an API key with the **Upload test results** permission, with `--token` or the `TRUNK_API_TOKEN` environment variable. In the examples on this page, replace `trunk flakytests` with `./trunk-analytics-cli` and add `--token "$TRUNK_API_KEY"`.
 
-<Info>
-The Trunk Analytics CLI 1.0.0 and later refuse the legacy organization token. To keep using it, pin a 0.17.x release by setting `VERSION` below.
-</Info>
-
 ### Manual Download
 
 Releases are served from `https://trunk.io/releases/analytics-cli/prod`. `channel-1.json` there names the latest 1.x version (`{"latest": "x.y.z"}`), and each version's files live under `<version>/`. We provide executables for Linux and macOS. It’s a single file inside a tar and upon downloading the tar you will find a single binary - `trunk-analytics-cli` to use. To pin a version, set `VERSION` to it instead of reading `channel-1.json`.
@@ -101,7 +97,7 @@ You can find your organization slug under **Settings** → **Organization** → 
 Uploads also need an API key with the **Upload test results** permission, created under **Settings** → **Developer** → **API Keys**. `trunk flakytests` uses the key stored with `trunk auth api-key set`. When you run the Trunk Analytics CLI directly, pass the key with `--token` or `TRUNK_API_TOKEN`.
 
 <Info>
-Your organization slug is the tail of your dashboard URL (`app.trunk.io/<org-slug>`). It defaults to your organization name with spaces replaced by hyphens. To change it, contact [help@trunk.io](mailto:help@trunk.io).
+Your organization slug is the tail of your dashboard URL (`app.trunk.io/<org-slug>`). It defaults to your organization name with spaces replaced by hyphens. Upper and lower case matter, so copy it exactly. To change it, contact [help@trunk.io](mailto:help@trunk.io).
 </Info>
 
 <Frame caption="Make sure you are getting your Organization Slug, not the Organization Name.">
@@ -314,14 +310,15 @@ The `upload` and `test` commands accept the following options:
 | `--swift-test-xunit-paths <PATHS>` | Comma-separated list of glob patterns to files written by `swift test --xunit-output`, resolved against the repository root like `--junit-paths`. This XML carries no file path, so each test is attributed to the file it is declared in, resolved from your checkout. Can also be set with the `TRUNK_SWIFT_TEST_XUNIT_PATHS` environment variable. See [Swift Testing](/flaky-tests/get-started/frameworks/swift-testing). |
 | `--use-experimental-xcresult-test-locations` | **Beta.** Take each `.xcresult` test's file from where it is declared rather than from the failure that surfaced it, which also gives passing tests a file. macOS only. See [XCTest](/flaky-tests/get-started/frameworks/xctest#attributing-tests-to-their-declaring-file). |
 | `--org-url-slug <ORG_URL_SLUG>` | Trunk organization slug, from **Settings** → **Organization** → **General**. |
-| `--token <TOKEN>` | An API key with the **Upload test results** permission, from **Settings** → **Developer** → **API Keys**. Defaults to the `TRUNK_API_TOKEN` variable. `trunk flakytests` sets it for you from the key stored with `trunk auth api-key set`, so pass it only when you run the Trunk Analytics CLI directly. The Trunk Analytics CLI 1.0.0 and later refuse the legacy organization token. |
+| `--token <TOKEN>` | An API key with the **Upload test results** permission, from **Settings** → **Developer** → **API Keys**. Defaults to the `TRUNK_API_TOKEN` variable. `trunk flakytests` sets it for you from the key stored with `trunk auth api-key set`, so pass it only when you run the Trunk Analytics CLI directly. |
 | `-h, --help` | Additional detailed description of the `upload` command. |
 | `--repo-root` | Path to the repository root. Defaults to the current directory. |
 | `--repo-url <REPO_URL>` | Value to override URL of repository. **Optional**. |
 | `--repo-head-sha` `<REPO_HEAD_SHA>` | Value to override SHA of repository head. **Optional**. |
 | `--repo-head-branch <REPO_HEAD_BRANCH>` | Value to override branch of repository head. **Optional**. |
 | `--repo-head-commit-epoch <REPO_HEAD_COMMIT_EPOCH>` | Value to override commit epoch of repository head. **Optional**. |
-| `--codeowners-path <CODEOWNERS_PATH>` | Value to override CODEOWNERS file or directory path. **Optional**. |
+| `--pr-number <PR_NUMBER>` | Value to override the pull request number. Must be a whole number, not a branch name or hash. Can also be set with the `TRUNK_PR_NUMBER` environment variable. **Optional**. |
+| `--codeowners-path <CODEOWNERS_PATH>` | Directory that contains your `CODEOWNERS` file, relative to the repository root, if it isn't in the root, `.github`, `.gitlab`, `.bitbucket` or `docs`. Pass the directory, not the file: a file path is ignored. Can also be set with the `TRUNK_CODEOWNERS_PATH` environment variable. **Optional**. |
 | `--use-bazel-target-for-codeowners` | When uploading a Bazel BEP file, use the Bazel target as a fallback path to associate test cases to codeowners. **Optional**. |
 | `--allow-empty-test-results` | Don't fail commands if test results are empty or missing. Use it when you sometimes skip all tests for certain CI jobs. Defaults to `true`. |
 | `--variant <VARIANT_NAME>` | Upload tests to a specific variant group. **Optional**. |

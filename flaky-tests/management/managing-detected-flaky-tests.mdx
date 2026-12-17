@@ -75,6 +75,8 @@ To mute a monitor:
 
 The **Forever** option mutes the monitor with no expiration. The monitor stays muted until you explicitly unmute it from the test case detail page. This is useful when a test has a known flake that your team has accepted, or when a fix is planned but not yet scheduled.
 
+To mute every monitor that currently flags the test as flaky or broken in one step, click **Mute monitors** on the test case detail page and select a duration.
+
 For timed durations, the monitor automatically unmutes when the period expires. If the monitor is still detecting flaky behavior at that point, the test will be flagged as flaky again.
 
 You can optionally provide a reason when muting a monitor. This helps your team understand why the monitor was muted and makes it easier to review muted monitors later.
@@ -94,7 +96,7 @@ If automated detection hasn't caught a test you know is flaky, you can manually 
 Flaky tests slow down CI and have a high negative impact on merge queue throughput. You can minimize or eliminate this CI slowdown by [quarantining](../quarantining/) flaky tests at runtime.
 
 * Enable quarantining for your collection: navigate to **Tests** → **[your collection]** → **Settings** → **Quarantining** and toggle **Enable Test Quarantining** on.
-* Manually quarantine flaky tests by going to the test details page, clicking **Quarantine**, and setting the status to **Always**. Leave a comment detailing why you are quarantining this test to keep your team informed. The comment and quarantine status change will appear in the timeline on the test details page.
+* Manually quarantine flaky tests by going to the test details page, clicking **Quarantine**, and setting the status to **Always**. Leave a comment detailing why you are quarantining this test to keep your team informed. The comment and quarantine status change will appear in the timeline on the test details page. A manual quarantine status never expires, even if the test is fixed or stops running, so remove it when you no longer need it.
 
 After quarantining a test, Trunk will ignore the test result (pass/fail) on CI runs, preventing this flaky test from failing CI.
 

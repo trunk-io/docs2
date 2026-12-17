@@ -11,7 +11,7 @@ For a guide with more context, see [The runs-on label](/runners/actions/runs-on)
 ## Format
 
 ```text
-trunk=<run>[..size=<size>][..memory=<value>][..template=<id>][..cache=<value>]
+trunk=<run>[..size=<size>][..memory=<value>][..template=<id>][..cache=<value>][..nested-virt=true]
 ```
 
 - `trunk=<run>` — the anchor. Use `${{ github.run_id }}-${{
@@ -28,6 +28,7 @@ github.run_attempt }}` for `<run>`, so a job from a different workflow run
 | `memory`   | No       | See [Memory](#memory) | See [Memory](#memory)                                                                                 |
 | `template` | No       | A template ID         | Organization default                                                                                  |
 | `cache`    | No       | `trunk`, `github`     | `trunk`, per your settings                                                                            |
+| `nested-virt` | No    | `true`                | Off. See [Nested virtualization](/runners/actions/runs-on#nested-virtualization)                     |
 
 ### Sizes
 

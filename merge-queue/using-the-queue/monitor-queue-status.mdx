@@ -87,7 +87,6 @@ The graph view shows all PRs currently being tested by Trunk Merge Queue and the
 ### Navigation
 
 * Click any node to navigate to the PR's detail page
-* A link at the top of the graph view lets you switch to the legacy graph layout if needed
 
 ### Priority badges
 
@@ -104,8 +103,7 @@ For details on setting priority levels, see [Priority merging](../../merge-queue
 
 When running in [Parallel mode](../optimizations/parallel-queues/), the graph view surfaces impacted targets data to help you understand why PRs are grouped or ordered the way they are.
 
-* **Per-PR tooltips**: Hover over a PR node to see which targets that PR impacts.
-* **Overlapping targets on edges**: Use the **Show targets on hover** toggle to display which targets overlap between connected PRs. Overlapping targets explain why PRs are in the same testing sequence: PRs with shared targets must be tested together.
+Hover over a PR node and click its **Show impacted targets** button (the target icon). The dialog lists the targets that PR impacts. For a batch, it shows **All targets** for the batch and a tab for each PR. The dialog doesn't show overlap with other PRs. PRs with shared targets are tested in the same sequence, so comparing the targets of two connected PRs explains why one is behind the other.
 
 This is useful for debugging unexpected queue ordering or understanding why specific PRs are batched together.
 
@@ -143,6 +141,6 @@ In the screenshot above, the PR has been submitted to Merge but has not yet been
 
 In [Parallel mode](../optimizations/parallel-queues/), the PR detail page includes a **View Impacted Targets** button when targets have been uploaded for the PR. The modal shows one of three states:
 
-* `IMPACTS_ALL`: The PR depends on everything in the queue, and every PR submitted after this one will depend on it. No parallel optimization is possible.
+* `IMPACTS_ALL`: The PR depends on everything ahead of it in the queue, and every PR queued after it will depend on it.
 * **Specific targets**: A list of each target the PR impacts.
-* **None (empty list)**: An empty list of targets was uploaded. The PR will not depend on anything, and nothing will depend on it.
+* **None (empty list)**: An empty list of targets was uploaded. The PR depends only on an `IMPACTS_ALL` PR ahead of it, and only an `IMPACTS_ALL` PR queued after it will depend on it.

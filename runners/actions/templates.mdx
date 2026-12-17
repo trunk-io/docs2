@@ -17,3 +17,27 @@ runs-on: trunk=${{ github.run_id }}-${{ github.run_attempt }}..size=medium..temp
 If you leave out `template`, the job uses the organization default template. If
 your organization has no default template, the job runs on the default Trunk
 runner image.
+
+## When a template is rebuilt
+
+Trunk rebuilds a template when you change it. An organization admin can click
+**Build now** on the template to rebuild it at any time. To keep its tools and
+dependencies fresh, select **Auto-rebuild nightly** on the template, or set
+`rebuild_nightly: true` under `build`. Nightly rebuilds are off by default.
+
+Everything the build leaves on the machine stays in the template, including
+compiled output. At the end of the build, delete any binaries that your jobs
+should build themselves, so a test can't use an old one.
+
+## Nested virtualization
+
+If the template build starts its own VMs, set:
+
+```yaml
+build:
+  nested_virtualization: true
+```
+
+This applies to the build only, and is not inherited from modules or included templates.
+Jobs that use the template still need [`nested-virt=true`](/runners/actions/runs-on#nested-virtualization).
+Changing it rebuilds the template.

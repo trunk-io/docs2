@@ -3454,7 +3454,7 @@
             "type": "string"
           },
           "reason": {
-            "type": "string"
+            "$ref": "#/components/schemas/PublicEvictionReason"
           }
         }
       },
@@ -4233,6 +4233,18 @@
           }
         }
       },
+      "PublicEvictionReason": {
+        "type": "string",
+        "description": "Why the entries were deleted. `ttl`: not read within the cache's time to live. `cap`: deleted to bring the cache under its size limit, least recently read first. `purge`: deleted by a purge of the repository's cache. `missing`: a read found the entry's stored data gone, so the entry was removed. `probation`: a new entry that was not read within its trial window. `release`: Bazel or Nix data that only an evicted entry referenced, deleted after a grace period. Values may be added.",
+        "enum": [
+          "ttl",
+          "cap",
+          "purge",
+          "missing",
+          "probation",
+          "release"
+        ]
+      },
       "PublicHold": {
         "type": "object",
         "required": [
@@ -4940,6 +4952,7 @@
           "region",
           "id",
           "buildHash",
+          "source",
           "format",
           "current",
           "createdAt"
@@ -4964,6 +4977,9 @@
           },
           "region": {
             "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/TemplateReleaseSource"
           }
         }
       },
@@ -6255,6 +6271,7 @@
               "envVars",
               "envVarKeys",
               "defaultPorts",
+              "nestedVirtualization",
               "unreadable",
               "etag"
             ],
@@ -6354,6 +6371,9 @@
                 }
               },
               "isDefault": {
+                "type": "boolean"
+              },
+              "nestedVirtualization": {
                 "type": "boolean"
               },
               "rendered": {
@@ -6739,6 +6759,15 @@
             "type": "string"
           }
         }
+      },
+      "TemplateReleaseSource": {
+        "type": "string",
+        "description": "What made a release, from its build hash (TRD-0099 §Update 2026-12-10).",
+        "enum": [
+          "base",
+          "build",
+          "capture"
+        ]
       }
     },
     "securitySchemes": {
