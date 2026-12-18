@@ -33,10 +33,31 @@ merge queue, every kind keeps the default schedule, **Always run**.
 
 ## Lint, format and typecheck
 
-- **Schedule:** Automatic, where Dynamic CI skips them aggressively, or
-  **Always skip**, depending on the check.
+Pick one of these setups for each check.
+
+### Skip aggressively
+
+- **Schedule:** Automatic. Dynamic CI skips these checks aggressively.
 - **Run Before Queue:** On the head commit, so the commit that enters the queue
   is checked.
+- **Required check:** Yes.
+
+### Run only before the queue
+
+- **Schedule:** Always skip.
+- **Run Before Queue:** On the head commit. The check runs once, just before
+  the pull request enters the queue.
+- **Required check:** Yes.
+
+### Run only at the top of a stack
+
+Dynamic CI skips the check on pull requests lower in a stack and runs it on the
+top one. A pull request that isn't stacked always runs it. If the check fails
+higher up the stack, the pull requests below run it too.
+[Reach out on Slack](https://slack.trunk.io) to have Trunk set this up.
+
+- **Schedule:** Automatic.
+- **Run Before Queue:** Off.
 - **Required check:** Yes.
 
 ## Freshness checks
