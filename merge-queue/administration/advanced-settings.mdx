@@ -5,7 +5,7 @@ og:title: "Trunk Merge Queue settings and configuration"
 ---
 All of the following settings are specific to individual Merge Queues and can be accessed from the **Merge Queue** tab: Select your queue, then click the **Settings** tab.
 
-Settings are organized into sections accessible from the sidebar: **General** (state, mode, merge method, timeouts, concurrency), **GitHub** (required statuses, comments, labels), **Slack** (notifications), and **Batching**. Each section has its own URL, so you can link teammates directly to a specific group of settings.
+Settings are organized into sections accessible from the sidebar: **Queue** (state, mode, merge method), **Testing and retries** (timeouts, concurrency), **Batching**, **GitHub** or **GitLab** (required statuses, comments, labels), **Slack** (notifications), and [**Admin**](#admin) (actions on the whole queue). Each section has its own URL, so you can link teammates directly to a specific group of settings.
 
 <Frame caption="Merge Queue settings are split into sidebar sections: General, GitHub, Slack, and Batching, plus Sudo when enabled for your org. Each section has its own URL.">
 <img className="block dark:hidden" src="/assets/merge-queue/administration/settings-sidebar-sections-light.png" alt="The Merge Queue settings page with a sidebar listing General, GitHub, Slack, Batching, and Sudo, showing the General section's controls." />
@@ -486,13 +486,30 @@ For detailed guidance on using this setting effectively, see [Bisection Concurre
 
 ***
 
-## Delete Merge Integration
+## Admin
+
+The **Admin** section holds the actions that change a whole queue at once. Open the **Merge Queue** tab, select your queue, then navigate to **Settings** → **Admin**. Only organization admins can use these actions.
+
+### Queue Maintenance
+
+* **Empty Queue** cancels every PR in the queue that isn't merging, including PRs waiting to start testing. Authors must submit their PRs again. You can't undo it.
+* **Restart Queue** tests every testing PR again, in the same order. PRs keep their place in the queue, and PRs waiting to start testing don't change.
+
+Each button opens a confirmation dialog that shows how many PRs the action changes.
+
+* **Merging PRs:** a PR that is already merging isn't affected.
+* **New PRs:** neither action stops PRs from entering the queue. To stop them, [pause the queue](#merge-queue-state) first.
+* **Slack:** if the queue posts to Slack, each run sends one summary message instead of one per PR.
+
+### Danger Zone
+
+**Delete Queue** is under **Danger Zone**.
 
 <Warning>
 Deleting a queue removes its configuration and all of its data. You can't undo it.
 </Warning>
 
-You can't delete a queue while PRs are queued or testing in it. Cancel them, or wait for them to merge or fail, then delete the queue. PRs that are submitted but still waiting to enter the queue don't block the deletion: Trunk removes their submissions, and the pull requests stay open.
+You can't delete a queue while PRs are queued or testing in it. Cancel them, for example with [Empty Queue](#queue-maintenance), or wait for them to merge or fail, then delete the queue. PRs that are submitted but still waiting to enter the queue don't block the deletion: Trunk removes their submissions, and the pull requests stay open.
 
 **When to use this:**
 
@@ -500,4 +517,4 @@ You can't delete a queue while PRs are queued or testing in it. Cancel them, or 
 * **Removing Merge Queue** - You're decommissioning Merge Queue for this repository entirely.
 * **Starting fresh** - You want to reset all configuration.
 
-**Confirming the deletion.** The confirmation dialog shows the repository name and target branch of the queue you're about to delete. Check both before you confirm, especially when the dashboard is scrolled and the repository name is no longer on screen.
+**Confirming the deletion.** The confirmation dialog shows the repository name and target branch of the queue you're about to delete. Type the branch name to confirm. If Terraform manages the queue, remove it from your Terraform configuration first, or Terraform creates it again the next time it runs.
