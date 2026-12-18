@@ -1,0 +1,15 @@
+---
+title: "Dynamic CI: Run Before Queue counts reusable workflow callers by the jobs they call"
+description: "On any commit now treats a job that calls a reusable workflow as passed when every called job that ran passed."
+date: 2026-12-18
+category: Dynamic CI
+type: update
+---
+
+**Run Before Queue now judges a job that calls a reusable workflow by the jobs it calls.** This applies to jobs set to **On any commit**.
+
+### Updates
+
+- **Reusable workflow callers.** A job that calls a reusable workflow counts as passed once that workflow run has finished and every called job that ran passed. A called job that skipped itself doesn't count against it, so the pull request enters the queue without Trunk running the job again.
+
+See [Run Before Queue](/dynamic-ci/run-before-queue#use-on-any-commit-as-a-safety-check).
