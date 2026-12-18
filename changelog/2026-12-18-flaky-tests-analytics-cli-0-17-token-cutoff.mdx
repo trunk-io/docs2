@@ -1,0 +1,16 @@
+---
+title: "Flaky Tests: Analytics CLI 0.17.x accepts the organization token until January 31, 2027"
+description: "Uploads with Analytics CLI 0.17.x and the organization token keep working until January 31, 2027. Upgrade to 1.0 and an API key before then."
+date: 2026-12-18
+category: Flaky Tests
+type: update
+---
+
+**Analytics CLI 0.17.x accepts the organization token until January 31, 2027.**
+
+### Updates
+
+- **Cutoff date corrected.** We previously listed December 31, 2027. The correct date is January 31, 2027. After it, uploads that use 0.17.x and the organization token stop working.
+- **Upgrade before the cutoff.** Move each upload to Analytics CLI 1.0, an [API key](/api/authentication#permissions) and a [test collection](/flaky-tests/test-collections). Change the CLI version and the credential together. 0.17.x refuses an API key, and 1.0 refuses the organization token.
+
+See [Upgrading to Analytics CLI 1.0](/flaky-tests/get-started/upgrading-to-v1).
