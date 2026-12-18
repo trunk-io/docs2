@@ -1,0 +1,18 @@
+---
+title: "Dynamic CI: Settings page and Always Run jobs in Run Before Queue"
+description: "The Configuration page is now Settings, and Trunk's Run Before Queue run skips jobs set to Always Run."
+date: 2026-12-18
+category: Dynamic CI
+type: update
+---
+
+**Dynamic CI's Configuration page is now called Settings, and Run Before Queue's behavior for Always Run jobs is clearer.**
+
+### Updates
+
+- **Configuration is now Settings.** Find each tab under [Settings](https://app.trunk.io/dynamic-ci/settings/mode) in the Trunk web app. The old Configuration addresses don't redirect, so update any bookmarks.
+- **Run Before Queue skips Always Run jobs.** The run Trunk starts for Run Before Queue runs only Run Before Queue jobs, the jobs they need, and jobs you forced. Jobs set to **Always Run** are skipped. If a job must run there, set it to [Run Before Queue](/dynamic-ci/settings/jobs).
+- **Gate every decided job.** On GitHub Actions, a job whose `if:` doesn't read its Dynamic CI verdict runs again in Trunk's run. Gate every job Dynamic CI decides, including **Always Run** jobs.
+- **Fan-in checks.** Leave a fan-in job out of Dynamic CI so it reports a status in every run, including Trunk's. See [Job archetypes](/dynamic-ci/guides/job-archetypes).
+
+See [Run Before Queue](/dynamic-ci/run-before-queue#before-you-turn-it-on).
