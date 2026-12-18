@@ -103,8 +103,9 @@ A job that runs one variation per OS, version or shard.
 
 A job that collects other jobs' results into one required check.
 
-- **Schedule:** Always run, or leave the job out of Dynamic CI. It must always
-  run, so that it reports a status.
+- **Schedule:** Leave the job out of Dynamic CI. It must run in every run,
+  including Trunk's [Run Before Queue](/dynamic-ci/run-before-queue) run, so
+  that it reports a status.
 - **Run Before Queue:** Off.
 - **Required check:** Yes. This is the check to require.
 
