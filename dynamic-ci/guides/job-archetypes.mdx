@@ -75,7 +75,8 @@ A build whose output other jobs use, such as a compile step or an image that
 later test jobs `needs:`.
 
 - **Schedule:** Always run, or leave the job out of Dynamic CI.
-- **Run Before Queue:** Off.
+- **Run Before Queue:** Off. On Buildkite, if a Run Before Queue step depends
+  on it, list it in `exclude-keys` or set it to Run Before Queue too.
 - **Required check:** Not needed when the jobs that use it are required.
 
 ## Deploys, previews and publishing
@@ -105,7 +106,7 @@ A job that collects other jobs' results into one required check.
 
 - **Schedule:** Leave the job out of Dynamic CI. It must run in every run,
   including Trunk's [Run Before Queue](/dynamic-ci/run-before-queue) run, so
-  that it reports a status.
+  that its status reflects the jobs it collects.
 - **Run Before Queue:** Off.
 - **Required check:** Yes. This is the check to require.
 
