@@ -1,0 +1,17 @@
+---
+title: "Dynamic CI: Run lint checks only at the top of a stack"
+description: "Lint, format and typecheck jobs can now run only on the top pull request in a stack, and Trunk sets it up on request."
+date: 2026-12-18
+category: Dynamic CI
+type: update
+---
+
+**Lint, format and typecheck jobs can now run only at the top of a stack.** [Reach out on Slack](https://slack.trunk.io) to have Trunk set it up for a job.
+
+### Updates
+
+- **Run only at the top of a stack.** Dynamic CI skips the job on pull requests lower in a stack and runs it on the top one. A pull request that isn't stacked always runs it.
+- **Failures still surface.** If the job fails higher up the stack, the pull requests below run it too.
+- **Three setups for lint checks.** Pick the setup that fits each check: skip aggressively, run only before the queue, or run only at the top of a stack.
+
+See [Lint, format and typecheck](/dynamic-ci/guides/job-archetypes#lint-format-and-typecheck).
