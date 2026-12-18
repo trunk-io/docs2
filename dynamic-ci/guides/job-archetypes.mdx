@@ -51,9 +51,9 @@ Pick one of these setups for each check.
 
 ### Run only at the top of a stack
 
-The check runs on every push to a pull request that is not in a stack, and to
-the pull request at the top of a stack. It is skipped on pull requests with
-another pull request stacked on top, unless it is failing on one above.
+Dynamic CI skips the check on pull requests lower in a stack and runs it on the
+top one. A pull request that isn't stacked always runs it. If the check fails
+higher up the stack, the pull requests below run it too.
 [Reach out on Slack](https://slack.trunk.io) to have Trunk set this up.
 
 - **Schedule:** Automatic.
