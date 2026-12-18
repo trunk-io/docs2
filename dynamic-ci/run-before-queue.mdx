@@ -81,9 +81,12 @@ Once the pull request is submitted and mergeable, Trunk waits for any run
 already in progress on the head commit, then runs the Run Before Queue jobs
 that haven't run there. On GitHub Actions it reruns the workflow with those jobs
 and the jobs they `needs:`; on Buildkite it creates a new build with those
-steps. Jobs you [forced](/dynamic-ci/force-run) also run; every other job is
-skipped. While the pull request stays submitted, each later push runs the Run
-Before Queue jobs that still need to run in its own CI.
+steps. Jobs you [forced](/dynamic-ci/force-run) also run; every other job
+Dynamic CI decides is skipped, including jobs set to **Always Run**. To run a
+job in Trunk's run, set it to Run Before Queue, or leave it out of Dynamic CI,
+as for a [fan-in check](/dynamic-ci/guides/job-archetypes#fan-in-checks). While
+the pull request stays submitted, each later push runs the Run Before Queue jobs
+that still need to run in its own CI.
 
 For a stack, Trunk runs every Run Before Queue job on the head commit of the
 top pull request. A job set to **Every PR** also runs on the head commit of
@@ -108,6 +111,7 @@ Pull requests from forks aren't supported. Dynamic CI runs every job on them.
 ## Before you turn it on
 
 - **GitHub Actions:** `concurrency` with `cancel-in-progress` cancels Trunk's run when someone pushes.
+- **GitHub Actions:** a job whose `if:` doesn't read its Dynamic CI verdict runs again in Trunk's run, whatever its schedule. To keep an **Always Run** job from running again there, gate it.
 - **Buildkite:** `depends_on` isn't followed. Set a step's dependencies to Run Before Queue too.
 - **Buildkite:** Trunk's build replaces the `buildkite/<pipeline>` status. Require that status only if every step runs before queue.
 - **Buildkite:** **Skip intermediate builds** can skip Trunk's build. The next push's build runs the steps.

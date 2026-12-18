@@ -96,6 +96,8 @@ fails the job.
 
 If a job must never be skipped on a pull request, set its pull request
 schedule to **Always Run** in [Settings → Jobs](/dynamic-ci/settings/jobs).
+Trunk's [Run Before Queue](/dynamic-ci/run-before-queue) run still skips it; to
+run it there too, leave it out of Dynamic CI (on Buildkite, `exclude-keys`).
 
 ## Tell us
 
