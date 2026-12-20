@@ -1,0 +1,40 @@
+---
+title: "Code Quality: CLI 1.31.0"
+description: "Trunk CLI 1.31.0 is available now, with faster full-repo checks, fewer linter calls and quicker CI exits."
+slug: "code-quality-cli-1-31-0"
+date: "2026-12-18"
+category: "Code Quality"
+type: "update"
+---
+
+**Trunk CLI 1.31.0 is available now, with faster `trunk check --all` runs and quicker CI exits.** Run `trunk upgrade` to get it.
+
+**⚡ Performance**
+
+- **Bigger batches on full checks.** On `trunk check --all`, eligible linters now batch files across scan chunks instead of starting a new call for each chunk. File groups, batch limits and command-line length limits still apply.
+- **Less work per file.** The CLI no longer copies whole batches for each file, and it does fewer metadata lookups, less suppression parsing and less unnecessary upstream diff work.
+- **Lighter client traffic.** The CLI requests only progress and fixable diagnostics from the daemon instead of every intermediate result. Other clients keep the default behavior.
+- **Faster CI exit.** Shutting down the daemon now wakes its idle checker right away, so CI jobs no longer wait for the kill timeout before exiting.
+
+**📊 Measurements**
+
+We measured on a synthetic Linux fixture with 4 CPUs, 4,096 JS/TS files of one file type, 4,096 unmatched files and 512 diagnostics, running `trunk check --all --ci --cache=false`.
+
+In development (fastbuild) builds, median of three runs:
+
+| Linter | Before | 1.31.0 |
+| --- | --- | --- |
+| oxlint | 58.50s | 11.45s |
+| Empty stub linter | 58.16s | 10.65s |
+
+- Linter calls dropped from 8 to 1, with identical output and the same files covered.
+- Time from the last oxlint call to CI exit dropped from 4.09s to 1.98s.
+
+With an optimized release build of 1.31.0 on the same fixture:
+
+- CI runs: 1.17s median (five runs), with 0.41s after oxlint finished.
+- Warm local runs: 0.93s median (five runs), with 0.38s after oxlint finished.
+
+<Note>
+  These are internal measurements on a synthetic fixture. Results vary with your file grouping and repository layout. The before-and-after comparison was measured on development builds only, so the same speedup ratio may not apply to release builds.
+</Note>
