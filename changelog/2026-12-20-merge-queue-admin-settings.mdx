@@ -1,0 +1,22 @@
+---
+title: "Merge Queue: Admin settings and larger impacted targets uploads"
+description: "Empty, restart or delete a whole queue from the new Admin settings section, and upload up to 20 MB of impacted targets."
+date: 2026-12-20
+category: Merge Queue
+type: new-feature
+---
+
+**Organization admins can now act on a whole queue from one place.** Open the **Merge Queue** tab, select your queue, then go to **Settings** → **Admin**.
+
+### New features
+
+- **Empty Queue.** Cancels every PR in the queue that isn't merging. Authors must submit their PRs again.
+- **Restart Queue.** Tests every testing PR again, in the same order. PRs keep their place in the queue.
+- **Delete Queue.** Now under **Danger Zone**. Type the branch name to confirm.
+
+See [Admin](/merge-queue/administration/advanced-settings#admin).
+
+### Updates
+
+- **Reorganized settings.** Settings are now grouped into **Queue**, **Testing and retries**, **Batching**, **GitHub** or **GitLab**, **Slack** and **Admin**.
+- **Larger impacted targets uploads.** `PUT /v2/impacted-targets` now accepts bodies up to 20 MB, with up to 500,000 targets. See [Errors](/api/errors).

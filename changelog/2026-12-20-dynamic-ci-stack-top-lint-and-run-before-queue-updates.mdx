@@ -1,0 +1,24 @@
+---
+title: "Dynamic CI: Top-of-stack lint checks, Run Before Queue updates and new beta APIs"
+description: "Run lint checks only at the top of a stack, see how Run Before Queue treats Always Run jobs and reusable workflows, and read agent reports, job steps and workflow runs in the beta API."
+date: 2026-12-20
+category: Dynamic CI
+type: update
+---
+
+**Dynamic CI can now run lint, format and typecheck jobs only at the top of a stack, and agents get three new beta API endpoints.**
+
+### New features
+
+- **Run only at the top of a stack.** Dynamic CI skips a check on pull requests lower in a stack and runs it on the top one. If the check fails higher up, the pull requests below run it too. [Reach out on Slack](https://slack.trunk.io) to set it up. See [Lint, format and typecheck](/dynamic-ci/guides/job-archetypes#run-only-at-the-top-of-a-stack).
+- **Agent reports.** [List agent reports for a pull request](/api/beta/dynamic-ci/ci/list-agent-reports-for-a-pull-request) returns the results your agents posted for a pull request, newest first.
+- **Job steps.** [Show what a job runs](/api/beta/dynamic-ci/dynamicci/show-what-a-job-runs) returns a job's steps as Trunk parsed them, so an agent can compare them with the commands it ran before it posts a result.
+- **Workflow runs.** [List a repository's workflow runs over a time range](/api/beta/dynamic-ci/ci/list-a-repositorys-workflow-runs-over-a-time-range) returns a repository's finished GitHub Actions runs and Buildkite builds, newest first.
+
+### Updates
+
+- **Configuration is now Settings.** The Dynamic CI **Configuration** page is now called **Settings**. See [Path filters](/dynamic-ci/settings/path-filters), [Jobs](/dynamic-ci/settings/jobs) and [Mode](/dynamic-ci/settings/mode).
+- **Run Before Queue skips Always Run jobs.** Trunk's [Run Before Queue](/dynamic-ci/run-before-queue) run now skips jobs set to **Always Run**. Set a job to Run Before Queue if it must run in that run.
+- **Reusable workflows count as passed.** For Run Before Queue, a job that calls a reusable workflow passes when every job it calls that ran passed.
+- **Legacy API key notice.** A plan requested with your organization's legacy API key now carries a `LEGACY_CREDENTIAL` notice. Trunk will stop accepting that key for Dynamic CI, so switch to an [API key](/api/authentication).
+- **Fixed text in job names.** The setup agent now adds fixed text to a job name that is only an expression, such as `name: Tests (${{ matrix.target }})`, so Trunk can tell its runs apart. See [Set up Dynamic CI](/dynamic-ci/setup).
