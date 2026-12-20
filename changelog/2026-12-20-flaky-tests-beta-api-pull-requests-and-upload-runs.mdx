@@ -1,0 +1,20 @@
+---
+title: "Flaky Tests: Pull requests, verification runs and upload test runs in the beta API"
+description: "List pull requests and merge queue verification runs with test results, and list an upload's test runs, in the beta API. Plus a permission rename and a 14-day pass-on-retry limit."
+date: 2026-12-20
+category: Flaky Tests
+type: update
+---
+
+**You can now look up test results by pull request, merge queue run or upload through the beta API.**
+
+### New features
+
+- **Pull requests.** [List pull requests](/api/beta/flaky-tests/tests/list-pull-requests) returns the pull requests with test results, one row per pull request and test collection.
+- **Merge queue verification runs.** [List merge queue verification runs](/api/beta/flaky-tests/tests/list-merge-queue-verification-runs) returns the verification runs with test results, newest first.
+- **An upload's test runs.** [List an upload's test runs](/api/beta/flaky-tests/testuploads/list-an-uploads-test-runs) returns every test run in one upload, with a run per retry attempt.
+
+### Updates
+
+- **Change quarantine status.** The **Quarantine tests** API key permission is now called **Change quarantine status**. It sets a test's quarantine override. Quarantining failures at upload time needs only **Upload test results**. See [Authentication](/api/authentication).
+- **Pass-on-retry Resolve after.** **Resolve after** is now capped at 14 days (336 hours) in both the Trunk app and the API. See [Pass-on-retry monitor](/flaky-tests/detection/pass-on-retry-monitor).
