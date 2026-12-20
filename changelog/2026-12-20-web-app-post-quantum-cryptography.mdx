@@ -1,0 +1,19 @@
+---
+title: "Web App: Post-quantum cryptography upgrade underway"
+description: "We're upgrading Trunk's public APIs and web apps to post-quantum cryptography, with rollout expected to be feature complete in early Q1 2027."
+date: 2026-12-20
+category: Web App
+type: update
+---
+
+**We're upgrading Trunk to post-quantum cryptography (PQC).** The work is underway now. We expect it to be feature complete in early Q1 2027.
+
+### Updates
+
+- **Protection against "harvest now, decrypt later."** Traffic captured today can't be decrypted later by future quantum computers.
+- **Standards-based.** Session keys use ML-KEM (FIPS 203). NIST post-quantum signatures, such as ML-DSA (FIPS 204), follow as browser and internet support matures.
+- **Hybrid key exchange.** Each connection pairs a post-quantum algorithm with proven classical cryptography, so security never drops below today's baseline.
+- **Every public endpoint.** The upgrade covers the public APIs and web apps you connect to.
+- **No action needed for most users.** Protection applies automatically as each endpoint is upgraded. If you call our APIs from custom or older clients, you may need to update your TLS libraries. We'll publish guidance before each phase.
+
+See [Post-quantum cryptography](/setup-and-administration/security#post-quantum-cryptography-pqc).
