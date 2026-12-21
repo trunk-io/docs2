@@ -1,0 +1,17 @@
+---
+title: "Flaky Tests: Recovered failures and status at run time in the beta API"
+description: "The pull request and merge queue test results endpoints can list tests that passed on retry, each failure's status when it failed, and the full failure count."
+date: 2026-12-21
+category: Flaky Tests
+type: update
+---
+
+**The beta test results API can now show which failures a retry recovered, and whether Trunk already knew a test was flaky.** This applies to [List pull requests](/api/beta/flaky-tests/tests/list-pull-requests) and [List merge queue verification runs](/api/beta/flaky-tests/tests/list-merge-queue-verification-runs).
+
+### Updates
+
+- **Recovered failures.** `include=allFailures` also lists tests that failed and then passed on a retry in the same upload. Each failure has `recovered`, and each upload has `recoveredFailureCount`.
+- **Status at run time.** `include=statusAtRunTime` gives each failure the status Trunk had detected for the test when it failed: `healthy`, `flaky` or `broken`. Use it with `failures` or `allFailures`.
+- **Full failure count.** Each upload now has `failuresTotal`, the number of failures without the 100-item cap. When it is larger than `failures`, read the upload's test runs for the rest.
+
+`include` now takes a comma-separated list, for example `failures,statusAtRunTime`.

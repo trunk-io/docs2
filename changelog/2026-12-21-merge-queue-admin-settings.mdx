@@ -1,0 +1,23 @@
+---
+title: "Merge Queue: Empty and restart a queue from the Admin settings"
+description: "A new Admin settings section lets organization admins empty or restart a whole queue in one step, and holds Delete Queue."
+date: 2026-12-21
+category: Merge Queue
+type: new-feature
+---
+
+**Organization admins can now empty or restart a whole queue in one step.** Open the **Merge Queue** tab, select your queue, then go to **Settings** → **Admin**.
+
+### New features
+
+- **Empty Queue.** Cancels every PR in the queue that isn't merging, including PRs waiting to start testing. Authors must submit their PRs again. You can't undo it.
+- **Restart Queue.** Tests every testing PR again, in the same order. PRs keep their place in the queue.
+- **Confirmation first.** Each action shows how many PRs it changes before it runs. PRs already merging aren't affected.
+- **One Slack message.** If the queue posts to Slack, each action sends one summary message instead of one per PR.
+
+### Updates
+
+- **Reorganized settings.** The sidebar now has **Queue**, **Testing and retries**, **Batching**, **GitHub** or **GitLab**, **Slack** and **Admin** sections.
+- **Delete Queue.** Delete Queue moved to **Danger Zone** in the Admin section. To confirm, type the queue's branch name.
+
+Neither action stops new PRs from entering the queue. To stop them, [pause the queue](/merge-queue/administration/advanced-settings#merge-queue-state) first. See [Admin](/merge-queue/administration/advanced-settings#admin) for details.
