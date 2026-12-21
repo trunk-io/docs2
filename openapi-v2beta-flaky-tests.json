@@ -234,6 +234,12 @@
             "description": "With `include=allFailures`: tests that failed and then passed on a later attempt in the same upload. Not capped.",
             "example": 2
           },
+          "failuresTotal": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "With `include=failures` or `include=allFailures`: how many failures `failures` would list without its cap.",
+            "example": 1
+          },
           "failures": {
             "type": "array",
             "items": {
@@ -540,7 +546,7 @@
         "operationId": "tests.listPullRequests",
         "tags": ["tests"],
         "summary": "List pull requests",
-        "description": "Lists the pull requests with test results, one row per pull request and test collection, highest pull request number first. By default it reads every test collection in your organization; pass `testCollectionId` to narrow to one.\n\nA pull request is listed when one of its uploads was made between `uploadedAfter` and `uploadedBefore`, at most 30 days apart. `uploadedBefore` defaults to now and `uploadedAfter` to 30 days before it. A listed pull request then carries every upload Trunk still has for it (45 days), and its counts and `outcome` cover all of them. Only completed uploads from pull request branches are read; merge queue runs are listed by `GET /v2beta/tests/verification-runs`.\n\nFailure counts are what the test uploader reported: a test that failed and then passed on a retry in the same upload is not counted. With `include=failures`, each upload lists the tests whose last run in it failed; with `include=allFailures`, also the ones a retry recovered, with their count. Adding `statusAtRunTime` gives each failure the status Trunk had detected for the test when it failed, quarantined or not. Look a test up with `GET /v2/tests/{testId}`, its runs or its status history.",
+        "description": "Lists the pull requests with test results, one row per pull request and test collection, highest pull request number first. By default it reads every test collection in your organization; pass `testCollectionId` to narrow to one.\n\nA pull request is listed when one of its uploads was made between `uploadedAfter` and `uploadedBefore`, at most 30 days apart. `uploadedBefore` defaults to now and `uploadedAfter` to 30 days before it. A listed pull request then carries every upload Trunk still has for it (45 days), and its counts and `outcome` cover all of them. Only completed uploads from pull request branches are read; merge queue runs are listed by `GET /v2beta/tests/verification-runs`.\n\nFailure counts are what the test uploader reported: a test that failed and then passed on a retry in the same upload is not counted. With `include=failures`, each upload lists the tests whose last run in it failed; with `include=allFailures`, also the ones a retry recovered, with their count. Adding `statusAtRunTime` gives each failure the status Trunk had detected for the test when it failed, quarantined or not.\n\nAn upload lists at most 100 failures, recovered ones dropped first; they are sorted by `testId` but are not the first 100 by it. When `failuresTotal` is larger than the length of `failures`, read the upload's runs with `GET /v2beta/test-uploads/{id}/test-runs` and group them by `testId`: a test whose newest run failed is a failure, and one that failed and then passed is a recovered failure. An upload whose uploader reported no failure lists only recovered ones, and that endpoint returns only runs that started within 6 hours of the upload. Look a test up with `GET /v2/tests/{testId}`, its runs or its status history.",
         "parameters": [
           {
             "schema": {
@@ -645,11 +651,11 @@
           {
             "schema": {
               "type": "string",
-              "description": "Comma-separated. `failures` adds each upload's failed tests as `failures`. `allFailures` also lists the tests that failed and then passed on a retry in the same upload, and adds `recoveredFailureCount`; it reads every upload, including those with no failure counted. `statusAtRunTime` adds each failure's detected status when it failed, and needs `failures` or `allFailures`.",
+              "description": "Comma-separated. `failures` adds each upload's failed tests as `failures`, with `failuresTotal`. `allFailures` also lists the tests that failed and then passed on a retry in the same upload, and adds `recoveredFailureCount`; it reads every upload, including those with no failure counted. `statusAtRunTime` adds each failure's detected status when it failed, and needs `failures` or `allFailures`.",
               "example": "failures,statusAtRunTime"
             },
             "required": false,
-            "description": "Comma-separated. `failures` adds each upload's failed tests as `failures`. `allFailures` also lists the tests that failed and then passed on a retry in the same upload, and adds `recoveredFailureCount`; it reads every upload, including those with no failure counted. `statusAtRunTime` adds each failure's detected status when it failed, and needs `failures` or `allFailures`.",
+            "description": "Comma-separated. `failures` adds each upload's failed tests as `failures`, with `failuresTotal`. `allFailures` also lists the tests that failed and then passed on a retry in the same upload, and adds `recoveredFailureCount`; it reads every upload, including those with no failure counted. `statusAtRunTime` adds each failure's detected status when it failed, and needs `failures` or `allFailures`.",
             "name": "include",
             "in": "query"
           }
@@ -805,7 +811,7 @@
         "operationId": "tests.listVerificationRuns",
         "tags": ["tests"],
         "summary": "List merge queue verification runs",
-        "description": "Lists the merge queue verification runs with test results, one row per run and test collection, newest first. By default it reads every test collection in your organization; pass `testCollectionId` to narrow to one. A run's pull requests, status and the pull request it failed are on `GET /v2/merge-queue-verification-runs/{id}` and the queue-entry history.\n\nA run is listed when one of its uploads was made between `uploadedAfter` and `uploadedBefore`, at most 30 days apart. `uploadedBefore` defaults to now and `uploadedAfter` to 30 days before it. A listed run then carries every upload Trunk still has for it (45 days), and its counts and `outcome` cover all of them. Only completed uploads from Trunk merge queue test branches (`trunk-merge/pr-<number>/<verificationRunId>`) are read.\n\nFailure counts are what the test uploader reported: a test that failed and then passed on a retry in the same upload is not counted. With `include=failures`, each upload lists the tests whose last run in it failed; with `include=allFailures`, also the ones a retry recovered, with their count. Adding `statusAtRunTime` gives each failure the status Trunk had detected for the test when it failed, quarantined or not. Look a test up with `GET /v2/tests/{testId}`, its runs or its status history.",
+        "description": "Lists the merge queue verification runs with test results, one row per run and test collection, newest first. By default it reads every test collection in your organization; pass `testCollectionId` to narrow to one. A run's pull requests, status and the pull request it failed are on `GET /v2/merge-queue-verification-runs/{id}` and the queue-entry history.\n\nA run is listed when one of its uploads was made between `uploadedAfter` and `uploadedBefore`, at most 30 days apart. `uploadedBefore` defaults to now and `uploadedAfter` to 30 days before it. A listed run then carries every upload Trunk still has for it (45 days), and its counts and `outcome` cover all of them. Only completed uploads from Trunk merge queue test branches (`trunk-merge/pr-<number>/<verificationRunId>`) are read.\n\nFailure counts are what the test uploader reported: a test that failed and then passed on a retry in the same upload is not counted. With `include=failures`, each upload lists the tests whose last run in it failed; with `include=allFailures`, also the ones a retry recovered, with their count. Adding `statusAtRunTime` gives each failure the status Trunk had detected for the test when it failed, quarantined or not.\n\nAn upload lists at most 100 failures, recovered ones dropped first; they are sorted by `testId` but are not the first 100 by it. When `failuresTotal` is larger than the length of `failures`, read the upload's runs with `GET /v2beta/test-uploads/{id}/test-runs` and group them by `testId`: a test whose newest run failed is a failure, and one that failed and then passed is a recovered failure. An upload whose uploader reported no failure lists only recovered ones, and that endpoint returns only runs that started within 6 hours of the upload. Look a test up with `GET /v2/tests/{testId}`, its runs or its status history.",
         "parameters": [
           {
             "schema": {
@@ -910,11 +916,11 @@
           {
             "schema": {
               "type": "string",
-              "description": "Comma-separated. `failures` adds each upload's failed tests as `failures`. `allFailures` also lists the tests that failed and then passed on a retry in the same upload, and adds `recoveredFailureCount`; it reads every upload, including those with no failure counted. `statusAtRunTime` adds each failure's detected status when it failed, and needs `failures` or `allFailures`.",
+              "description": "Comma-separated. `failures` adds each upload's failed tests as `failures`, with `failuresTotal`. `allFailures` also lists the tests that failed and then passed on a retry in the same upload, and adds `recoveredFailureCount`; it reads every upload, including those with no failure counted. `statusAtRunTime` adds each failure's detected status when it failed, and needs `failures` or `allFailures`.",
               "example": "failures,statusAtRunTime"
             },
             "required": false,
-            "description": "Comma-separated. `failures` adds each upload's failed tests as `failures`. `allFailures` also lists the tests that failed and then passed on a retry in the same upload, and adds `recoveredFailureCount`; it reads every upload, including those with no failure counted. `statusAtRunTime` adds each failure's detected status when it failed, and needs `failures` or `allFailures`.",
+            "description": "Comma-separated. `failures` adds each upload's failed tests as `failures`, with `failuresTotal`. `allFailures` also lists the tests that failed and then passed on a retry in the same upload, and adds `recoveredFailureCount`; it reads every upload, including those with no failure counted. `statusAtRunTime` adds each failure's detected status when it failed, and needs `failures` or `allFailures`.",
             "name": "include",
             "in": "query"
           }
