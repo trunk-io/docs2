@@ -14111,7 +14111,7 @@
         "operationId": "pullRequests.dequeue",
         "tags": ["pullRequests"],
         "summary": "Dequeue a pull request",
-        "description": "Requires the **Merge and cancel PRs** permission. **Disruptive.** Removes a pull request from its merge queue, abandoning any in-flight verification. The entry must be non-terminal, or the call returns `PR_NOT_IN_ACTIVE_STATE`. `Idempotency-Key` is not honored; if a request times out, read the pull request's queue entry before retrying. The request body is ignored.",
+        "description": "Requires the **Merge and cancel PRs** permission. **Disruptive.** Removes a pull request from its merge queue, abandoning any in-flight verification. The entry must be non-terminal, or the call returns `PR_NOT_IN_ACTIVE_STATE`. The response shows the entry once it has concluded: `cancelled`, or `merged` or `failed` if it ended that way first. If the queue has not applied the cancel within about 12 seconds of the request, the response still shows the live entry; read it back later. `Idempotency-Key` is not honored; if a request times out, read the pull request's queue entry before retrying. The request body is ignored.",
         "parameters": [
           {
             "schema": {
