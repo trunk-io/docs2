@@ -1,0 +1,20 @@
+---
+title: "Flaky Tests: Pull request and merge queue test results in the beta API"
+description: "List test results by pull request or merge queue verification run, and read every test run in an upload, through the Flaky Tests beta API."
+date: 2026-12-21
+category: Flaky Tests
+type: new-feature
+---
+
+**You can now see which tests failed on each pull request and merge queue run from the API.**
+
+### New features
+
+- **Pull requests.** [List pull requests](/api/beta/flaky-tests/tests/list-pull-requests) with test results, highest number first. Each one shows its uploads, failure counts and outcome. Filter by test collection, upload time, outcome or a minimum number of unquarantined failures.
+- **Merge queue verification runs.** [List merge queue verification runs](/api/beta/flaky-tests/tests/list-merge-queue-verification-runs) with test results, newest first, with the same filters.
+- **Failures per upload.** Add `include=failures` to list the tests that failed in each upload, or `include=allFailures` to also see tests a retry recovered. Add `statusAtRunTime` to see whether each test was quarantined when it failed.
+- **Runs in an upload.** [List an upload's test runs](/api/beta/flaky-tests/testuploads/list-an-uploads-test-runs), with one run per retry attempt. Use it when an upload has more than 100 failures.
+
+<Note>
+  These endpoints are in beta and can change at any time. Don't build a script or integration that depends on them. They move to `/v2` once they're stable.
+</Note>
