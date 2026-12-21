@@ -15,11 +15,11 @@ In most cases the fix is the same: confirm GitHub is healthy at [githubstatus.co
 
 ## GitHub server errors
 
-> GitHub's API repeatedly returned server errors, so it could not be merged.
+> GitHub had trouble merging it and did not merge it after 10 tries.
 
 When Trunk called GitHub's merge API, GitHub responded with server errors (HTTP 500, 502, 503, or 504). These errors come from GitHub's infrastructure, not from your PR or your queue configuration.
 
-Trunk already retried the merge automatically — 10 attempts over roughly 60 seconds — and only declared the failure after every attempt returned a server error.
+Trunk tried the merge 10 times over about 20 minutes, waiting longer before each try, and failed the PR only after the last try failed too. While it tries, the PR's page in Trunk shows which attempt it is on, and the queue merges no other PR. To stop Trunk from merging a PR that is not part of a stack, close the PR.
 
 **To resolve:**
 
@@ -29,9 +29,9 @@ Trunk already retried the merge automatically — 10 attempts over roughly 60 se
 
 ## Merge already in progress
 
-> GitHub repeatedly reported that a merge was already in progress.
+> GitHub had trouble merging it and did not merge it after 10 tries.
 
-GitHub returned HTTP 405 with the message "Merge already in progress" — meaning GitHub considers a merge of _this PR_ to already be underway. This typically starts with GitHub returning a server error (such as a 503) on the first merge attempt; on every retry after that, GitHub reports that the first attempt is still in progress on its side. Trunk retried automatically — 10 attempts over roughly 60 seconds — before declaring the failure.
+GitHub returned HTTP 405 with the message "Merge already in progress" — meaning GitHub considers a merge of _this PR_ to already be underway. This typically starts with GitHub returning a server error (such as a 503) on the first merge attempt; on every retry after that, GitHub reports that the first attempt is still in progress on its side. Trunk tried the merge 10 times over about 20 minutes, waiting longer before each try, before failing the PR. As with server errors, the PR's page in Trunk shows which attempt it is on while Trunk tries.
 
 <Warning>
   Even though GitHub reported the merge as failed, **it may have actually merged
