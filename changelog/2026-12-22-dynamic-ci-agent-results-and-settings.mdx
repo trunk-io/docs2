@@ -1,0 +1,21 @@
+---
+title: "Dynamic CI: Agent CI results, Settings page and Run Before Queue updates"
+description: "Let your agent post the CI jobs it already passed so Dynamic CI skips them, find job setup under Settings, and run lint checks only at the top of a stack."
+date: 2026-12-22
+category: Dynamic CI
+type: new-feature
+---
+
+**Agents can now tell Dynamic CI which jobs they already passed, so CI doesn't run them again.**
+
+### New features
+
+- **Post CI results (beta).** Post the result of each job your agent ran on a commit, right before `git push`. Dynamic CI skips a job when its newest result on the pull request's head commit is `passed`, except jobs set to **Always Run** and jobs the merge queue runs. See [Post CI results for a commit](/api/beta/dynamic-ci/ci/post-ci-results-for-a-commit) and [List agent reports for a pull request](/api/beta/dynamic-ci/ci/list-agent-reports-for-a-pull-request).
+
+### Updates
+
+- **Configuration is now Settings.** Dynamic CI's **Configuration** page is now **Settings**. See [Configure jobs](/dynamic-ci/settings/jobs).
+- **Run Before Queue skips Always Run jobs.** Trunk's Run Before Queue run starts only Run Before Queue jobs and jobs you forced. Set a job to Run Before Queue if it must run there. See [Run Before Queue](/dynamic-ci/run-before-queue#how-trunk-runs-the-jobs).
+- **Reusable workflow callers.** A job that calls a reusable workflow counts as passed once every job it called that ran has passed.
+- **Lint at the top of a stack.** Run lint, format and typecheck checks only on the top pull request of a stack. [Reach out on Slack](https://slack.trunk.io) to set it up. See [Set up each kind of job](/dynamic-ci/guides/job-archetypes#run-only-at-the-top-of-a-stack).
+- **Legacy API key notice.** A plan requested with your organization's legacy API key now carries a `LEGACY_CREDENTIAL` notice. Trunk will stop accepting that key for Dynamic CI, so move to an [API key](/api/authentication) with the **Generate Dynamic CI plans** permission.
