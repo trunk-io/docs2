@@ -25,6 +25,8 @@ og:title: "Submit and cancel PRs in Trunk Merge Queue"
     - **Submit:** `/trunk merge`
     - **Cancel:** `/trunk cancel`
 
+    Start a line with the command. Trunk ignores `/trunk` anywhere else: in the middle of a sentence, in a code block, in a quote, or in an HTML comment. So a comment can mention a command, such as "comment `/trunk merge` once CI is green", without running it.
+
     Anyone with write access to the repository on GitHub can use these commands. They don't need a Trunk account.
 
     To choose a merge method, if your queue [allows it](/merge-queue/administration/advanced-settings#choosing-a-merge-method-per-pull-request), add `--merge-method=` with `squash`, `rebase`, or `merge` (a merge commit) to `/trunk merge`.
