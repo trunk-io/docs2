@@ -1278,6 +1278,14 @@
           },
           "mergeabilityDetails": {
             "$ref": "#/components/schemas/MergeabilityDetails"
+          },
+          "waitingAtGates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GateWait"
+            },
+            "maxItems": 100,
+            "description": "The merge gates holding a `notReady` entry out of the queue, oldest first. While one is listed the entry stays `notReady` even when every other readiness condition passes, and it clears on its own. Omitted when no gate holds the entry, and when Trunk could not read its gates; absence never means the entry is held."
           }
         },
         "required": [
@@ -1285,7 +1293,7 @@
           "doesBaseBranchMatch",
           "mergeability"
         ],
-        "description": "Whether the pull request currently satisfies what the queue needs of it. Recomputed at read time, NOT a snapshot of the entry's state change — so a `merged` entry can report `notMergeable` (its branch has since moved, or the provider now says so), which is a fact about the pull request today rather than a contradiction of the merge."
+        "description": "What the queue needs of the pull request, as Trunk knows it at read time. The checks describe the pull request today, not a snapshot of the entry's state change — so a `merged` entry can report `notMergeable` (its branch has since moved, or the provider now says so), which is not a contradiction of the merge. `waitingAtGates` is not one of those checks: it is the queue's own record of the gates holding the entry, read as stored."
       },
       "Mergeability": {
         "type": "string",
@@ -1402,6 +1410,66 @@
         ],
         "description": "Why the pull request is not mergeable. `behind`, `pending`, and `awaitingCheck` resolve without author action (Trunk updates the branch; GitHub is still computing; a required check is still running); the rest need the author to act. `stackNeedsRebase` means a PR in the middle of this GitHub stack was pushed to without rebasing the ones above it. `other` is any other block; when Trunk can name the ruleset rule behind it, `ruleType`, `rulesetName` and `rulesetUrl` say which, and `message` names it.",
         "example": "reviewRequired"
+      },
+      "GateWait": {
+        "type": "object",
+        "properties": {
+          "gate": {
+            "$ref": "#/components/schemas/MergeGate"
+          },
+          "openedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the gate started holding the entry.",
+            "example": "2026-12-23T09:14:05.000Z"
+          },
+          "culprit": {
+            "$ref": "#/components/schemas/TransitionPullRequestRef"
+          }
+        },
+        "required": ["gate", "openedAt"],
+        "description": "A merge gate holding a `notReady` entry out of the queue. `culprit` is set only for `conflictCulprit`, and only while that pull request is still in the queue. Once it has left, or when it can no longer be found, `culprit` is omitted and the wait reads as a queue rule until the queue next checks it."
+      },
+      "MergeGate": {
+        "type": "string",
+        "enum": ["conflictCulprit", "other"],
+        "description": "Why a merge gate holds an entry out of the queue.\n\n| Value | Meaning |\n| --- | --- |\n| `conflictCulprit` | The entry conflicted with another queued pull request, and stays out of the queue until that one merges or is removed. |\n| `other` | Another rule of the queue holds it. |\n\nMore gates may be added; treat an unknown value as `other`.",
+        "example": "conflictCulprit"
+      },
+      "TransitionPullRequestRef": {
+        "type": "object",
+        "properties": {
+          "pullRequestId": {
+            "type": "string",
+            "description": "Read it with `GET /v2/pull-requests/{id}`.",
+            "example": "0f8fad5b-d9cb-469f-a165-70867728950e"
+          },
+          "number": {
+            "type": "integer",
+            "example": 4900
+          },
+          "title": {
+            "type": "string",
+            "example": "Bump the widget limit"
+          },
+          "url": {
+            "type": "string",
+            "description": "Omitted when Trunk has not yet indexed the provider URL.",
+            "example": "https://github.com/acme/widgets/pull/4900"
+          },
+          "state": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/QueueEntryState"
+              },
+              {
+                "description": "That entry's queue state **now**; on a transition, not its state at the time of the transition."
+              }
+            ]
+          }
+        },
+        "required": ["pullRequestId", "number", "title", "state"],
+        "description": "Another queue entry this one refers to — one ahead of it, a batch-mate, or a conflict culprit — resolved to its pull request."
       },
       "PullRequestCi": {
         "type": "object",
@@ -2519,41 +2587,6 @@
         },
         "required": ["prerequisitePullRequests"],
         "description": "Where the pull request stood when it (re)entered the line. Present on `pending` transitions."
-      },
-      "TransitionPullRequestRef": {
-        "type": "object",
-        "properties": {
-          "pullRequestId": {
-            "type": "string",
-            "description": "Read it with `GET /v2/pull-requests/{id}`.",
-            "example": "0f8fad5b-d9cb-469f-a165-70867728950e"
-          },
-          "number": {
-            "type": "integer",
-            "example": 4900
-          },
-          "title": {
-            "type": "string",
-            "example": "Bump the widget limit"
-          },
-          "url": {
-            "type": "string",
-            "description": "Omitted when Trunk has not yet indexed the provider URL.",
-            "example": "https://github.com/acme/widgets/pull/4900"
-          },
-          "state": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/QueueEntryState"
-              },
-              {
-                "description": "That entry's queue state **now**, not at the time of this transition."
-              }
-            ]
-          }
-        },
-        "required": ["pullRequestId", "number", "title", "state"],
-        "description": "Another queue entry a transition refers to — one ahead of this entry, a batch-mate, or a conflict culprit — resolved to its pull request."
       },
       "TestsPassedTransitionDetails": {
         "type": "object",
