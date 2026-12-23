@@ -1,0 +1,19 @@
+---
+title: "Dynamic CI: Agent reports API and Run Before Queue updates"
+description: "Your agents can post the CI results they ran locally and read them back, and Run Before Queue skips Always Run jobs and handles reusable workflows."
+date: 2026-12-23
+category: Dynamic CI
+type: new-feature
+---
+
+**Dynamic CI can now skip jobs your agent already ran and passed.**
+
+### New features
+
+- **Post CI results.** [Post CI results for a commit](/api/beta/dynamic-ci/ci/post-ci-results-for-a-commit) right before `git push`. When the newest result for a job on the PR's head commit is `passed`, Dynamic CI skips that job. Jobs set to **Always Run** and jobs the merge queue runs still run.
+- **List agent reports.** [List agent reports for a pull request](/api/beta/dynamic-ci/ci/list-agent-reports-for-a-pull-request) returns accepted results, newest first.
+
+### Updates
+
+- **Run Before Queue skips Always Run jobs.** The run Trunk starts for [Run Before Queue](/dynamic-ci/run-before-queue) no longer runs jobs set to **Always Run**. Set a job to **Run Before Queue** if it must run there. On GitHub Actions, gate every job Dynamic CI decides on its verdict.
+- **Reusable workflows.** A job that calls a reusable workflow now passes for Run Before Queue once the workflow run finishes and every called job that ran passed.
