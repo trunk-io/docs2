@@ -4235,7 +4235,7 @@
       },
       "PublicEvictionReason": {
         "type": "string",
-        "description": "Why the entries were deleted. `ttl`: not read within the cache's time to live. `cap`: deleted to bring the cache under its size limit, least recently read first. `purge`: deleted by a purge of the repository's cache. `missing`: a read found the entry's stored data gone, so the entry was removed. `probation`: a new entry that was not read within its trial window. `release`: Bazel or Nix data that only an evicted entry referenced, deleted after a grace period. Values may be added.",
+        "description": "Why the entries were deleted. `ttl`: not read within the cache's time to live. `cap`: deleted to bring the cache under its size limit. `purge`: deleted by a purge of the repository's cache. `missing`: a read found the entry's stored data gone, so the entry was removed. `probation`: a new entry that was not read within its trial window. `release`: Bazel or Nix data that only an evicted entry referenced, deleted after a grace period. Values may be added.",
         "enum": [
           "ttl",
           "cap",
