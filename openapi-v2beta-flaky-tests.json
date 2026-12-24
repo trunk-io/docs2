@@ -328,6 +328,8 @@
           "INVALID_CURSOR",
           "OUT_OF_RANGE",
           "TEST_UPLOAD_NOT_FOUND",
+          "REPOSITORY_NOT_FOUND",
+          "CI_RUN_RESULTS_NOT_FOUND",
           "RATE_LIMIT_EXCEEDED"
         ],
         "description": "Stable machine-readable error identifier. Switch on this, never on `message`. A shipped code's meaning never changes, but **new codes may be added within v2** — treat an unrecognized code as a generic failure of its HTTP status rather than failing closed.",
@@ -536,6 +538,139 @@
         "enum": ["success", "failure", "skipped"],
         "description": "How a single test run finished.",
         "example": "failure"
+      },
+      "TestCiRunFailureList": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TestCiRunFailure"
+            },
+            "maxItems": 100
+          },
+          "nextCursor": {
+            "type": ["string", "null"],
+            "description": "Opaque cursor for the next page, or null on the last page. Pass it back verbatim as `cursor`; do not construct or inspect one.",
+            "example": "AQEKZm9vYmFy"
+          },
+          "hasMore": {
+            "type": "boolean",
+            "description": "True when another page is available.",
+            "example": true
+          },
+          "total": {
+            "type": "integer",
+            "description": "Total rows matching the filter. Present only when the request set `includeTotal=true`.",
+            "example": 1247
+          }
+        },
+        "required": ["data", "nextCursor", "hasMore"]
+      },
+      "TestCiRunFailure": {
+        "type": "object",
+        "properties": {
+          "testId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The test's id, as `GET /v2/tests/{testId}` takes it.",
+            "example": "4b6f2a1c-8d3e-8f5a-9b7c-0e1d2c3b4a59"
+          },
+          "testCollectionId": {
+            "type": "string",
+            "description": "The test collection the upload belongs to.",
+            "example": "aB3xY9kQ"
+          },
+          "name": {
+            "type": ["string", "null"],
+            "description": "The test's name. Null for a short time after a new test's first upload.",
+            "example": "parses an empty input"
+          },
+          "file": {
+            "type": ["string", "null"],
+            "example": "src/parser.test.ts"
+          },
+          "className": {
+            "type": ["string", "null"],
+            "example": "parser"
+          },
+          "parentName": {
+            "type": ["string", "null"],
+            "description": "The suite that holds the test.",
+            "example": "parser"
+          },
+          "quarantined": {
+            "type": "boolean",
+            "description": "Whether the test was quarantined when it failed.",
+            "example": false
+          },
+          "failedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the test's last failed attempt started.",
+            "example": "2026-12-15T15:39:28.873Z"
+          },
+          "message": {
+            "type": ["string", "null"],
+            "description": "The failure's message. Null when the test reported none. At most 8000 characters.",
+            "example": "expected 3 to equal 4"
+          },
+          "details": {
+            "type": ["string", "null"],
+            "description": "The failure's body, usually a stack trace. Null when the test reported none. At most 8000 characters.",
+            "example": "AssertionError: expected 3 to equal 4\n    at src/parser.test.ts:12:5"
+          },
+          "stdout": {
+            "type": ["string", "null"],
+            "description": "What the test printed to standard output. Null when the test reported none. At most 8000 characters.",
+            "example": "parsing 3 tokens"
+          },
+          "stderr": {
+            "type": ["string", "null"],
+            "description": "What the test printed to standard error. Null when the test reported none. At most 8000 characters.",
+            "example": "warning: empty input"
+          },
+          "textTruncated": {
+            "type": "boolean",
+            "description": "Whether `message`, `details`, `stdout` or `stderr` was cut at the limit.",
+            "example": false
+          },
+          "uploadId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The upload's id, as `GET /v2/test-uploads/{id}` takes it.",
+            "example": "f47ac10b-58cc-4372-a567-0e02b2c3d479"
+          },
+          "jobName": {
+            "type": "string",
+            "description": "The CI job that uploaded the results.",
+            "example": "unit"
+          },
+          "jobUrl": {
+            "type": "string",
+            "description": "Link to that CI job.",
+            "example": "https://github.com/acme/widgets/actions/runs/36498062451"
+          }
+        },
+        "required": [
+          "testId",
+          "testCollectionId",
+          "name",
+          "file",
+          "className",
+          "parentName",
+          "quarantined",
+          "failedAt",
+          "message",
+          "details",
+          "stdout",
+          "stderr",
+          "textTruncated",
+          "uploadId",
+          "jobName",
+          "jobUrl"
+        ],
+        "description": "A test that failed in one upload of a CI run."
       }
     },
     "parameters": {}
@@ -1229,6 +1364,265 @@
                       "error": {
                         "code": "TEST_UPLOAD_NOT_FOUND",
                         "message": "No test upload found with ID f47ac10b-58cc-4372-a567-0e02b2c3d479"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`RATE_LIMIT_EXCEEDED`. Trunk's edge answers this, and does not yet wrap it in the error envelope or send `Retry-After`: treat any `429` as rate limiting, whatever its body, and retry with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "RATE_LIMIT_EXCEEDED": {
+                    "summary": "RATE_LIMIT_EXCEEDED",
+                    "value": {
+                      "error": {
+                        "code": "RATE_LIMIT_EXCEEDED",
+                        "message": "Rate limit exceeded; retry with backoff"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`INTERNAL_ERROR`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "INTERNAL_ERROR": {
+                    "summary": "INTERNAL_ERROR",
+                    "value": {
+                      "error": {
+                        "code": "INTERNAL_ERROR",
+                        "message": "An unexpected error occurred"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2beta/tests/ci-run-failures": {
+      "get": {
+        "operationId": "tests.listCiRunFailures",
+        "tags": ["tests"],
+        "summary": "List a CI run's failed tests",
+        "description": "Lists the tests that failed in one GitHub Actions workflow run, with each failure's message and output, one row per test and upload. It reads every upload the run made to your organization's test collections, reruns included, for 45 days.\n\nA test that failed and then passed on a retry in the same upload is not listed. A quarantined failure is listed with `quarantined: true`; pass `quarantined=false` to leave those out.\n\nAn empty page means that no test failed. A run that uploaded no test results is a `404`, `CI_RUN_RESULTS_NOT_FOUND`: its jobs may have failed before any test ran, or Trunk skipped an upload in which too many tests failed. Read the logs of its jobs instead. To find failed runs, use `GET /v2beta/ci/workflow-runs`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25,
+              "description": "Page size, between 1 and 100.",
+              "example": 25
+            },
+            "required": false,
+            "description": "Page size, between 1 and 100.",
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "Opaque cursor from a previous response's `nextCursor`. A cursor is bound to the operation and filter it was minted for.",
+              "example": "AQEKZm9vYmFy"
+            },
+            "required": false,
+            "description": "Opaque cursor from a previous response's `nextCursor`. A cursor is bound to the operation and filter it was minted for.",
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "description": "Set true to include `total` in the response.",
+              "example": false
+            },
+            "required": false,
+            "description": "Set true to include `total` in the response.",
+            "name": "includeTotal",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The repository's owner on GitHub. `owner` and `name` are case-sensitive.",
+              "example": "acme"
+            },
+            "required": true,
+            "description": "The repository's owner on GitHub. `owner` and `name` are case-sensitive.",
+            "name": "owner",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The repository's name.",
+              "example": "widgets"
+            },
+            "required": true,
+            "description": "The repository's name.",
+            "name": "name",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d+$",
+              "description": "The workflow run's id: the number after `/actions/runs/` in its URL.",
+              "example": "36498062451"
+            },
+            "required": true,
+            "description": "The workflow run's id: the number after `/actions/runs/` in its URL.",
+            "name": "runId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "boolean",
+              "description": "Only failures of quarantined tests (`true`), or only the others (`false`).",
+              "example": false
+            },
+            "required": false,
+            "description": "Only failures of quarantined tests (`true`), or only the others (`false`).",
+            "name": "quarantined",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of failed tests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TestCiRunFailureList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`VALIDATION_FAILED` | `INVALID_CURSOR`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "VALIDATION_FAILED": {
+                    "summary": "VALIDATION_FAILED",
+                    "value": {
+                      "error": {
+                        "code": "VALIDATION_FAILED",
+                        "message": "Invalid input: expected number, received string"
+                      }
+                    }
+                  },
+                  "INVALID_CURSOR": {
+                    "summary": "INVALID_CURSOR",
+                    "value": {
+                      "error": {
+                        "code": "INVALID_CURSOR",
+                        "message": "Invalid or expired cursor."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`AUTHENTICATION_REQUIRED` | `INVALID_TOKEN`. A malformed, expired, or deleted credential. Trunk's edge usually answers this before the request reaches the API, with a body that is not this envelope (`{\"error\": \"unauthorized: invalid api key\"}` for a bad API key, or plain text for a bad `x-trunk-token`), so branch on the status. A request with no credential at all gets `403` from the edge.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "AUTHENTICATION_REQUIRED": {
+                    "summary": "AUTHENTICATION_REQUIRED",
+                    "value": {
+                      "error": {
+                        "code": "AUTHENTICATION_REQUIRED",
+                        "message": "No credential was supplied"
+                      }
+                    }
+                  },
+                  "INVALID_TOKEN": {
+                    "summary": "INVALID_TOKEN",
+                    "value": {
+                      "error": {
+                        "code": "INVALID_TOKEN",
+                        "message": "The supplied token failed verification"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`INSUFFICIENT_PERMISSIONS`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "INSUFFICIENT_PERMISSIONS": {
+                    "summary": "INSUFFICIENT_PERMISSIONS",
+                    "value": {
+                      "error": {
+                        "code": "INSUFFICIENT_PERMISSIONS",
+                        "message": "The supplied credential is missing the required permission"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`REPOSITORY_NOT_FOUND` | `CI_RUN_RESULTS_NOT_FOUND`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "REPOSITORY_NOT_FOUND": {
+                    "summary": "REPOSITORY_NOT_FOUND",
+                    "value": {
+                      "error": {
+                        "code": "REPOSITORY_NOT_FOUND",
+                        "message": "No GitHub repository named acme/widgets in this organization"
+                      }
+                    }
+                  },
+                  "CI_RUN_RESULTS_NOT_FOUND": {
+                    "summary": "CI_RUN_RESULTS_NOT_FOUND",
+                    "value": {
+                      "error": {
+                        "code": "CI_RUN_RESULTS_NOT_FOUND",
+                        "message": "No test results found for CI run 36498062451 of acme/widgets"
                       }
                     }
                   }
