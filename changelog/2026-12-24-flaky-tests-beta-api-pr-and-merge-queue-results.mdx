@@ -1,0 +1,23 @@
+---
+title: "Flaky Tests: Pull request, merge queue and CI run test results in the beta API"
+description: "New beta endpoints list test results by pull request, merge queue verification run, upload and GitHub Actions run, with each failure's quarantine status."
+date: 2026-12-24
+category: Flaky Tests
+type: new-feature
+---
+
+**Your scripts and agents can now see which tests failed on a pull request, a merge queue run or a CI run, and whether quarantine rescued them.**
+
+### New features
+
+- **Pull requests.** [List pull requests](/api/beta/flaky-tests/tests/list-pull-requests) with test results from the last 30 days. Each has its failure counts and an outcome: `rescued` when quarantine covered every failure, or `notRescued` when it didn't. Filter by test collection, outcome or a minimum number of unquarantined failures.
+- **Merge queue verification runs.** [List merge queue verification runs](/api/beta/flaky-tests/tests/list-merge-queue-verification-runs) with the same counts, outcomes and filters.
+- **Failed tests per upload.** On both endpoints, `include=failures` lists each upload's failed tests. `include=allFailures` adds tests that passed on a retry. `statusAtRunTime` shows whether each test was quarantined when it failed.
+- **An upload's test runs.** [List an upload's test runs](/api/beta/flaky-tests/testuploads/list-an-uploads-test-runs), one per attempt, filtered by conclusion.
+- **A CI run's failed tests.** [List a CI run's failed tests](/api/beta/flaky-tests/tests/list-a-ci-runs-failed-tests) for a GitHub Actions workflow run, with each failure's message and output. Pass `quarantined=false` to leave out quarantined failures.
+
+<Note>
+  Beta endpoints can change at any time without notice. Don't build a lasting integration on them. They move to `/v2` once they are stable.
+</Note>
+
+See the [API reference](/api) for all endpoints.
