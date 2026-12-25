@@ -20,7 +20,7 @@ This guide takes you from no Trunk account to Dynamic CI skipping jobs on your p
   <Step title="Create a Trunk organization and install the GitHub apps">
     [Sign up](https://app.trunk.io/signup) and create an organization. Then open [Dynamic CI](https://app.trunk.io/dynamic-ci) and install both GitHub apps on the repositories you want Dynamic CI on:
 
-    - **Trunk**: links each repository to your organization and reads pull requests and required checks.
+    - **Trunk**: links each repository to your organization and reads pull requests and required checks. An owner of your GitHub organization must [connect it](/setup/integrations/github/trunk-app#connect-github-to-your-trunk-organization).
     - **Trunk CI**: sends Trunk your CI job history and reads your workflow files.
 
     Dynamic CI needs both apps. Trunk starts to collect CI data from a repository as soon as both apps cover it. See [Trunk GitHub Apps](/setup/integrations/github) for what each app can read.

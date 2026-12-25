@@ -3,10 +3,47 @@ title: "Trunk App"
 sidebarTitle: "Trunk App"
 og:title: "Trunk GitHub App permissions"
 mode: "default"
-description: "GitHub permissions the core Trunk App requests and what Trunk uses each one for. Required for Merge Queue, Dynamic CI, and Trunk Runners."
+description: "How to install the core Trunk App and connect it to your Trunk organization, and what Trunk uses each GitHub permission for. Required for Merge Queue, Dynamic CI, and Trunk Runners."
 ---
 
-Core integration for the Merge Queue. Dynamic CI and Trunk Runners also need it. You don't need it to upload test results to Flaky Tests or to use the Flaky Tests API. To properly link your Trunk organization to GitHub install from [here](https://app.trunk.io/settings/organization/github)<br />
+Core integration for the Merge Queue. Dynamic CI and Trunk Runners also need it. You don't need it to upload test results to Flaky Tests or to use the Flaky Tests API.
+
+## Connect GitHub to your Trunk organization
+
+Installing the Trunk App on GitHub and connecting it to Trunk are two steps. Start from Trunk to do both in one flow.
+
+### Who can connect
+
+You must be both:
+
+- **An owner of the GitHub organization.** Being an admin of a repository isn't enough. For a personal GitHub account, sign in to GitHub as that account.
+- **A member of the Trunk organization.** You don't need to be a Trunk admin.
+
+### Install and connect
+
+1. In the Trunk app, navigate to [**Settings** → **Integrations** → **GitHub**](https://app.trunk.io/settings/organization/github) and click **Install GitHub App**.
+2. Click **I am a GitHub Admin**. If someone else owns the GitHub organization, click **Copy install link** and send them the link, or enter their email and click **Send Install Request**. They must be a member of your Trunk organization to use it.
+3. Sign in to GitHub and authorize Trunk if GitHub asks. Trunk uses this to check which GitHub accounts you own.
+4. If the Trunk App isn't installed yet, GitHub asks where to install it. Select the account and its repositories, then click **Install**. If Trunk shows its confirmation page first and your account isn't listed, click **Install on another GitHub account**.
+5. On the confirmation page, check the name of the Trunk organization, then click **Connect** next to the GitHub account. GitHub may ask you to authorize again.
+
+Trunk then returns you to the app. If you installed the Trunk App directly from GitHub, follow the same steps to connect it. You don't need to reinstall it.
+
+### If you aren't a GitHub owner
+
+GitHub may let you request the installation instead. After an owner approves the request, a GitHub owner who is a member of your Trunk organization must still follow the steps above to connect it.
+
+### Troubleshooting
+
+| Message | What to do |
+|---|---|
+| **A GitHub owner must connect this account** | Ask an owner of the GitHub organization to connect it, or sign in to GitHub as an owner and start again. |
+| **Your GitHub account cannot access this installation** | Sign in to GitHub with an account that has access. If your GitHub organization uses single sign-on, sign in to it on GitHub first. Then start again from Trunk. |
+| **Trunk could not check your role on GitHub** | Ask a GitHub owner to check that the Trunk App isn't suspended and that its latest permissions are approved. |
+| **Another Trunk organization uses this installation** | An installation can connect to only one Trunk organization. If you don't know which one uses it, contact [support@trunk.io](mailto:support@trunk.io). |
+| **Trunk could not continue this setup** | You'll see this if you installed the app directly from GitHub, or if the setup link is too old. Start again from Trunk. |
+
+## Permissions
 
 #### GitHub Repository permissions
 
@@ -96,7 +133,7 @@ Core integration for the Merge Queue. Dynamic CI and Trunk Runners also need it.
     <tr>
       <td>Members</td>
       <td>Read</td>
-      <td>Subscribe to org rename events to keep app install info current.</td>
+      <td>Check that the person connecting the app is an owner of the GitHub organization; subscribe to org rename events to keep app install info current.</td>
     </tr>
   </tbody>
 </table>

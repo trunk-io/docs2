@@ -9,7 +9,8 @@ This guide walks you through setting up Trunk Merge Queue for your repository. T
 ## Prerequisites
 
 - A [Trunk account and organization](/setup-and-administration/connecting-to-trunk)
-- **GitHub admin** on the target repository (required to install the GitHub App and edit branch protection)
+- An [owner of your GitHub organization](/setup/integrations/github/trunk-app#who-can-connect) to install and connect the GitHub App
+- **GitHub admin** on the target repository (required to edit branch protection)
 - The repository's default branch identified, plus the ability to modify its branch protection rules or rulesets
 
 ### Step 1: Install the GitHub App and create a Queue
@@ -31,10 +32,11 @@ The Trunk GitHub app can be added and removed from repositories within your org 
 3. If the Trunk GitHub App is not already installed, you'll be prompted to install it.
 
 - Click **Install GitHub App** and follow the installation flow:
-  - Select whether to install on all repositories or only specific ones
-  - Review and approve the required permissions
-  - Complete the installation
-  - After the GitHub App installation is complete, you'll be returned to the page to create a queue.
+  - Sign in to GitHub as an owner of the GitHub organization
+  - Select whether to install on all repositories or only specific ones, then review the permissions and install
+  - On Trunk's confirmation page, click **Connect** next to your GitHub organization
+  - You'll be returned to the page to create a queue.
+- If you can't connect, see [Connect GitHub to your Trunk organization](/setup/integrations/github/trunk-app#connect-github-to-your-trunk-organization).
 
 4. Select a repository from the dropdown and enter the target branch to merge into. Click **Create Queue.**
 
