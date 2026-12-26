@@ -1,0 +1,19 @@
+---
+title: "Merge Queue: Admin actions and longer merge retries"
+description: "Empty, restart or delete a queue from its new Admin settings, and Trunk now retries a failed GitHub merge for about 20 minutes."
+date: 2026-12-22
+category: Merge Queue
+type: new-feature
+---
+
+**Admins can now act on a whole queue at once, and GitHub hiccups fail fewer merges.**
+
+### New features
+
+- **Admin settings.** Organization admins can open **Settings** → **Admin** on a queue to **Empty Queue**, **Restart Queue** or **Delete Queue**. Each action asks you to confirm and shows how many PRs it changes. See [Admin](/merge-queue/administration/advanced-settings#admin).
+
+### Updates
+
+- **Longer merge retries.** When GitHub's merge API returns a server error, Trunk tries the merge 10 times over about 20 minutes before it fails the PR. The PR's page shows which attempt it is on. See [GitHub API failures](/merge-queue/reference/github-api-failures).
+- **Dequeue response.** [Dequeue a pull request](/api/pullrequests/dequeue-a-pull-request) now returns the entry once it concludes: `cancelled`, or `merged` or `failed` if it ended that way first.
+- **Grok Origin.** The v2 API now names the Cursor Origin provider Grok Origin. The `cursorOrigin` value is unchanged.
