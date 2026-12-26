@@ -16360,7 +16360,7 @@
         "operationId": "tests.list",
         "tags": ["tests"],
         "summary": "List and search tests",
-        "description": "Lists tests, by default across every test collection in your organization — pass `testCollectionId` to narrow to one. Each row carries the `id` to pass to the per-test endpoints.\n\n`q` searches name, file, class and parent as case-insensitive substrings. Several words are separate requirements, not a phrase — `q=flaky slow` returns tests matching both, in any position. It also accepts per-field qualifiers mixed freely with those words: `q=file:checkout flaky class:PaymentTest`. Qualifier keys are case-sensitive, and an unrecognized prefix is treated as literal text rather than guessed at.\n\nRows omit `quarantineOverride`, `activeMonitors`, `manualFlag`, `firstSeenAt` and `lastFailureAt` — fetch a single test for those.",
+        "description": "Lists tests, by default across every test collection in your organization — pass `testCollectionId` to narrow to one, and `repositoryId` for the tests of one repository. Each row carries the `id` to pass to the per-test endpoints.\n\n`q` searches name, file, class and parent as case-insensitive substrings. Several words are separate requirements, not a phrase — `q=flaky slow` returns tests matching both, in any position. It also accepts per-field qualifiers mixed freely with those words: `q=file:checkout flaky class:PaymentTest`. Qualifier keys are case-sensitive, and an unrecognized prefix is treated as literal text rather than guessed at.\n\nRows omit `quarantineOverride`, `activeMonitors`, `manualFlag`, `firstSeenAt` and `lastFailureAt` — fetch a single test for those.",
         "parameters": [
           {
             "schema": {
@@ -16409,6 +16409,18 @@
             "required": false,
             "description": "Narrow to one collection, by its id. Omitted searches every collection in your organization.",
             "name": "testCollectionId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Only tests uploaded for this repository, by the `id` that `GET /v2/repositories` returns. A collection can hold tests of several repositories. An unknown id returns an empty page, not an error. The nil UUID selects the tests uploaded without a repository.",
+              "example": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+            },
+            "required": false,
+            "description": "Only tests uploaded for this repository, by the `id` that `GET /v2/repositories` returns. A collection can hold tests of several repositories. An unknown id returns an empty page, not an error. The nil UUID selects the tests uploaded without a repository.",
+            "name": "repositoryId",
             "in": "query"
           },
           {
