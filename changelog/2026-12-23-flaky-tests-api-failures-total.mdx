@@ -1,0 +1,13 @@
+---
+title: "Flaky Tests: failuresTotal in the test results beta API"
+description: "Uploads in the pull request and verification run lists now report failuresTotal, so you can tell when the failure list is capped."
+date: 2026-12-23
+category: Flaky Tests
+type: update
+---
+
+**You can now tell when an upload's failure list is capped.**
+
+### Updates
+
+- **`failuresTotal`.** With `include=failures` or `include=allFailures`, each upload in [List pull requests](/api/beta/flaky-tests/tests/list-pull-requests) and [List merge queue verification runs](/api/beta/flaky-tests/tests/list-merge-queue-verification-runs) reports how many failures it has. An upload lists at most 100 failures. When `failuresTotal` is larger, read the upload's test runs to get the rest.

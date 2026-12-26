@@ -1,0 +1,26 @@
+---
+title: "Merge Queue: Admin settings, merge estimates and longer merge retries"
+description: "Admins can empty or restart a queue from settings, the v2 API estimates when a queued pull request will merge, and Trunk retries failed merges for about 20 minutes."
+date: 2026-12-23
+category: Merge Queue
+type: new-feature
+---
+
+**Organization admins can now empty or restart a whole queue, and your scripts can ask when a pull request will merge.**
+
+### New features
+
+- **Admin settings.** Open your queue, then go to **Settings** → **Admin**. **Empty Queue** cancels every PR that isn't merging. **Restart Queue** tests every testing PR again, in the same order. Each action shows how many PRs it changes before you confirm. See [Admin](/merge-queue/administration/advanced-settings#admin).
+- **Merge estimates.** [Estimate when a queued pull request will merge](/api/pullrequests/estimate-when-a-queued-pull-request-will-merge) returns its expected merge time, when testing starts and finishes, and how many PRs it's waiting behind. When Trunk can't estimate, such as on a paused queue, the response says why. A queue with estimates turned off returns `404 ESTIMATE_NOT_ENABLED`.
+- **Dispatch order and dependency graph.** [Get a merge queue's dispatch order](/api/mergequeues/get-a-merge-queues-dispatch-order) to see the order the queue considers PRs in. [Get a merge queue's dependency graph](/api/mergequeues/get-a-merge-queues-dependency-graph) to see which PRs in a Parallel queue are related.
+
+### Updates
+
+- **Longer merge retries.** When GitHub fails to merge a PR, Trunk now tries 10 times over about 20 minutes. The PR's page shows which attempt it's on. See [GitHub API failures](/merge-queue/reference/github-api-failures).
+- **Safer queue deletion.** **Delete Queue** now lives under **Danger Zone** and asks you to type the branch name to confirm.
+- **Dequeue returns the final state.** [Dequeue a pull request](/api/pullrequests/dequeue-a-pull-request) now responds with the concluded entry: `cancelled`, or `merged` or `failed` if it ended that way first.
+- **See why a PR is held.** A `notReady` queue entry now lists `waitingAtGates`, such as a conflict with another queued PR that must merge first.
+
+### Bug fixes
+
+- **`/trunk` commands must start a line.** Trunk no longer acts on `/trunk` mid-sentence, in a code block, in a quote or in an HTML comment. See [Submitting and cancelling pull requests](/merge-queue/using-the-queue/reference#submitting-and-cancelling-pull-requests).
