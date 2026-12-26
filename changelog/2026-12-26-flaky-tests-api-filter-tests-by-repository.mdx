@@ -1,0 +1,15 @@
+---
+title: "Flaky Tests: Filter tests by repository in the v2 API"
+description: "List and search tests takes a repositoryId, so you can list the tests of one repository, even when a test collection holds several."
+date: 2026-12-26
+category: Flaky Tests
+type: update
+---
+
+**You can now list the tests of a single repository through the v2 API.**
+
+### Updates
+
+- **Filter by repository.** [List and search tests](/api/tests/list-and-search-tests) takes `repositoryId`, the `id` that [Resolve a repository by its provider URL](/api/repositories/resolve-a-repository-by-its-provider-url) returns. Use it when one test collection holds the tests of several repositories.
+- **Combine with other filters.** Pass `repositoryId` with `testCollectionId` and `q` to narrow results further.
+- **Tests with no repository.** Pass the nil UUID to list the tests uploaded without a repository. An unknown `repositoryId` returns an empty page, not an error.
