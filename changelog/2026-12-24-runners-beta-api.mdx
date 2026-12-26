@@ -1,0 +1,18 @@
+---
+title: "Runners: Manage runners, cache and templates through the beta API"
+description: "Read runner usage, job logs and metrics, and manage cache, CI regions and runner templates through the Runners beta API."
+date: 2026-12-24
+category: Runners
+type: new-feature
+---
+
+**You can now script Trunk Runners through the Runners beta API.** Calls go to `https://api.trunk.io/v2beta/runners` with your [API key](/api/authentication).
+
+### New features
+
+- **Usage and live runners.** [Get your organization's runner usage](/api/beta/runners/runners/get-the-organizations-runner-usage) and [list the runners live right now](/api/beta/runners/runners/list-the-live-runners).
+- **CI job logs and metrics.** [Get a CI job's log](/api/beta/runners/runners/get-a-ci-jobs-log) and [its runner metrics](/api/beta/runners/runners/get-the-runner-metrics-of-a-ci-job).
+- **CI experiments.** [Start a CI experiment](/api/beta/runners/runners/start-a-ci-experiment), then [open a pull request from it](/api/beta/runners/runners/open-a-pull-request-from-a-ci-experiment).
+- **CI regions and runner groups.** [Set a repository's CI region](/api/beta/runners/runners/set-a-repositorys-ci-region) and [list your runner groups](/api/beta/runners/runners/list-the-runner-groups).
+- **Cache.** [See a repository's cache usage](/api/beta/runners/runners/get-a-repositorys-cache-usage), entries and evictions, [purge its cache](/api/beta/runners/runners/purge-a-repositorys-cache), and [set its cache setting](/api/beta/runners/runners/set-a-repositorys-cache-setting). See [Cache](/runners/cache/index).
+- **Templates.** [Create](/api/beta/runners/runners/create-a-template), draft and [publish](/api/beta/runners/runners/publish-a-template) runner templates. [Rebuild](/api/beta/runners/runners/rebuild-a-template-in-a-region) or [roll back](/api/beta/runners/runners/roll-back-a-template-in-a-region) a template in a region, and read its build logs. See [Templates](/runners/actions/templates).
