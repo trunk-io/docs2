@@ -1,0 +1,23 @@
+---
+title: "Merge Queue: Merge estimates and queue insights in the v2 API"
+description: "Ask when a queued pull request will merge, and read a queue's dispatch order, dependency graph, testing history and metrics through the v2 API."
+date: 2026-12-23
+category: Merge Queue
+type: new-feature
+---
+
+**Your scripts and dashboards can now see where a pull request stands in the queue and when it will merge.**
+
+### New features
+
+- **Merge estimates.** [Estimate when a queued pull request will merge](/api/pullrequests/estimate-when-a-queued-pull-request-will-merge) to get its expected merge time, when testing starts and finishes, and how many pull requests are ahead of it. A pull request in Pending Failure reports when its failure is expected to resolve instead. When Trunk can't estimate, such as on a paused queue, the response says why. Estimates are rolling out, so some queues return `404 ESTIMATE_NOT_ENABLED` for now.
+- **Dispatch order.** [Get a merge queue's dispatch order](/api/mergequeues/get-a-merge-queues-dispatch-order) to see the order the queue will test pull requests in.
+- **Dependency graph.** [Get a merge queue's dependency graph](/api/mergequeues/get-a-merge-queues-dependency-graph) to see which pull requests in a Parallel queue are related, with the impacted targets behind each link.
+
+### Updates
+
+- **Queue-entry history.** Read a [pull request's queue-entry history](/api/pullrequests/list-a-pull-requests-queue-entry-state-history), or [history for several pull requests at once](/api/pullrequests/list-queue-entry-state-history-for-several-pull-requests), to learn why a pull request left the queue.
+- **Testing results and verification runs.** [List a merge queue's completed testing](/api/mergequeues/list-a-merge-queues-completed-testing) for up to the last 45 days, and [list a merge queue's verification runs](/api/mergequeues/list-a-merge-queues-verification-runs) to see the checks behind each run.
+- **Prometheus metrics.** Scrape [metrics for one merge queue](/api/mergequeues/get-prometheus-metrics-for-a-merge-queue) or [every merge queue](/api/mergequeues/get-prometheus-metrics-for-every-merge-queue).
+
+See [Automate the queue with the API](/merge-queue/using-the-queue/api) to get started, or [Migrate Merge Queue from the legacy API](/api/v1/migrate-merge-queue) to move v1 automation to v2.
