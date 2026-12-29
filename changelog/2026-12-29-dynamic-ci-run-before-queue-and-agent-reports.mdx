@@ -1,0 +1,20 @@
+---
+title: "Dynamic CI: Run Before Queue updates and agent reports in the API"
+description: "Run Before Queue skips Always Run jobs and handles reusable workflows, and you can list the CI results agents reported for a pull request."
+date: 2026-12-29
+category: Dynamic CI
+type: update
+---
+
+**Run Before Queue now does less redundant work, and you can read back what your agents reported.**
+
+### New features
+
+- **Agent reports for a pull request.** [List agent reports for a pull request](/api/beta/dynamic-ci/ci/list-agent-reports-for-a-pull-request) returns the CI results agents posted for a pull request, newest first.
+
+### Updates
+
+- **Always Run jobs are skipped in Trunk's Run Before Queue run.** Set a job to **Run Before Queue** if it must run there. On GitHub Actions, gate every job Dynamic CI decides, including **Always Run** jobs.
+- **Reusable workflows.** A job that calls a reusable workflow counts as passed when every job it called that ran passed, once that workflow run has finished.
+
+See [Run Before Queue](/dynamic-ci/run-before-queue).

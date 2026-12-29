@@ -1,0 +1,29 @@
+---
+title: "Merge Queue: Admin settings and longer merge retries"
+description: "Empty or restart a whole queue from the new Admin settings tab. Trunk now retries failed GitHub merges for about 20 minutes."
+date: 2026-12-29
+category: Merge Queue
+type: new-feature
+---
+
+**Organization admins can now empty or restart a whole queue from one place.** Open your queue's **Settings** → **Admin**.
+
+### New features
+
+- **Empty Queue.** Cancels every PR in the queue that isn't merging, including PRs waiting to start testing. Authors must submit their PRs again.
+- **Restart Queue.** Tests every testing PR again, in the same order. PRs keep their place in the queue.
+- **Fewer Slack messages.** Each action sends one summary message to Slack instead of one per PR.
+- **Merge gates in the API.** [Get a pull request](/api/pullrequests/get-a-pull-request) returns `waitingAtGates` for a `notReady` entry. It lists what holds the entry out of the queue, such as a conflict with another queued pull request.
+
+See [Admin](/merge-queue/administration/advanced-settings#admin).
+
+### Updates
+
+- **Settings sections.** Settings are now grouped into **Queue**, **Testing and retries**, **Batching**, **GitHub** or **GitLab**, **Slack** and **Admin**.
+- **Delete Queue moved.** It is now under **Admin** → **Danger Zone**. To confirm, type the queue's branch name.
+- **Longer merge retries.** When GitHub fails to merge a PR, Trunk now tries 10 times over about 20 minutes instead of about 60 seconds. The PR's page in Trunk shows which attempt it is on. See [GitHub API failures](/merge-queue/reference/github-api-failures#github-server-errors).
+- **Dequeue waits for the result.** [Dequeue a pull request](/api/pullrequests/dequeue-a-pull-request) now returns the entry once it has concluded, if the queue applies the cancel within about 12 seconds.
+
+### Bug fixes
+
+- **`/trunk` commands must start a line.** Trunk ignores `/trunk` in the middle of a sentence, in a code block, in a quote or in an HTML comment. A comment can now mention `/trunk merge` without submitting the PR. See [Submitting and cancelling pull requests](/merge-queue/using-the-queue/reference#submitting-and-cancelling-pull-requests).
