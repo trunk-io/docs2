@@ -573,13 +573,19 @@
           "testId": {
             "type": "string",
             "format": "uuid",
-            "description": "The test's id, as `GET /v2/tests/{testId}` takes it.",
+            "description": "The test's globally unique id, as `GET /v2/tests/{testId}` takes it. The same name in another collection or repository has another id.",
             "example": "4b6f2a1c-8d3e-8f5a-9b7c-0e1d2c3b4a59"
           },
           "testCollectionId": {
             "type": "string",
             "description": "The test collection the upload belongs to.",
             "example": "aB3xY9kQ"
+          },
+          "repositoryId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The repository the test was uploaded for, as `GET /v2/repositories/{id}` takes it.",
+            "example": "7a2b3c4d-5e6f-4a1b-8c9d-0e1f2a3b4c5d"
           },
           "name": {
             "type": ["string", "null"],
@@ -598,6 +604,11 @@
             "type": ["string", "null"],
             "description": "The suite that holds the test.",
             "example": "parser"
+          },
+          "variant": {
+            "type": ["string", "null"],
+            "description": "Tells apart tests with the same name that run in several environments.",
+            "example": "linux"
           },
           "quarantined": {
             "type": "boolean",
@@ -655,10 +666,12 @@
         "required": [
           "testId",
           "testCollectionId",
+          "repositoryId",
           "name",
           "file",
           "className",
           "parentName",
+          "variant",
           "quarantined",
           "failedAt",
           "message",
