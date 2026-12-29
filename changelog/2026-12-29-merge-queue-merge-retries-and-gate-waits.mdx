@@ -1,0 +1,19 @@
+---
+title: "Merge Queue: Longer merge retries, gate waits in the API, and line-start commands"
+description: "Trunk retries GitHub merges for about 20 minutes, the API shows the gates holding a pull request, and a /trunk command must start a line."
+date: 2026-12-29
+category: Merge Queue
+type: update
+---
+
+**Fewer pull requests fail on a GitHub hiccup, and you can see what holds a pull request out of the queue.**
+
+### New features
+
+- **Gate waits in the API.** [Get a pull request](/api/pullrequests/get-a-pull-request) lists `waitingAtGates` for a `notReady` entry: each gate holding it, when it started, and, for a conflict, the queued pull request it conflicts with.
+
+### Updates
+
+- **Longer merge retries.** When GitHub's merge API returns server errors, Trunk now tries the merge 10 times over about 20 minutes, waiting longer before each try. The pull request's page in Trunk shows which attempt it is on. See [GitHub API failures](/merge-queue/reference/github-api-failures).
+- **`/trunk` commands must start a line.** Trunk ignores `/trunk` mid-sentence, in code blocks, in quotes, and in HTML comments, so a comment can mention a command without running it. See [Submit and cancel PRs](/merge-queue/using-the-queue/reference).
+- **Dequeue returns the result.** [Dequeue a pull request](/api/pullrequests/dequeue-a-pull-request) now responds once the entry has concluded: `cancelled`, or `merged` or `failed` if it ended that way first.
