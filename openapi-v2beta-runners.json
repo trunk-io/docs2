@@ -3472,52 +3472,28 @@
           }
         }
       },
-      "PublicCacheNamespace": {
+      "PublicCacheLimit": {
         "type": "object",
         "required": [
-          "namespace",
-          "entries",
-          "bytes",
-          "oldestLastAccessedAt"
+          "region",
+          "storedBytes"
         ],
         "properties": {
-          "bytes": {
-            "type": "number",
-            "format": "double"
-          },
           "capBytes": {
             "type": [
-              "number",
+              "integer",
               "null"
             ],
-            "format": "double"
+            "format": "int64",
+            "description": "`null` when no limit applies to the cache type as a whole."
           },
-          "entries": {
-            "type": "number",
-            "format": "double"
-          },
-          "namespace": {
+          "region": {
             "type": "string"
           },
-          "oldestLastAccessedAt": {
-            "type": "string"
-          }
-        }
-      },
-      "PublicCachePolicy": {
-        "type": "object",
-        "required": [
-          "entryTtlDays",
-          "capBytes"
-        ],
-        "properties": {
-          "capBytes": {
-            "type": "number",
-            "format": "double"
-          },
-          "entryTtlDays": {
-            "type": "number",
-            "format": "double"
+          "storedBytes": {
+            "type": "integer",
+            "format": "int64",
+            "description": "The size that this limit compares."
           }
         }
       },
@@ -3613,56 +3589,112 @@
           }
         }
       },
-      "PublicCacheRepoUsage": {
+      "PublicCacheRepoNamespace": {
         "type": "object",
         "required": [
-          "policy",
-          "namespaces"
+          "namespace"
         ],
         "properties": {
-          "namespaces": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PublicCacheNamespace"
-            }
-          },
-          "policy": {
-            "$ref": "#/components/schemas/PublicCachePolicy"
-          },
-          "sharedCaps": {
+          "countedAt": {
             "type": [
-              "array",
+              "string",
               "null"
             ],
-            "items": {
-              "$ref": "#/components/schemas/PublicCacheSharedCap"
-            }
+            "format": "date-time",
+            "description": "When the entries were counted. `null` when the time is not known."
+          },
+          "entries": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "`null` when the namespace is not counted yet."
+          },
+          "namespace": {
+            "type": "string"
+          },
+          "oldestLastAccessedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "No entry was last read before this time. `null` when the namespace holds no entries."
           }
         }
       },
-      "PublicCacheSharedCap": {
+      "PublicCacheRepoType": {
         "type": "object",
         "required": [
-          "namespaces",
-          "bytes",
-          "capBytes"
+          "cacheType",
+          "storedBytes",
+          "namespaces"
         ],
         "properties": {
-          "bytes": {
-            "type": "number",
-            "format": "double"
+          "cacheType": {
+            "$ref": "#/components/schemas/PublicCacheType"
           },
           "capBytes": {
-            "type": "number",
-            "format": "double"
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "`null` when no limit applies to the cache type as a whole."
           },
           "namespaces": {
             "type": "array",
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/PublicCacheRepoNamespace"
             }
+          },
+          "storedBytes": {
+            "type": "integer",
+            "format": "int64"
           }
         }
+      },
+      "PublicCacheRepoUsage": {
+        "type": "object",
+        "required": [
+          "storedBytes",
+          "cacheTypes"
+        ],
+        "properties": {
+          "cacheTypes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicCacheRepoType"
+            }
+          },
+          "countedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "The time of the oldest count. `null` when a count is missing or its time is not known."
+          },
+          "storedBytes": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "PublicCacheType": {
+        "type": "string",
+        "description": "The kind of cache. `ccache` has no setting. Values may be added.",
+        "enum": [
+          "actions",
+          "bazel",
+          "ccache",
+          "go",
+          "gradle",
+          "nix",
+          "nx",
+          "sccache"
+        ]
       },
       "PublicCacheTypeSettings": {
         "type": "object",
@@ -3752,15 +3784,46 @@
           }
         }
       },
+      "PublicCacheTypeUsage": {
+        "type": "object",
+        "required": [
+          "cacheType",
+          "storedBytes",
+          "namespaces"
+        ],
+        "properties": {
+          "cacheType": {
+            "$ref": "#/components/schemas/PublicCacheType"
+          },
+          "limits": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/PublicCacheLimit"
+            },
+            "description": "One for each region that holds the cache type, because each region enforces its own limit. `null` when the request has no `limit` parameter, or when a region's limits could not be read."
+          },
+          "namespaces": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicNamespaceCount"
+            }
+          },
+          "storedBytes": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
       "PublicCacheUsage": {
         "type": "object",
         "required": [
           "totals",
           "totalsTruncated",
           "repositories",
-          "other",
-          "unavailableRegions",
-          "skipped"
+          "unavailableRegions"
         ],
         "properties": {
           "nextCursor": {
@@ -3769,18 +3832,11 @@
               "null"
             ]
           },
-          "other": {
-            "default": null
-          },
           "repositories": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PublicRepoUsage"
             }
-          },
-          "skipped": {
-            "type": "integer",
-            "minimum": 0
           },
           "totals": {
             "$ref": "#/components/schemas/PublicUsageTotals"
@@ -3789,30 +3845,6 @@
             "type": "boolean"
           },
           "unavailableRegions": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        }
-      },
-      "PublicCapUsage": {
-        "type": "object",
-        "required": [
-          "namespaces",
-          "bytes",
-          "capBytes"
-        ],
-        "properties": {
-          "bytes": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "capBytes": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "namespaces": {
             "type": "array",
             "items": {
               "type": "string"
@@ -4727,21 +4759,27 @@
           }
         }
       },
-      "PublicNamespaceUsage": {
+      "PublicNamespaceCount": {
         "type": "object",
         "required": [
-          "namespace",
-          "entries",
-          "bytes"
+          "namespace"
         ],
         "properties": {
-          "bytes": {
-            "type": "integer",
-            "format": "int64"
+          "countedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When the entries were counted. `null` when the time is not known."
           },
           "entries": {
-            "type": "integer",
-            "format": "int64"
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "`null` when the namespace is not counted yet."
           },
           "namespace": {
             "type": "string"
@@ -5313,51 +5351,45 @@
           "owner",
           "repo",
           "entries",
-          "bytes",
-          "regions",
+          "storedBytes",
           "settings"
         ],
         "properties": {
-          "bytes": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "caps": {
+          "cacheTypes": {
             "type": [
               "array",
               "null"
             ],
             "items": {
-              "$ref": "#/components/schemas/PublicCapUsage"
-            }
+              "$ref": "#/components/schemas/PublicCacheTypeUsage"
+            },
+            "description": "`null` when a region did not send its caches."
+          },
+          "countedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "The time of the oldest count. `null` when a count is missing or its time is not known."
           },
           "entries": {
             "type": "integer",
-            "format": "int64"
-          },
-          "namespaces": {
-            "type": [
-              "array",
-              "null"
-            ],
-            "items": {
-              "$ref": "#/components/schemas/PublicNamespaceUsage"
-            }
+            "format": "int64",
+            "description": "The sum of the counts that exist. It can be a part of the total while `countedAt` is `null`."
           },
           "owner": {
             "type": "string"
-          },
-          "regions": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
           },
           "repo": {
             "type": "string"
           },
           "settings": {
             "type": "string"
+          },
+          "storedBytes": {
+            "type": "integer",
+            "format": "int64"
           }
         }
       },
@@ -6713,19 +6745,9 @@
       "PublicUsageTotals": {
         "type": "object",
         "required": [
-          "entries",
-          "bytes",
           "repositories"
         ],
         "properties": {
-          "bytes": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "entries": {
-            "type": "integer",
-            "format": "int64"
-          },
           "repositories": {
             "type": "integer",
             "format": "int64",
