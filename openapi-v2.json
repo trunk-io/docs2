@@ -90,7 +90,7 @@
       "apiKey": {
         "type": "http",
         "scheme": "bearer",
-        "description": "An API key, sent as `Authorization: Bearer <key>`. An organization admin creates one at [API Keys](https://app.trunk.io/settings/developer/api-tokens) and chooses the permissions it holds. A new key starts with no permissions: it can read merge queues but change nothing in them, and it cannot get a Dynamic CI plan. Each endpoint that needs a permission names it in its description; the Dynamic CI plan endpoints need **Generate Dynamic CI plans**."
+        "description": "An API key, sent as `Authorization: Bearer <key>`. An organization admin creates one at [API Keys](https://app.trunk.io/settings/developer/api-tokens) and chooses the permissions it holds. A new key starts with no permissions: it can read merge queues but change nothing in them, and it cannot get a Dynamic CI plan. Each endpoint that needs a permission names it in its description; the Dynamic CI plan endpoints need **Generate Dynamic CI plans**. Permission names are the ones that page shows. They can change, so don't build on their exact text."
       },
       "trunkToken": {
         "type": "apiKey",
@@ -8821,7 +8821,15 @@
         "operationId": "mergeQueues.list",
         "tags": ["mergeQueues"],
         "summary": "List merge queues",
-        "description": "Lists the merge queues in your organization. `targetBranch` narrows within a single repository rather than searching branch names globally, so it must be sent together with `repositoryId`.",
+        "description": "Any valid API key can call this; it needs no extra permission.\n\nLists the merge queues in your organization. `targetBranch` narrows within a single repository rather than searching branch names globally, so it must be sent together with `repositoryId`.",
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "trunkToken": []
+          }
+        ],
         "parameters": [
           {
             "schema": {
@@ -9025,7 +9033,15 @@
         "operationId": "mergeQueues.create",
         "tags": ["mergeQueues"],
         "summary": "Create a merge queue",
-        "description": "Requires the **Update Merge Queue settings** permission. Creates a merge queue for a repository and target branch. At most one queue exists per pair, so a second create returns `QUEUE_ALREADY_EXISTS`.\n\n**This operation is not atomic.** `bisectionConcurrency` and `enqueueingLabel` are applied by a second write, so **an error response does not guarantee that no queue was created** — if the first write succeeded and the second failed, the queue exists with those two fields at their defaults and this call still returns the second write's error. Do not blindly retry: a retry returns `409 QUEUE_ALREADY_EXISTS`. Instead read the queue back (`GET /v2/merge-queues?repositoryId=…&targetBranch=…`) and, if it exists, finish the configuration with `PATCH /v2/merge-queues/{id}/config`.",
+        "description": "Requires the **Update Merge Queue settings** permission.\n\nCreates a merge queue for a repository and target branch. At most one queue exists per pair, so a second create returns `QUEUE_ALREADY_EXISTS`.\n\n**This operation is not atomic.** `bisectionConcurrency` and `enqueueingLabel` are applied by a second write, so **an error response does not guarantee that no queue was created** — if the first write succeeded and the second failed, the queue exists with those two fields at their defaults and this call still returns the second write's error. Do not blindly retry: a retry returns `409 QUEUE_ALREADY_EXISTS`. Instead read the queue back (`GET /v2/merge-queues?repositoryId=…&targetBranch=…`) and, if it exists, finish the configuration with `PATCH /v2/merge-queues/{id}/config`.",
+        "security": [
+          {
+            "apiKey": ["Update Merge Queue settings"]
+          },
+          {
+            "trunkToken": ["Update Merge Queue settings"]
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -9253,7 +9269,15 @@
         "operationId": "mergeQueues.organizationMetrics",
         "tags": ["mergeQueues"],
         "summary": "Get Prometheus metrics for every merge queue",
-        "description": "Returns Prometheus metrics for every merge queue in your organization, in the text exposition format, for a Prometheus scrape job. `repositoryId` narrows them to one repository's queues, across all its target branches, and is a 404 when your organization has no such repository. The metrics match v1's `getMergeQueueMetrics`.",
+        "description": "Any valid API key can call this; it needs no extra permission.\n\nReturns Prometheus metrics for every merge queue in your organization, in the text exposition format, for a Prometheus scrape job. `repositoryId` narrows them to one repository's queues, across all its target branches, and is a 404 when your organization has no such repository. The metrics match v1's `getMergeQueueMetrics`.",
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "trunkToken": []
+          }
+        ],
         "parameters": [
           {
             "schema": {
@@ -9422,7 +9446,15 @@
         "operationId": "mergeQueues.metrics",
         "tags": ["mergeQueues"],
         "summary": "Get Prometheus metrics for a merge queue",
-        "description": "Returns Prometheus metrics for one merge queue, in the text exposition format, for a Prometheus scrape job. The series and labels are those of `GET /v2/merge-queues/metrics`, restricted to this queue.",
+        "description": "Any valid API key can call this; it needs no extra permission.\n\nReturns Prometheus metrics for one merge queue, in the text exposition format, for a Prometheus scrape job. The series and labels are those of `GET /v2/merge-queues/metrics`, restricted to this queue.",
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "trunkToken": []
+          }
+        ],
         "parameters": [
           {
             "schema": {
@@ -9548,7 +9580,15 @@
         "operationId": "mergeQueues.get",
         "tags": ["mergeQueues"],
         "summary": "Get a merge queue",
-        "description": "Returns one merge queue, including its full configuration object.",
+        "description": "Any valid API key can call this; it needs no extra permission.\n\nReturns one merge queue, including its full configuration object.",
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "trunkToken": []
+          }
+        ],
         "parameters": [
           {
             "schema": {
@@ -9672,7 +9712,15 @@
         "operationId": "mergeQueues.delete",
         "tags": ["mergeQueues"],
         "summary": "Delete a merge queue",
-        "description": "Requires the **Update Merge Queue settings** permission. **Destructive and not reversible.** Deletes a merge queue. The queue must be empty — drain or dequeue its pull requests first, or the call returns `QUEUE_HAS_ACTIVE_ENTRIES`. Historical queue entries and verification runs stay readable by id afterwards.",
+        "description": "Requires the **Update Merge Queue settings** permission.\n\n**Destructive and not reversible.** Deletes a merge queue. The queue must be empty — drain or dequeue its pull requests first, or the call returns `QUEUE_HAS_ACTIVE_ENTRIES`. Historical queue entries and verification runs stay readable by id afterwards.",
+        "security": [
+          {
+            "apiKey": ["Update Merge Queue settings"]
+          },
+          {
+            "trunkToken": ["Update Merge Queue settings"]
+          }
+        ],
         "parameters": [
           {
             "schema": {
@@ -9854,7 +9902,15 @@
         "operationId": "mergeQueues.order",
         "tags": ["mergeQueues"],
         "summary": "Get a merge queue's dispatch order",
-        "description": "Returns the queue's batches with a verification run, what is admitted and waiting in the order the engine will consider it, and what has not been admitted yet.\n\n**A batch in `batches` is not necessarily still testing** — one that has passed, is merging, or is holding others back after a failure still has a run and is still listed. Read its `state`.\n\n**The order is one of consideration, not of execution, and array position is not a wait estimate.** `predictedBatch` repeats across every pull request predicted to start testing together, and in `graph` mode several predicted batches commonly start at once — so the pull requests ahead of yours may all start with it, and may sit on unrelated branches that never block yours. `directlyAhead` is what actually precedes a pull request; use it rather than counting.\n\nIt is a point-in-time prediction, up to a few seconds old. A new submission, a priority change or a failure regroups it, and four things outside this response still gate dispatch: `queueState: paused` stops it entirely, the queue's testing-concurrency cap bounds how many start, a batch whose predecessors have no usable test branch is skipped over rather than blocking, and bisections dispatch on their own budget.\n\nPull requests that are not ready are deliberately absent — they are not admitted, so they hold no position. Read one through `GET /v2/pull-requests/{id}`.\n\nUnpaginated: the engine caps its own graph, so the admitted set is bounded. `awaitingAdmission` is not, and is truncated.",
+        "description": "Any valid API key can call this; it needs no extra permission.\n\nReturns the queue's batches with a verification run, what is admitted and waiting in the order the engine will consider it, and what has not been admitted yet.\n\n**A batch in `batches` is not necessarily still testing** — one that has passed, is merging, or is holding others back after a failure still has a run and is still listed. Read its `state`.\n\n**The order is one of consideration, not of execution, and array position is not a wait estimate.** `predictedBatch` repeats across every pull request predicted to start testing together, and in `graph` mode several predicted batches commonly start at once — so the pull requests ahead of yours may all start with it, and may sit on unrelated branches that never block yours. `directlyAhead` is what actually precedes a pull request; use it rather than counting.\n\nIt is a point-in-time prediction, up to a few seconds old. A new submission, a priority change or a failure regroups it, and four things outside this response still gate dispatch: `queueState: paused` stops it entirely, the queue's testing-concurrency cap bounds how many start, a batch whose predecessors have no usable test branch is skipped over rather than blocking, and bisections dispatch on their own budget.\n\nPull requests that are not ready are deliberately absent — they are not admitted, so they hold no position. Read one through `GET /v2/pull-requests/{id}`.\n\nUnpaginated: the engine caps its own graph, so the admitted set is bounded. `awaitingAdmission` is not, and is truncated.",
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "trunkToken": []
+          }
+        ],
         "parameters": [
           {
             "schema": {
@@ -10022,7 +10078,15 @@
         "operationId": "mergeQueues.graph",
         "tags": ["mergeQueues"],
         "summary": "Get a merge queue's dependency graph",
-        "description": "Returns the queue's dependency graph: which pull requests the engine considers related, and why.\n\n**This does not tell you what runs next.** The engine schedules on a priority that cascades backwards through the graph and on a pending-failure gate, and neither is in this payload — `priorityValue` here is each pull request's own value, not the cascaded one. For dispatch order use `GET /v2/merge-queues/{id}/order`.\n\nEdges are transitively reduced, so an indirect dependency appears through the node between its endpoints rather than as its own edge. They mean overlapping impacted targets, not a stacked-branch relationship.\n\nOnly pull requests the engine has admitted to its graph appear: anything past the graph's soft cap, or not yet ready, is absent. `includeImpactedTargets` adds the target lists that explain each node and edge; it is off by default because populating it costs a lookup per distinct commit.",
+        "description": "Any valid API key can call this; it needs no extra permission.\n\nReturns the queue's dependency graph: which pull requests the engine considers related, and why.\n\n**This does not tell you what runs next.** The engine schedules on a priority that cascades backwards through the graph and on a pending-failure gate, and neither is in this payload — `priorityValue` here is each pull request's own value, not the cascaded one. For dispatch order use `GET /v2/merge-queues/{id}/order`.\n\nEdges are transitively reduced, so an indirect dependency appears through the node between its endpoints rather than as its own edge. They mean overlapping impacted targets, not a stacked-branch relationship.\n\nOnly pull requests the engine has admitted to its graph appear: anything past the graph's soft cap, or not yet ready, is absent. `includeImpactedTargets` adds the target lists that explain each node and edge; it is off by default because populating it costs a lookup per distinct commit.",
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "trunkToken": []
+          }
+        ],
         "parameters": [
           {
             "schema": {
@@ -10223,7 +10287,15 @@
         "operationId": "mergeQueues.listTestingResults",
         "tags": ["mergeQueues"],
         "summary": "List a merge queue's completed testing",
-        "description": "Lists the stretches of testing the queue finished between `since` and `until`, newest first. One entry per pull request per attempt: a pull request appears several times if its testing restarted, and a batched run appears once per pull request it tested. Testing still in progress is not included. Pass an entry's `verificationRunId` to `GET /v2/merge-queue-verification-runs/{id}` for the run's checks and tested pull requests; on a Grok Origin queue that read answers `404` until its checks are mapped.\n\nThe range may span at most 45 days, which is also how long results are kept. When `until` is omitted it is fixed at the time of the first page, so later pages are not shifted by testing that finishes while you page.",
+        "description": "Any valid API key can call this; it needs no extra permission.\n\nLists the stretches of testing the queue finished between `since` and `until`, newest first. One entry per pull request per attempt: a pull request appears several times if its testing restarted, and a batched run appears once per pull request it tested. Testing still in progress is not included. Pass an entry's `verificationRunId` to `GET /v2/merge-queue-verification-runs/{id}` for the run's checks and tested pull requests; on a Grok Origin queue that read answers `404` until its checks are mapped.\n\nThe range may span at most 45 days, which is also how long results are kept. When `until` is omitted it is fixed at the time of the first page, so later pages are not shifted by testing that finishes while you page.",
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "trunkToken": []
+          }
+        ],
         "parameters": [
           {
             "schema": {
@@ -10482,7 +10554,34 @@
         "operationId": "mergeQueues.submitPullRequest",
         "tags": ["mergeQueues"],
         "summary": "Submit a pull request to a merge queue",
-        "description": "Requires the **Merge and cancel PRs** permission, plus **Set priority on PRs** to send `priorityValue` or `priorityName`, **Skip batching** to send `allowBatching: false`, and **Merge PRs with direct to queue** to send `direct: true`. Choosing a `mergeMethod` needs no extra permission. Lower `priorityValue` numbers go first, from 0 to 255. The named priorities are `urgent` (0), `high` (10), `medium` (100, the default), and `low` (200). An `urgent` entry, or `priorityValue: 0`, restarts lower-priority entries that are already testing when it enters the queue (once it is ready), along with the entries tested on top of them.\n\nEnqueues a pull request. A pull request already enqueued in this queue is refused with `PR_ALREADY_ENQUEUED` rather than having its priority rewritten — change a live entry through `POST /v2/pull-requests/{id}/reprioritize` or `PATCH /v2/pull-requests/{id}/queue-entry`. `readiness.hasImpactedTargets` may be absent on the 201 if the post-write lookup failed; the enqueue still landed, so read the pull request again rather than retrying.\n\n`Idempotency-Key` is not honored. If a request times out, resolve the pull request by repository and number and inspect its queue entry before retrying.",
+        "description": "Requires the **Merge and cancel PRs** permission, plus **Set priority on PRs** to send `priorityValue` or `priorityName`, **Skip batching** to send `allowBatching: false`, and **Merge PRs with direct to queue** to send `direct: true`.\n\nChoosing a `mergeMethod` needs no extra permission. Lower `priorityValue` numbers go first, from 0 to 255. The named priorities are `urgent` (0), `high` (10), `medium` (100, the default), and `low` (200). An `urgent` entry, or `priorityValue: 0`, restarts lower-priority entries that are already testing when it enters the queue (once it is ready), along with the entries tested on top of them.\n\nEnqueues a pull request. A pull request already enqueued in this queue is refused with `PR_ALREADY_ENQUEUED` rather than having its priority rewritten — change a live entry through `POST /v2/pull-requests/{id}/reprioritize` or `PATCH /v2/pull-requests/{id}/queue-entry`. `readiness.hasImpactedTargets` may be absent on the 201 if the post-write lookup failed; the enqueue still landed, so read the pull request again rather than retrying.\n\n`Idempotency-Key` is not honored. If a request times out, resolve the pull request by repository and number and inspect its queue entry before retrying.",
+        "security": [
+          {
+            "apiKey": ["Merge and cancel PRs"]
+          },
+          {
+            "trunkToken": ["Merge and cancel PRs"]
+          }
+        ],
+        "x-trunk-permissions": {
+          "when": [
+            {
+              "fields": ["priorityValue", "priorityName"],
+              "present": true,
+              "permission": "Set priority on PRs"
+            },
+            {
+              "fields": ["allowBatching"],
+              "equals": false,
+              "permission": "Skip batching"
+            },
+            {
+              "fields": ["direct"],
+              "equals": true,
+              "permission": "Merge PRs with direct to queue"
+            }
+          ]
+        },
         "parameters": [
           {
             "schema": {
@@ -10721,7 +10820,15 @@
         "operationId": "mergeQueues.listPullRequests",
         "tags": ["mergeQueues"],
         "summary": "List a merge queue's pull requests",
-        "description": "Lists the pull requests in a queue, **most recently enqueued first**.\n\n**This is not queue order** — do not infer position from this list's index. For the order the engine will consider, use `GET /v2/merge-queues/{id}/order`. `state` accepts a comma-separated list of queue-entry states. `readiness.hasImpactedTargets` is omitted on this list read, because resolving it costs a storage lookup per entry; read a single pull request to get it. `sort` and `direction` are not configurable yet: each accepts only the value this list already uses (`createdAt`, `desc`) and rejects anything else with `400`. Neither is ignored, so a client cannot silently receive an ordering it did not ask for.\n\n`concludedAfter` and `concludedBefore` keep pull requests that reached `merged`, `failed` or `cancelled` inside that window, both bounds inclusive — v1's `since`/`until`. That is a fact about the entry's history, not its current state: an entry that failed in the window and was later resubmitted still matches, so pair them with `state` to filter on where it is now.",
+        "description": "Any valid API key can call this; it needs no extra permission.\n\nLists the pull requests in a queue, **most recently enqueued first**.\n\n**This is not queue order** — do not infer position from this list's index. For the order the engine will consider, use `GET /v2/merge-queues/{id}/order`. `state` accepts a comma-separated list of queue-entry states. `readiness.hasImpactedTargets` is omitted on this list read, because resolving it costs a storage lookup per entry; read a single pull request to get it. `sort` and `direction` are not configurable yet: each accepts only the value this list already uses (`createdAt`, `desc`) and rejects anything else with `400`. Neither is ignored, so a client cannot silently receive an ordering it did not ask for.\n\n`concludedAfter` and `concludedBefore` keep pull requests that reached `merged`, `failed` or `cancelled` inside that window, both bounds inclusive — v1's `since`/`until`. That is a fact about the entry's history, not its current state: an entry that failed in the window and was later resubmitted still matches, so pair them with `state` to filter on where it is now.",
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "trunkToken": []
+          }
+        ],
         "parameters": [
           {
             "schema": {
@@ -10983,7 +11090,15 @@
         "operationId": "mergeQueues.switchModes",
         "tags": ["mergeQueues"],
         "summary": "Switch a merge queue's mode",
-        "description": "Requires the **Update Merge Queue settings** permission. Starts a conversion between `queue` and `graph` mode. Switching to the mode the queue is already in is an idempotent no-op. A queue already mid-conversion is refused with `MODE_CHANGE_IN_PROGRESS`. The response carries the state the merge engine reported after the write, so a started conversion reports `switchingModes`.",
+        "description": "Requires the **Update Merge Queue settings** permission.\n\nStarts a conversion between `queue` and `graph` mode. Switching to the mode the queue is already in is an idempotent no-op. A queue already mid-conversion is refused with `MODE_CHANGE_IN_PROGRESS`. The response carries the state the merge engine reported after the write, so a started conversion reports `switchingModes`.",
+        "security": [
+          {
+            "apiKey": ["Update Merge Queue settings"]
+          },
+          {
+            "trunkToken": ["Update Merge Queue settings"]
+          }
+        ],
         "parameters": [
           {
             "schema": {
@@ -11203,7 +11318,15 @@
         "operationId": "mergeQueues.pause",
         "tags": ["mergeQueues"],
         "summary": "Pause a merge queue",
-        "description": "Requires the **Update Merge Queue settings** permission. **Disruptive — affects every entry in the queue.** Stops the queue testing or merging anything further; entries already in it stay enqueued and resume when the queue is resumed. `Idempotency-Key` is not honored; if the outcome is unknown, read the queue's state before retrying. The request body is ignored.",
+        "description": "Requires the **Update Merge Queue settings** permission.\n\n**Disruptive — affects every entry in the queue.** Stops the queue testing or merging anything further; entries already in it stay enqueued and resume when the queue is resumed. `Idempotency-Key` is not honored; if the outcome is unknown, read the queue's state before retrying. The request body is ignored.",
+        "security": [
+          {
+            "apiKey": ["Update Merge Queue settings"]
+          },
+          {
+            "trunkToken": ["Update Merge Queue settings"]
+          }
+        ],
         "parameters": [
           {
             "schema": {
@@ -11392,7 +11515,15 @@
         "operationId": "mergeQueues.resume",
         "tags": ["mergeQueues"],
         "summary": "Resume a merge queue",
-        "description": "Requires the **Update Merge Queue settings** permission. Returns a paused or draining queue to `running`. `Idempotency-Key` is not honored; if the outcome is unknown, read the queue's state before retrying. The request body is ignored.",
+        "description": "Requires the **Update Merge Queue settings** permission.\n\nReturns a paused or draining queue to `running`. `Idempotency-Key` is not honored; if the outcome is unknown, read the queue's state before retrying. The request body is ignored.",
+        "security": [
+          {
+            "apiKey": ["Update Merge Queue settings"]
+          },
+          {
+            "trunkToken": ["Update Merge Queue settings"]
+          }
+        ],
         "parameters": [
           {
             "schema": {
@@ -11581,7 +11712,15 @@
         "operationId": "mergeQueues.drain",
         "tags": ["mergeQueues"],
         "summary": "Drain a merge queue",
-        "description": "Requires the **Update Merge Queue settings** permission. **Disruptive — affects every entry in the queue.** Finishes the entries already in the queue but accepts no new submissions. `Idempotency-Key` is not honored; if the outcome is unknown, read the queue's state before retrying. The request body is ignored.",
+        "description": "Requires the **Update Merge Queue settings** permission.\n\n**Disruptive — affects every entry in the queue.** Finishes the entries already in the queue but accepts no new submissions. `Idempotency-Key` is not honored; if the outcome is unknown, read the queue's state before retrying. The request body is ignored.",
+        "security": [
+          {
+            "apiKey": ["Update Merge Queue settings"]
+          },
+          {
+            "trunkToken": ["Update Merge Queue settings"]
+          }
+        ],
         "parameters": [
           {
             "schema": {
@@ -11770,7 +11909,15 @@
         "operationId": "mergeQueues.updateConfig",
         "tags": ["mergeQueues"],
         "summary": "Update a merge queue's configuration",
-        "description": "Requires the **Update Merge Queue settings** permission. Applies a JSON Merge Patch to the queue's configuration: an absent key leaves that setting unchanged, and an unknown key is rejected rather than silently dropped. Send `requiredStatuses: []`, `batchingRules: []` or `autoRerunRules: []` to clear those lists.\n\n**`requiredStatuses` is a merge-protection control, not a tuning knob**: it decides what must pass before an entry may merge (clearing it falls back to `.trunk/trunk.yaml` and the branch's protection rules). Treat access to this endpoint as security-relevant. Refused with `MODE_CHANGE_IN_PROGRESS` while the queue is converting between modes, and with `ALLOWED_BOT_SUBMITTERS_FROZEN` for a body carrying the removed `allowedBotSubmitters`: bots are approved on the Bots page of the organization's settings.",
+        "description": "Requires the **Update Merge Queue settings** permission.\n\nApplies a JSON Merge Patch to the queue's configuration: an absent key leaves that setting unchanged, and an unknown key is rejected rather than silently dropped. Send `requiredStatuses: []`, `batchingRules: []` or `autoRerunRules: []` to clear those lists.\n\n**`requiredStatuses` is a merge-protection control, not a tuning knob**: it decides what must pass before an entry may merge (clearing it falls back to `.trunk/trunk.yaml` and the branch's protection rules). Treat access to this endpoint as security-relevant. Refused with `MODE_CHANGE_IN_PROGRESS` while the queue is converting between modes, and with `ALLOWED_BOT_SUBMITTERS_FROZEN` for a body carrying the removed `allowedBotSubmitters`: bots are approved on the Bots page of the organization's settings.",
+        "security": [
+          {
+            "apiKey": ["Update Merge Queue settings"]
+          },
+          {
+            "trunkToken": ["Update Merge Queue settings"]
+          }
+        ],
         "parameters": [
           {
             "schema": {
@@ -12011,7 +12158,15 @@
         "operationId": "impactedTargets.upload",
         "tags": ["impactedTargets"],
         "summary": "Upload a pull request's impacted targets",
-        "description": "Requires the **Merge and cancel PRs** permission, or a GitHub Actions login for the run's own repository. Records which build targets a pull request's head sha impacts, for queues that gate on impacted targets. Address the pull request by exactly one of `number` or `branch`, and declare impact with exactly one of `impactedTargets` or `impactsAllTargets: true`. An empty `impactedTargets` array is a valid upload meaning the sha impacts nothing — it satisfies the queue's has-impacted-targets gate, because that gate asks whether CI reported, not whether it reported a non-zero result. Supported for GitHub, GitLab and Grok Origin repositories; anything else returns `IMPACTED_TARGETS_UNSUPPORTED`. Answers 202: the targets are stored, but readiness is re-evaluated asynchronously, so a 202 does not mean readiness has changed yet.\n\nThe body may be up to 20 MB, with up to 500,000 targets.\n\nA token from a GitHub Actions run may upload only for its own repository. One from a fork pull request's run is bound to that pull request and its head sha: address the pull request by `number`, and send that sha, or the upload is refused with `INSUFFICIENT_PERMISSIONS`. It is also refused unless the repository has a merge queue whose GitHub settings allow impacted targets from fork pull requests.",
+        "description": "Requires the **Merge and cancel PRs** permission.\n\nA GitHub Actions login for the run's own repository needs no permission. Records which build targets a pull request's head sha impacts, for queues that gate on impacted targets. Address the pull request by exactly one of `number` or `branch`, and declare impact with exactly one of `impactedTargets` or `impactsAllTargets: true`. An empty `impactedTargets` array is a valid upload meaning the sha impacts nothing — it satisfies the queue's has-impacted-targets gate, because that gate asks whether CI reported, not whether it reported a non-zero result. Supported for GitHub, GitLab and Grok Origin repositories; anything else returns `IMPACTED_TARGETS_UNSUPPORTED`. Answers 202: the targets are stored, but readiness is re-evaluated asynchronously, so a 202 does not mean readiness has changed yet.\n\nThe body may be up to 20 MB, with up to 500,000 targets.\n\nA token from a GitHub Actions run may upload only for its own repository. One from a fork pull request's run is bound to that pull request and its head sha: address the pull request by `number`, and send that sha, or the upload is refused with `INSUFFICIENT_PERMISSIONS`. It is also refused unless the repository has a merge queue whose GitHub settings allow impacted targets from fork pull requests.",
+        "security": [
+          {
+            "apiKey": ["Merge and cancel PRs"]
+          },
+          {
+            "trunkToken": ["Merge and cancel PRs"]
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -12220,7 +12375,15 @@
         "operationId": "mergeQueueVerificationRuns.get",
         "tags": ["mergeQueueVerificationRuns"],
         "summary": "Get a verification run",
-        "description": "Returns one merge-queue verification run, including its normalized CI checks, the pull requests it tested, and the impacted targets uploaded for its commits.",
+        "description": "Any valid API key can call this; it needs no extra permission.\n\nReturns one merge-queue verification run, including its normalized CI checks, the pull requests it tested, and the impacted targets uploaded for its commits.",
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "trunkToken": []
+          }
+        ],
         "parameters": [
           {
             "schema": {
@@ -12346,7 +12509,15 @@
         "operationId": "pullRequests.impactedTargets",
         "tags": ["pullRequests"],
         "summary": "Get a pull request's impacted targets",
-        "description": "Returns the impacted targets most recently uploaded for this pull request's head commit, with `PUT /impacted-targets`. The head commit is the one Trunk has indexed for the pull request; a squash merge does not move it, so this answers for a merged pull request too. Uploads are stored per commit, so a push after the upload makes this a `404 IMPACTED_TARGETS_NOT_FOUND` until CI uploads for the new commit. For a stacked pull request this is its own commit's upload alone, not the stack's. This reflects uploads only: a queue that treats an older pull request as impacting everything through its backfill cutoff has no upload for it, and this read answers 404.\n\nA GitHub Actions login can call this for a pull request in its own repository. It cannot look a pull request up by number, so it needs the pull request's `id` from another source. A fork pull request's login can read only its own pull request, and only if the repository has a merge queue whose GitHub settings allow impacted targets from fork pull requests. If one of these two conditions is false, Trunk refuses the read with `403 INSUFFICIENT_PERMISSIONS`.",
+        "description": "Any valid API key can call this; it needs no extra permission.\n\nReturns the impacted targets most recently uploaded for this pull request's head commit, with `PUT /impacted-targets`. The head commit is the one Trunk has indexed for the pull request; a squash merge does not move it, so this answers for a merged pull request too. Uploads are stored per commit, so a push after the upload makes this a `404 IMPACTED_TARGETS_NOT_FOUND` until CI uploads for the new commit. For a stacked pull request this is its own commit's upload alone, not the stack's. This reflects uploads only: a queue that treats an older pull request as impacting everything through its backfill cutoff has no upload for it, and this read answers 404.\n\nA GitHub Actions login can call this for a pull request in its own repository. It cannot look a pull request up by number, so it needs the pull request's `id` from another source. A fork pull request's login can read only its own pull request, and only if the repository has a merge queue whose GitHub settings allow impacted targets from fork pull requests. If one of these two conditions is false, Trunk refuses the read with `403 INSUFFICIENT_PERMISSIONS`.",
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "trunkToken": []
+          }
+        ],
         "parameters": [
           {
             "schema": {
@@ -12524,7 +12695,15 @@
         "operationId": "mergeQueues.listVerificationRuns",
         "tags": ["mergeQueues"],
         "summary": "List a merge queue's verification runs",
-        "description": "Lists the queue's verification runs, newest first. `sort` and `direction` are not configurable yet: sending either with a non-default value is rejected with `400` rather than ignored, so a client cannot silently receive an ordering it did not ask for.",
+        "description": "Any valid API key can call this; it needs no extra permission.\n\nLists the queue's verification runs, newest first. `sort` and `direction` are not configurable yet: sending either with a non-default value is rejected with `400` rather than ignored, so a client cannot silently receive an ordering it did not ask for.",
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "trunkToken": []
+          }
+        ],
         "parameters": [
           {
             "schema": {
@@ -12778,7 +12957,15 @@
         "operationId": "pullRequests.listVerificationRuns",
         "tags": ["pullRequests"],
         "summary": "List a pull request's verification runs",
-        "description": "Lists every verification run that tested this pull request, newest first — including a run it shared with others, which is reported here for each pull request in the batch. `sort` and `direction` are not configurable yet: each accepts only the value this list already uses (`createdAt`, `desc`) and rejects anything else with `400`. `createdAfter` and `bisectedFromVerificationRunId` are not served on this endpoint at all and are rejected with `400` whatever the value; the queue's own verification-run list serves both.",
+        "description": "Any valid API key can call this; it needs no extra permission.\n\nLists every verification run that tested this pull request, newest first — including a run it shared with others, which is reported here for each pull request in the batch. `sort` and `direction` are not configurable yet: each accepts only the value this list already uses (`createdAt`, `desc`) and rejects anything else with `400`. `createdAfter` and `bisectedFromVerificationRunId` are not served on this endpoint at all and are rejected with `400` whatever the value; the queue's own verification-run list serves both.",
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "trunkToken": []
+          }
+        ],
         "parameters": [
           {
             "schema": {
@@ -13009,7 +13196,15 @@
         "operationId": "pullRequests.queueEntryHistory",
         "tags": ["pullRequests"],
         "summary": "List a pull request's queue-entry state history",
-        "description": "Returns the state transitions of this pull request's queue entry. Defaults to **oldest first** — the one list in this API that does, because it is an append-only log a reader replays forward — so finding the CURRENT transition means paging to the end, and `hasMore: false` is how you know you are there. Send `direction=newest` for v1's `includeTimeline` order, where the current transition is the first row of the first page. A pull request that was never enqueued is a 200 with an empty page, not a 404.",
+        "description": "Any valid API key can call this; it needs no extra permission.\n\nReturns the state transitions of this pull request's queue entry. Defaults to **oldest first** — the one list in this API that does, because it is an append-only log a reader replays forward — so finding the CURRENT transition means paging to the end, and `hasMore: false` is how you know you are there. Send `direction=newest` for v1's `includeTimeline` order, where the current transition is the first row of the first page. A pull request that was never enqueued is a 200 with an empty page, not a 404.",
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "trunkToken": []
+          }
+        ],
         "parameters": [
           {
             "schema": {
@@ -13216,7 +13411,15 @@
         "operationId": "pullRequests.queueEntryEstimate",
         "tags": ["pullRequests"],
         "summary": "Estimate when a queued pull request will merge",
-        "description": "Returns a live estimate for this pull request's queue entry: when it is expected to merge, when it starts and finishes testing, and how many pull requests it is waiting behind. An entry in `pendingFailure` instead reports when that failure is expected to resolve (`kind: pendingFailureResolution`) and which pull requests it is waiting on.\n\nThe estimate is computed on each request by simulating the queue forward, so it changes as the queue moves. Read it when the answer is needed rather than in a tight loop: each call runs a fresh simulation, and like the other pull-request reads it is rate-limited per caller. When no estimate can be given — a queue with too little test history, a pull request that is not ready yet, a paused queue — the response says why (`status: unavailable`, `reason`).\n\nA queue with estimates turned off answers 404 `ESTIMATE_NOT_ENABLED`.",
+        "description": "Any valid API key can call this; it needs no extra permission.\n\nReturns a live estimate for this pull request's queue entry: when it is expected to merge, when it starts and finishes testing, and how many pull requests it is waiting behind. An entry in `pendingFailure` instead reports when that failure is expected to resolve (`kind: pendingFailureResolution`) and which pull requests it is waiting on.\n\nThe estimate is computed on each request by simulating the queue forward, so it changes as the queue moves. Read it when the answer is needed rather than in a tight loop: each call runs a fresh simulation, and like the other pull-request reads it is rate-limited per caller. When no estimate can be given — a queue with too little test history, a pull request that is not ready yet, a paused queue — the response says why (`status: unavailable`, `reason`).\n\nA queue with estimates turned off answers 404 `ESTIMATE_NOT_ENABLED`.",
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "trunkToken": []
+          }
+        ],
         "parameters": [
           {
             "schema": {
@@ -13436,7 +13639,15 @@
         "operationId": "pullRequests.queueEntryHistoryBatch",
         "tags": ["pullRequests"],
         "summary": "List queue-entry state history for several pull requests",
-        "description": "Returns up to 50 pull requests' complete queue-entry timelines in one response — the batch form of `GET /v2/pull-requests/{id}/queue-entry-history`, and the equivalent of v1's `getSubmittedPullRequests` with `includeTimeline`.\n\n`limit` counts **pull requests**, not transitions, and every group carries that pull request's whole timeline (oldest-first by default; send `direction=newest` for v1's `includeTimeline` order), so one call answers for the whole set and each group is complete on arrival. A page's byte size therefore follows the data rather than a fixed row count: for a pull request with an exceptionally long timeline, page within it using the single-pull-request endpoint instead.\n\nAn id naming a pull request in another organization, or one that was never enqueued, comes back as an **empty group** rather than an error — this route never 404s, so diff the ids you asked for against the groups you got.",
+        "description": "Any valid API key can call this; it needs no extra permission.\n\nReturns up to 50 pull requests' complete queue-entry timelines in one response — the batch form of `GET /v2/pull-requests/{id}/queue-entry-history`, and the equivalent of v1's `getSubmittedPullRequests` with `includeTimeline`.\n\n`limit` counts **pull requests**, not transitions, and every group carries that pull request's whole timeline (oldest-first by default; send `direction=newest` for v1's `includeTimeline` order), so one call answers for the whole set and each group is complete on arrival. A page's byte size therefore follows the data rather than a fixed row count: for a pull request with an exceptionally long timeline, page within it using the single-pull-request endpoint instead.\n\nAn id naming a pull request in another organization, or one that was never enqueued, comes back as an **empty group** rather than an error — this route never 404s, so diff the ids you asked for against the groups you got.",
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "trunkToken": []
+          }
+        ],
         "parameters": [
           {
             "schema": {
@@ -13642,7 +13853,15 @@
         "operationId": "pullRequests.reprioritize",
         "tags": ["pullRequests"],
         "summary": "Reprioritize a queued pull request",
-        "description": "Requires the **Set priority on PRs** permission. Lower `priorityValue` numbers go first, from 0 to 255. The named priorities are `urgent` (0), `high` (10), `medium` (100, the default), and `low` (200). Raising an entry that is already queued doesn't restart anything: the new priority applies the next time the entry is placed in the queue. An entry still `notReady` set to `urgent` restarts lower-priority entries already testing when it enters the queue.\n\nChanges a live queue entry's priority. Exactly one of `priorityValue` or `priorityName` is required. `priorityValue: 0` is the write path for skipping the line. The entry keeps its merge method. The pull request must have a non-terminal queue entry, or the call returns `PR_NOT_IN_ACTIVE_STATE`.\n\n`Idempotency-Key` is not honored. If a request times out, read the pull request's queue entry before retrying.",
+        "description": "Requires the **Set priority on PRs** permission.\n\nLower `priorityValue` numbers go first, from 0 to 255. The named priorities are `urgent` (0), `high` (10), `medium` (100, the default), and `low` (200). Raising an entry that is already queued doesn't restart anything: the new priority applies the next time the entry is placed in the queue. An entry still `notReady` set to `urgent` restarts lower-priority entries already testing when it enters the queue.\n\nChanges a live queue entry's priority. Exactly one of `priorityValue` or `priorityName` is required. `priorityValue: 0` is the write path for skipping the line. The entry keeps its merge method. The pull request must have a non-terminal queue entry, or the call returns `PR_NOT_IN_ACTIVE_STATE`.\n\n`Idempotency-Key` is not honored. If a request times out, read the pull request's queue entry before retrying.",
+        "security": [
+          {
+            "apiKey": ["Set priority on PRs"]
+          },
+          {
+            "trunkToken": ["Set priority on PRs"]
+          }
+        ],
         "parameters": [
           {
             "schema": {
@@ -13893,7 +14112,39 @@
         "operationId": "pullRequests.updateQueueEntry",
         "tags": ["pullRequests"],
         "summary": "Update a queued pull request's entry",
-        "description": "Requires **Set priority on PRs** to send `priorityValue` or `priorityName`, **Skip batching** to send `allowBatching`, **Merge PRs with direct to queue** to send `direct`, and **Merge and cancel PRs** to send `mergeMethod`. Lower `priorityValue` numbers go first, from 0 to 255. The named priorities are `urgent` (0), `high` (10), `medium` (100, the default), and `low` (200). Raising an entry that is already queued doesn't restart anything: the new priority applies the next time the entry is placed in the queue. An entry still `notReady` set to `urgent` restarts lower-priority entries already testing when it enters the queue.\n\nPatches a live queue entry; an omitted field leaves that attribute unchanged. `priorityValue` and `priorityName` are mutually exclusive. `skipsTheLine` is not settable — it is derived from `priorityValue === 0`, so send that instead. `direct` sends the entry directly to the queue past unmet readiness (it needs the **Merge PRs with direct to queue** permission, and a signed-in user also needs repository-admin permission). `allowBatching: false` gives the entry a test run of its own. `mergeMethod` chooses how this pull request is merged, and `null` returns it to the queue's merge method.",
+        "description": "Requires **Set priority on PRs** to send `priorityValue` or `priorityName`, **Skip batching** to send `allowBatching`, **Merge PRs with direct to queue** to send `direct`, and **Merge and cancel PRs** to send `mergeMethod`.\n\nLower `priorityValue` numbers go first, from 0 to 255. The named priorities are `urgent` (0), `high` (10), `medium` (100, the default), and `low` (200). Raising an entry that is already queued doesn't restart anything: the new priority applies the next time the entry is placed in the queue. An entry still `notReady` set to `urgent` restarts lower-priority entries already testing when it enters the queue.\n\nPatches a live queue entry; an omitted field leaves that attribute unchanged. `priorityValue` and `priorityName` are mutually exclusive. `skipsTheLine` is not settable — it is derived from `priorityValue === 0`, so send that instead. `direct` sends the entry directly to the queue past unmet readiness (a signed-in user also needs repository-admin permission). `allowBatching: false` gives the entry a test run of its own. `mergeMethod` chooses how this pull request is merged, and `null` returns it to the queue's merge method.",
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "trunkToken": []
+          }
+        ],
+        "x-trunk-permissions": {
+          "when": [
+            {
+              "fields": ["priorityValue", "priorityName"],
+              "present": true,
+              "permission": "Set priority on PRs"
+            },
+            {
+              "fields": ["allowBatching"],
+              "present": true,
+              "permission": "Skip batching"
+            },
+            {
+              "fields": ["direct"],
+              "present": true,
+              "permission": "Merge PRs with direct to queue"
+            },
+            {
+              "fields": ["mergeMethod"],
+              "present": true,
+              "permission": "Merge and cancel PRs"
+            }
+          ]
+        },
         "parameters": [
           {
             "schema": {
@@ -14144,7 +14395,15 @@
         "operationId": "pullRequests.dequeue",
         "tags": ["pullRequests"],
         "summary": "Dequeue a pull request",
-        "description": "Requires the **Merge and cancel PRs** permission. **Disruptive.** Removes a pull request from its merge queue, abandoning any in-flight verification. The entry must be non-terminal, or the call returns `PR_NOT_IN_ACTIVE_STATE`. The response shows the entry once it has concluded: `cancelled`, or `merged` or `failed` if it ended that way first. If the queue has not applied the cancel within about 12 seconds of the request, the response still shows the live entry; read it back later. `Idempotency-Key` is not honored; if a request times out, read the pull request's queue entry before retrying. The request body is ignored.",
+        "description": "Requires the **Merge and cancel PRs** permission.\n\n**Disruptive.** Removes a pull request from its merge queue, abandoning any in-flight verification. The entry must be non-terminal, or the call returns `PR_NOT_IN_ACTIVE_STATE`. The response shows the entry once it has concluded: `cancelled`, or `merged` or `failed` if it ended that way first. If the queue has not applied the cancel within about 12 seconds of the request, the response still shows the live entry; read it back later. `Idempotency-Key` is not honored; if a request times out, read the pull request's queue entry before retrying. The request body is ignored.",
+        "security": [
+          {
+            "apiKey": ["Merge and cancel PRs"]
+          },
+          {
+            "trunkToken": ["Merge and cancel PRs"]
+          }
+        ],
         "parameters": [
           {
             "schema": {
@@ -14355,7 +14614,15 @@
         "operationId": "pullRequests.restartTests",
         "tags": ["pullRequests"],
         "summary": "Restart a queued pull request's tests",
-        "description": "Requires the **Merge and cancel PRs** permission. **Disruptive.** Abandons the entry's in-flight verification and starts a new one, discarding CI progress. Only possible while the entry is testing or in pending-failure; other live states are refused with `PR_TESTS_NOT_RESTARTABLE`.\n\nThis endpoint does not diagnose anything — to find out *why* an entry keeps being re-tested, read `GET /v2/pull-requests/{id}/queue-entry-history` and inspect each transition's `reason`. `Idempotency-Key` is not yet honored, so a retry after a timeout starts a second restart; read the entry back instead of retrying. The request body is ignored.",
+        "description": "Requires the **Merge and cancel PRs** permission.\n\n**Disruptive.** Abandons the entry's in-flight verification and starts a new one, discarding CI progress. Only possible while the entry is testing or in pending-failure; other live states are refused with `PR_TESTS_NOT_RESTARTABLE`.\n\nThis endpoint does not diagnose anything — to find out *why* an entry keeps being re-tested, read `GET /v2/pull-requests/{id}/queue-entry-history` and inspect each transition's `reason`. `Idempotency-Key` is not yet honored, so a retry after a timeout starts a second restart; read the entry back instead of retrying. The request body is ignored.",
+        "security": [
+          {
+            "apiKey": ["Merge and cancel PRs"]
+          },
+          {
+            "trunkToken": ["Merge and cancel PRs"]
+          }
+        ],
         "parameters": [
           {
             "schema": {
@@ -14587,7 +14854,15 @@
         "operationId": "pullRequests.rerunFailedChecks",
         "tags": ["pullRequests"],
         "summary": "Re-run a pull request's failed checks",
-        "description": "Requires the **Merge and cancel PRs** permission. Re-runs the failed jobs behind the failed required checks (GitHub Actions workflows, and Buildkite builds of an organization whose Buildkite API key Trunk holds), and keeps the pull request's place in the queue: it stays in `pendingFailure` until the re-run starts or `rerun.until` passes, whichever is first. If the re-run has not started by then, the pull request fails as it would have without the request. Only possible while the entry is in `pendingFailure` on a queue that keeps failed test runs; every refusal is a `422` with its own code.\n\n`mode` is required. **Disruptive** with `mode: now`: it stops the jobs still running in the failed checks' GitHub Actions workflows; it never stops a Buildkite build. `mode: wait` lets them finish first. `now` on a request that is waiting switches it to `now` (`rerun.switchedToNow`), unless Trunk has already sent any part of the re-run or found one under way, which answers `rerun.alreadyHeld`. `Idempotency-Key` is not honored, but a repeat with the same `mode` is safe: it answers `rerun.alreadyHeld` and changes nothing.",
+        "description": "Requires the **Merge and cancel PRs** permission.\n\nRe-runs the failed jobs behind the failed required checks (GitHub Actions workflows, and Buildkite builds of an organization whose Buildkite API key Trunk holds), and keeps the pull request's place in the queue: it stays in `pendingFailure` until the re-run starts or `rerun.until` passes, whichever is first. If the re-run has not started by then, the pull request fails as it would have without the request. Only possible while the entry is in `pendingFailure` on a queue that keeps failed test runs; every refusal is a `422` with its own code.\n\n`mode` is required. **Disruptive** with `mode: now`: it stops the jobs still running in the failed checks' GitHub Actions workflows; it never stops a Buildkite build. `mode: wait` lets them finish first. `now` on a request that is waiting switches it to `now` (`rerun.switchedToNow`), unless Trunk has already sent any part of the re-run or found one under way, which answers `rerun.alreadyHeld`. `Idempotency-Key` is not honored, but a repeat with the same `mode` is safe: it answers `rerun.alreadyHeld` and changes nothing.",
+        "security": [
+          {
+            "apiKey": ["Merge and cancel PRs"]
+          },
+          {
+            "trunkToken": ["Merge and cancel PRs"]
+          }
+        ],
         "parameters": [
           {
             "schema": {
