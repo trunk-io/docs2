@@ -1,0 +1,22 @@
+---
+title: "Merge Queue: Admin actions, longer merge retries and stricter /trunk commands"
+description: "Empty or restart a whole queue from the new Admin settings, ride out GitHub outages with 20 minutes of merge retries, and mention /trunk commands without running them."
+date: 2026-12-29
+category: Merge Queue
+type: new-feature
+---
+
+**Organization admins can now empty or restart a whole queue from its settings.**
+
+### New features
+
+- **Admin settings.** Open your queue's **Settings** → **Admin**. **Empty Queue** cancels every PR that isn't merging. **Restart Queue** tests every testing PR again, in the same order. Each action shows how many PRs it changes before you confirm, and Slack gets one summary message per run. See [Admin](/merge-queue/administration/advanced-settings#admin).
+- **Delete Queue** moved under **Danger Zone** in the same section. Type the branch name to confirm.
+
+### Updates
+
+- **Longer merge retries.** When GitHub returns a server error or "Merge already in progress", Trunk now retries the merge 10 times over about 20 minutes, up from about 60 seconds. The PR's page shows which attempt Trunk is on. See [GitHub API failures](/merge-queue/reference/github-api-failures).
+- **`/trunk` commands must start a line.** Trunk ignores `/trunk merge` and `/trunk cancel` mid-sentence, in code blocks, in quotes and in HTML comments. You can now mention a command in a comment without running it. See [Submit and cancel PRs](/merge-queue/using-the-queue/reference).
+- **API: why a PR is held.** A `notReady` PR's `readiness` now lists `waitingAtGates`, the merge gates holding it out of the queue. For a conflict, it names the PR it conflicted with. See [Get a pull request](/api/pullrequests/get-a-pull-request).
+- **API: dequeue waits for the result.** [Dequeue a pull request](/api/pullrequests/dequeue-a-pull-request) now returns the entry once it has concluded, for up to about 12 seconds.
+- **API: permissions on every endpoint.** Each v2 Merge Queue endpoint now states the [API key permission](/api/authentication#permissions) it needs, or that any valid key can call it.

@@ -1,0 +1,19 @@
+---
+title: "Dynamic CI: Run Before Queue updates and agent reports in the API"
+description: "Trunk's Run Before Queue run skips Always Run jobs, reusable-workflow callers count as passed, checks can run only at the top of a stack, and the beta API lists agent reports."
+date: 2026-12-29
+category: Dynamic CI
+type: update
+---
+
+**Run Before Queue now runs only the jobs that need to run before the queue.**
+
+### New features
+
+- **Run a check only at the top of a stack.** Dynamic CI can skip a lint, format or typecheck job on PRs lower in a stack and run it on the top one. [Reach out on Slack](https://slack.trunk.io) to set it up. See [Lint, format and typecheck](/dynamic-ci/guides/job-archetypes#run-only-at-the-top-of-a-stack).
+- **List agent reports.** The beta API can [list the results agents posted for a pull request](/api/beta/dynamic-ci/ci/list-agent-reports-for-a-pull-request), newest first.
+
+### Updates
+
+- **Always Run jobs are skipped in Trunk's Run Before Queue run.** Trunk runs Run Before Queue jobs, the jobs they `needs:`, and force-run jobs. To run a job there, set it to Run Before Queue. See [How Trunk runs the jobs](/dynamic-ci/run-before-queue#how-trunk-runs-the-jobs).
+- **Reusable workflows count as passed.** On GitHub Actions, a job that calls a reusable workflow passes once that run finishes and every called job that ran passed. This applies to **On any commit**. See [Run Before Queue](/dynamic-ci/run-before-queue#use-on-any-commit-as-a-safety-check).

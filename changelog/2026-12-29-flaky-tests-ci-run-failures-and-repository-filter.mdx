@@ -1,0 +1,19 @@
+---
+title: "Flaky Tests: CI run failures, retried failures and a repository filter in the API"
+description: "List the tests that failed in a CI run with their output, see failures that passed on retry, and filter tests by repository."
+date: 2026-12-29
+category: Flaky Tests
+type: update
+---
+
+**You can now get a CI run's failed tests, with their messages and output, in one call.**
+
+### New features
+
+- **A CI run's failed tests.** The beta [List a CI run's failed tests](/api/beta/flaky-tests/tests/list-a-ci-runs-failed-tests) returns each test that failed in a GitHub Actions workflow run, with its message, stack trace, stdout and stderr, and a link to the CI job. Reruns are included for 45 days.
+
+### Updates
+
+- **Failures that passed on retry.** The beta [List pull requests](/api/beta/flaky-tests/tests/list-pull-requests) and [List merge queue verification runs](/api/beta/flaky-tests/tests/list-merge-queue-verification-runs) take `include=allFailures` to also list tests that failed, then passed on a retry, with a `recoveredFailureCount`.
+- **Status when it failed.** Add `include=statusAtRunTime` to see whether each failing test was `flaky`, `broken` or `healthy` when it failed. `failuresTotal` gives the full count past the 100-failure cap.
+- **Filter tests by repository.** [List and search tests](/api/tests/list-and-search-tests) takes `repositoryId`, for collections that hold tests from several repositories.
