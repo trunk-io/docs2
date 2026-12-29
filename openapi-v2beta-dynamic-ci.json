@@ -2229,6 +2229,14 @@
         "tags": ["dynamicCi"],
         "summary": "List the jobs Dynamic CI sees",
         "description": "The workflows that have run on a pull request in this repository in the last 14 days, with the jobs each defines. With `prNumber`, only the workflows that ran on that pull request. Use it to find the names and ids that `dynamicCi.setForceOverrides` and `dynamicCi.setPathsFilters` take.\n\n`jobKey` is `null` for a job whose key Trunk has not resolved — it can never be skipped, and is listed so that is visible rather than silently missing.",
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "trunkToken": []
+          }
+        ],
         "parameters": [
           {
             "schema": {
@@ -2463,6 +2471,14 @@
         "tags": ["dynamicCi"],
         "summary": "Show what a job runs",
         "description": "One job's steps as Trunk parsed them from the workflow file on the default branch, so an agent can compare them with the commands it ran before it posts a result with `ci.reportResults`. Take `jobId` from `dynamicCi.listPrJobs`; a job it no longer lists answers 404.",
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "trunkToken": []
+          }
+        ],
         "parameters": [
           {
             "schema": {
@@ -2659,6 +2675,14 @@
         "tags": ["dynamicCi"],
         "summary": "List a pull request's force overrides",
         "description": "The forces active on a pull request. A force makes Dynamic CI run the jobs it covers on the pull request's next plan, whatever the signals say; it does not apply in the merge queue. Each force names its workflow and job both by id and by name, as `dynamicCi.setForceOverrides` takes them. Cleared forces are kept for audit but not listed.",
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "trunkToken": []
+          }
+        ],
         "parameters": [
           {
             "schema": {
@@ -2891,6 +2915,14 @@
         "tags": ["dynamicCi"],
         "summary": "Force or clear jobs on a pull request",
         "description": "Requires the **Force CI jobs to run** permission.\n\nForces each target in `force` and removes the force from each target in `clear`. A target is the whole pull request, a workflow, or a job, named as `dynamicCi.setPathsFilters` names jobs: by GitHub Actions workflow path or Buildkite pipeline slugs and `jobKey`, or by id. A request names at most 1000 targets in all.\n\nIt changes only the targets it names; every other force on the pull request stays. Sending the same body again changes nothing. Clearing a job that a force on its workflow or the pull request still covers leaves it forced, and its `coveredBy` says so. Any error means nothing was written. Forces apply the next time `dynamicCi.generatePlan` runs for this pull request; this does not re-run anything itself.",
+        "security": [
+          {
+            "apiKey": ["Force CI jobs to run"]
+          },
+          {
+            "trunkToken": ["Force CI jobs to run"]
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -3074,6 +3106,14 @@
         "tags": ["ci"],
         "summary": "List agent reports for a pull request",
         "description": "Accepted agent results, newest first. Includes reports naming this pull request or matching its head commit. The first result per commit and job is the latest. These are self-reports, independent of CI runs and skip decisions.",
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "trunkToken": []
+          }
+        ],
         "parameters": [
           {
             "schema": {
@@ -3306,6 +3346,14 @@
         "tags": ["ci"],
         "summary": "Post CI results for a commit",
         "description": "Requires the **Generate Dynamic CI plans** permission.\n\nPost the result of each CI job you ran for a commit, immediately before `git push`. Trunk stores each result with its commit, its tree, the job, and who posted it. Trunk does not check a result.\n\nDynamic CI skips a job on a pull request when the newest result for that job on the pull request's head commit is `passed`, except a job set to Always run and a job the merge queue runs. A result for another commit is not used, so post again after a new commit, an amend or a rebase. A newer result for the same commit and job replaces the older one. A job that started before the result arrived continues.\n\nEach job is answered on its own: a job that does not match is `rejected` with a reason, and the other results are still stored.",
+        "security": [
+          {
+            "apiKey": ["Generate Dynamic CI plans"]
+          },
+          {
+            "trunkToken": ["Generate Dynamic CI plans"]
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -3480,6 +3528,14 @@
         "tags": ["ci"],
         "summary": "List a repository's workflow runs over a time range",
         "description": "**Beta.** This endpoint and its spec can change at any time, without notice. Fetch the spec again at least every 5 minutes (`GET /v2beta/dynamic-ci/openapi.json`), and do not commit a script or integration that depends on this shape.\n\nThe GitHub Actions runs and Buildkite builds of one repository that finished between `since` and `until`, newest first, each as its latest attempt that started before `until`, with its jobs counted and its failed jobs listed. Runs still in progress are not listed, nor runs of CI job experiments. A Buildkite build cancelled after one of its jobs failed or timed out is a `failure`: Buildkite reports a build stopped after a failure as cancelled. A cancelled GitHub Actions run stays `cancelled`.\n\nThe range is at most 7 days, and defaults to the 24 hours before `until`. The cursor holds the range the first page used, so a run that finishes while you page does not move a page. For a failure rate, read `includeTotal=true&limit=1` once with no `conclusion` and once with `conclusion=failure,timedOut`.",
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "trunkToken": []
+          }
+        ],
         "parameters": [
           {
             "schema": {
@@ -3840,6 +3896,14 @@
         "tags": ["dynamicCi"],
         "summary": "List a repository's paths filters",
         "description": "Every paths filter in the repository, each with the jobs it gates. A paths filter decides which changed files make a job run, on pull requests and in the merge queue alike. An item with jobs can be sent back as one `filters` entry of `dynamicCi.setPathsFilters`, with its `name`, `rules` and `jobs`. A job the web app gave one filter for pull requests and another for the merge queue is listed under both: sending both items back leaves it as is, and sending one alone is a conflict, since the job also has the other filter.",
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "trunkToken": []
+          }
+        ],
         "parameters": [
           {
             "schema": {
@@ -4061,6 +4125,14 @@
         "tags": ["dynamicCi"],
         "summary": "Set or clear paths filters on jobs",
         "description": "Requires the **Update Dynamic CI settings** permission.\n\nSets a paths filter on each job named in `filters`, and removes it from each job in `clear`. Name a job by its GitHub Actions workflow path or Buildkite pipeline slugs and its `jobKey`, or by `jobId`. Each filter applies to pull requests and the merge queue alike. A request names at most 500 jobs in all, across every `filters[].jobs` and `clear`.\n\nIt changes only the jobs it names. It never deletes a filter; one the request leaves with no jobs stays in the list, with no jobs. Sending the same body again changes nothing, so no `Idempotency-Key` is needed. A job that already has a different filter fails the request with `PATHS_FILTER_CONFLICT` unless `overwrite` is true. Any error means nothing was written.",
+        "security": [
+          {
+            "apiKey": ["Update Dynamic CI settings"]
+          },
+          {
+            "trunkToken": ["Update Dynamic CI settings"]
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -4265,6 +4337,14 @@
         "tags": ["dynamicCi"],
         "summary": "List Dynamic CI's decisions",
         "description": "**Beta.** This endpoint and its spec can change at any time, without notice. Fetch the spec again at least every 5 minutes (`GET /v2beta/dynamic-ci/openapi.json`), and do not commit a script or integration that depends on this shape.\n\nEvery job decision Dynamic CI made, newest first, as the Decisions page lists them: what Dynamic CI decided, which part of Dynamic CI decided it (the agent, a rule or a safety run), and what the job then did. Only a decision that the agent made has the agent's reason and signal votes. Every repository in the organization unless `owner` and `name` name one, over the last 7 days unless `since` and `until` say otherwise.\n\nA decision can change after it is listed: `outcome` fills in when the job finishes, and `falseSkip` can become true hours later. To keep a copy, read the window again with some overlap and replace each decision by `id`. The cursor holds the window the first page used, so a decision made while you page does not move a page, and a cursor whose window starts more than a day past the 90-day limit is refused.",
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "trunkToken": []
+          }
+        ],
         "parameters": [
           {
             "schema": {
