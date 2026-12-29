@@ -1,0 +1,20 @@
+---
+title: "Dynamic CI: Agents can post CI results to skip jobs"
+description: "Agents can post the results of CI jobs they ran before a push, and Dynamic CI skips the jobs that passed. Plus job steps and workflow runs over a time range in the beta API."
+date: 2026-12-29
+category: Dynamic CI
+type: new-feature
+---
+
+**An agent that already ran a job's checks can now tell Dynamic CI, so CI doesn't run them again.** These endpoints are in the Dynamic CI beta API.
+
+### New features
+
+- **Post CI results.** Right before `git push`, [post the result of each job you ran](/api/beta/dynamic-ci/ci/post-ci-results-for-a-commit) for that commit. Dynamic CI skips a job when its newest result on the pull request's head commit is `passed`. Jobs set to Always run, and jobs the merge queue runs, still run. A result applies only to its commit, so post again after a new commit, an amend or a rebase. A job Dynamic CI doesn't manage always runs. [List the jobs Dynamic CI sees](/api/beta/dynamic-ci/dynamicci/list-the-jobs-dynamic-ci-sees) shows which jobs it manages. This needs the **Generate Dynamic CI plans** API key permission.
+- **List agent reports.** [See the results posted for a pull request](/api/beta/dynamic-ci/ci/list-agent-reports-for-a-pull-request), newest first.
+- **See what a job runs.** [Read a job's steps](/api/beta/dynamic-ci/dynamicci/show-what-a-job-runs) from the workflow file on your default branch. An agent can compare them with the commands it ran before it posts a result.
+- **Workflow runs over a time range.** [List a repository's GitHub Actions runs and Buildkite builds](/api/beta/dynamic-ci/ci/list-a-repositorys-workflow-runs-over-a-time-range) that finished in a range of up to 7 days. Each run shows its job counts and failed jobs. Filter by conclusion, trigger, workflow or pull request.
+
+<Note>
+  Beta endpoints can change without notice. Don't build a lasting integration on them yet.
+</Note>
