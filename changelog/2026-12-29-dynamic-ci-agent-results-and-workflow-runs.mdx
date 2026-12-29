@@ -1,0 +1,23 @@
+---
+title: "Dynamic CI: Agent CI results, workflow runs API and Run Before Queue updates"
+description: "Agents can post the CI results they ran so Dynamic CI skips those jobs, and new beta endpoints list agent reports and a repository's workflow runs."
+date: 2026-12-29
+category: Dynamic CI
+type: new-feature
+---
+
+**Coding agents can now tell Trunk which CI jobs they already ran and passed, so Dynamic CI skips them.**
+
+### New features
+
+- **Post CI results.** An agent [posts each job's result for a commit](/api/beta/dynamic-ci/ci/post-ci-results-for-a-commit) right before `git push`. Dynamic CI skips a job when its newest result on the pull request's head commit is `passed`. Jobs set to **Always Run** and jobs the merge queue runs still run. This needs the **Generate Dynamic CI plans** permission.
+- **Agent reports.** [List agent reports for a pull request](/api/beta/dynamic-ci/ci/list-agent-reports-for-a-pull-request) to see the results agents posted, newest first.
+- **Workflow runs over a time range.** [List a repository's workflow runs](/api/beta/dynamic-ci/ci/list-a-repositorys-workflow-runs-over-a-time-range) from GitHub Actions and Buildkite that finished in a window, each with its jobs counted.
+- **Run only at the top of a stack.** A check can run on the top pull request of a stack and skip the ones below. [Reach out on Slack](https://slack.trunk.io) to set it up. See [Job archetypes](/dynamic-ci/guides/job-archetypes#run-only-at-the-top-of-a-stack).
+
+These endpoints are in beta and can change without notice.
+
+### Updates
+
+- **Run Before Queue skips Always Run jobs.** Trunk's Run Before Queue run now runs only Run Before Queue jobs, the jobs they `needs:`, and forced jobs. Set a job to Run Before Queue if it must run there. See [Run Before Queue](/dynamic-ci/run-before-queue#how-trunk-runs-the-jobs).
+- **Reusable workflows count as passed.** A job that calls a reusable workflow now passes for Run Before Queue once that workflow run finishes and every job it called that ran passed.
