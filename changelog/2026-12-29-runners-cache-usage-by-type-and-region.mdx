@@ -1,0 +1,17 @@
+---
+title: "Runners: Cache usage by cache type and region in the API"
+description: "The beta cache usage endpoints now break usage down by cache type, with each region's limit."
+date: 2026-12-29
+category: Runners
+type: update
+---
+
+**The beta cache usage endpoints now break usage down by cache type.**
+
+### Updates
+
+- **Usage by cache type.** [Get a repository's cache usage](/api/beta/runners/runners/get-a-repositorys-cache-usage) returns `cacheTypes`, each with its stored bytes and namespaces, plus when Trunk counted the entries.
+- **Limits per region.** Each cache type can list its `limits`, one for each region that holds it, since each region enforces its own.
+- **Changed fields.** A repository's `bytes` is now `storedBytes`, and `caps`, `namespaces` and `regions` moved into `cacheTypes`. The organization's `totals` no longer include `bytes` and `entries`. Update any script that reads the old fields.
+
+See [Cache settings](/runners/cache/settings).
