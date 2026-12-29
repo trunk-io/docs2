@@ -1,0 +1,23 @@
+---
+title: "Flaky Tests: Beta API for test results by pull request, queue run and CI run"
+description: "New beta endpoints list a CI run's failed tests, an upload's test runs, and pull requests and merge queue runs with test results. List and search tests filters by repository."
+date: 2026-12-29
+category: Flaky Tests
+type: new-feature
+---
+
+**You can now ask the API which tests failed in a CI run, without digging through logs.**
+
+### New features
+
+- **A CI run's failed tests.** [List a CI run's failed tests](/api/beta/flaky-tests/tests/list-a-ci-runs-failed-tests) for one GitHub Actions workflow run, with each failure's message and output. Each row includes the test's repository, collection and variant. Pass `quarantined=false` to leave out quarantined failures.
+- **An upload's test runs.** [List an upload's test runs](/api/beta/flaky-tests/testuploads/list-an-uploads-test-runs), with one run per retry attempt.
+- **Pull requests with test results.** [List pull requests](/api/beta/flaky-tests/tests/list-pull-requests) that uploaded test results in a time window.
+- **Merge queue runs with test results.** [List merge queue verification runs](/api/beta/flaky-tests/tests/list-merge-queue-verification-runs) that uploaded test results.
+
+These endpoints are in beta and can change without notice.
+
+### Updates
+
+- **Filter tests by repository.** [List and search tests](/api/tests/list-and-search-tests) takes `repositoryId`, for collections that hold tests from several repositories.
+- **Status at run time.** Each run from [List a test's runs](/api/tests/list-a-tests-runs) now includes `statusAtRunTime`, the test's status when it ran.

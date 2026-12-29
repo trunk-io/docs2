@@ -1,0 +1,27 @@
+---
+title: "Merge Queue: Admin actions, longer merge retries and API updates"
+description: "Empty or restart a whole queue from Settings, retry failed merges for longer, and see which merge gates hold a pull request in the v2 API."
+date: 2026-12-29
+category: Merge Queue
+type: new-feature
+---
+
+**Organization admins can now empty or restart a whole queue in one step.**
+
+### New features
+
+- **Empty Queue.** Cancel every pull request in the queue that isn't merging, including ones waiting to start testing. Authors submit them again. You can't undo it.
+- **Restart Queue.** Test every testing pull request again, in the same order. Pull requests keep their place in the queue.
+
+Find both under **Settings** → **Admin**. Each opens a confirmation that shows how many pull requests it changes. See [Admin](/merge-queue/administration/advanced-settings#admin).
+
+### Updates
+
+- **Longer merge retries.** When GitHub fails a merge, Trunk now tries 10 times over about 20 minutes before it fails the pull request. The pull request's page shows which attempt it is on. See [GitHub API failures](/merge-queue/reference/github-api-failures).
+- **Merge gates in the API.** A queue entry's readiness now lists `waitingAtGates`, the merge gates holding a `notReady` pull request out of the queue. See [Get a pull request](/api/pullrequests/get-a-pull-request).
+- **Dequeue returns the result.** [Dequeue a pull request](/api/pullrequests/dequeue-a-pull-request) now responds once the entry has concluded, as `cancelled`, or `merged` or `failed` if it ended that way first.
+- **Permissions per endpoint.** Each Merge Queue endpoint in the [API reference](/api) now names the [API key permission](/api/authentication#permissions) it needs.
+
+### Bug fixes
+
+- **`/trunk` commands only run at the start of a line.** Trunk now ignores `/trunk merge` and `/trunk cancel` mid-sentence, in code blocks, in quotes and in HTML comments, so a comment can mention a command without running it. See [Using the queue](/merge-queue/using-the-queue/reference).
