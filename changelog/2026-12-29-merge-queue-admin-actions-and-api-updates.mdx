@@ -1,0 +1,30 @@
+---
+title: "Merge Queue: Admin actions, longer merge retries and API updates"
+description: "Empty or restart a whole queue from the new Admin settings, ride out longer GitHub outages, and get more from the Merge Queue, Flaky Tests, Dynamic CI and Runners APIs."
+date: 2026-12-29
+category: Merge Queue
+type: new-feature
+---
+
+**Here's what shipped this week across Merge Queue, Flaky Tests, Dynamic CI and Runners.**
+
+### New features
+
+- **Admin settings for your queue.** Open your queue's **Settings** → **Admin** to act on the whole queue at once. **Empty Queue** cancels every PR that isn't merging. **Restart Queue** tests every testing PR again, in the same order. Only organization admins can use them. See [Admin](/merge-queue/administration/advanced-settings#admin).
+- **A CI run's failed tests (beta API).** [List a CI run's failed tests](/api/beta/flaky-tests/tests/list-a-ci-runs-failed-tests) returns the tests that failed in one GitHub Actions workflow run, with each failure's message and output.
+- **Agent reports for a pull request (beta API).** [List agent reports for a pull request](/api/beta/dynamic-ci/ci/list-agent-reports-for-a-pull-request) returns the CI results your agents posted for a pull request, newest first.
+
+### Updates
+
+- **Longer merge retries.** When GitHub returns server errors on a merge, Trunk now retries 10 times over about 20 minutes instead of about 60 seconds. The PR's page shows which attempt it's on. See [GitHub API failures](/merge-queue/reference/github-api-failures).
+- **Safer queue deletion.** **Delete Queue** now sits under **Danger Zone**, and you type the branch name to confirm.
+- **See why a PR is held.** A queued pull request's readiness now lists `waitingAtGates`. It shows when the PR is held after a conflict with another queued PR, and which PR that is. See [Get a pull request](/api/pullrequests/get-a-pull-request).
+- **Dequeue returns the final state.** [Dequeue a pull request](/api/pullrequests/dequeue-a-pull-request) now responds once the entry has concluded, so you don't need a second read in most cases.
+- **Filter tests by repository.** [List and search tests](/api/tests/list-and-search-tests) takes `repositoryId`.
+- **Recovered failures on pull requests (beta API).** [List pull requests](/api/beta/flaky-tests/tests/list-pull-requests) with `include=allFailures` also lists tests that failed and then passed on a retry. Each failure can carry the test's status when it failed, and `failuresTotal` gives the uncapped count.
+- **Cache usage by type (Runners beta API).** [Get the organization's cache usage](/api/beta/runners/runners/get-the-organizations-cache-usage) now breaks down by cache type and namespace, with each region's limit.
+- **Run Before Queue and Always Run jobs.** Trunk's [Run Before Queue](/dynamic-ci/run-before-queue) run now skips jobs set to **Always Run**. Set a job to Run Before Queue if it must run there. A job that calls a reusable workflow now counts as passed when every job it called that ran passed.
+
+### Bug fixes
+
+- **`/trunk` commands must start a line.** Trunk no longer runs a `/trunk` command mentioned mid-sentence, in a code block, in a quote or in an HTML comment. See [Submit and cancel PRs](/merge-queue/using-the-queue/reference).
