@@ -1,0 +1,20 @@
+---
+title: "Dynamic CI: Skip jobs your agent already passed"
+description: "Agents can post CI results for a commit in the beta API, and Dynamic CI skips the jobs that passed."
+date: 2026-12-30
+category: Dynamic CI
+type: new-feature
+---
+
+**Ran the checks locally? Tell Trunk, and Dynamic CI won't run them again.**
+
+### New features
+
+- **Post CI results.** Before `git push`, an agent [posts the result of each job](/api/beta/dynamic-ci/ci/post-ci-results-for-a-commit) it ran for the commit. Dynamic CI skips a job when its newest result on the pull request's head commit is `passed`. Jobs set to **Always Run** and jobs the merge queue runs still run. Needs the **Generate Dynamic CI plans** permission.
+- **See agent reports.** [List agent reports for a pull request](/api/beta/dynamic-ci/ci/list-agent-reports-for-a-pull-request).
+- **Workflow runs.** [List a repository's workflow runs over a time range](/api/beta/dynamic-ci/ci/list-a-repositorys-workflow-runs-over-a-time-range).
+
+### Updates
+
+- **Run Before Queue in a stack.** Choose **Top PR only** or **Every PR** under **In a stack** in [Settings → Jobs](/dynamic-ci/settings/jobs#run-before-queue). See [Run Before Queue](/dynamic-ci/run-before-queue).
+- **Reusable workflows.** For Run Before Queue, a job that calls a reusable workflow passes when every job it called that ran passed.
