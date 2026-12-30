@@ -1,0 +1,19 @@
+---
+title: "Dynamic CI: Agent reports API and Run Before Queue updates"
+description: "List the CI results agents reported for a pull request, and Run Before Queue now skips Always Run jobs and handles reusable workflows."
+date: 2026-12-30
+category: Dynamic CI
+type: update
+---
+
+**See what your agents reported, and fewer repeated jobs before the queue.**
+
+### New features
+
+- **Agent reports.** [List agent reports for a pull request](/api/beta/dynamic-ci/ci/list-agent-reports-for-a-pull-request) returns the accepted CI results agents posted for a pull request, newest first.
+- **Run only at the top of a stack.** A lint or format check can skip on lower pull requests in a stack and run on the top one. [Reach out on Slack](https://slack.trunk.io) to set it up. See [Lint, format and typecheck](/dynamic-ci/guides/job-archetypes#lint-format-and-typecheck).
+
+### Updates
+
+- **Always Run jobs skip in Trunk's run.** The run Trunk starts for [Run Before Queue](/dynamic-ci/run-before-queue) now skips jobs set to **Always Run**. Set a job to Run Before Queue if it must run there. A job that must report a status in every run should stay out of Dynamic CI.
+- **Reusable workflows.** A job that calls a reusable workflow now counts as passed when every job it called that ran passed.
