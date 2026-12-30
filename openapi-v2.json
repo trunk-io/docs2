@@ -10882,11 +10882,11 @@
             "schema": {
               "type": "string",
               "minLength": 1,
-              "description": "Comma-separated queue-entry states, e.g. `testing,pending`.",
+              "description": "Comma-separated queue-entry states: `notReady`, `pending`, `testing`, `testsPassed`, `merged`, `failed`, `cancelled` or `pendingFailure`. Omitted, every state is listed.",
               "example": "testing,pending"
             },
             "required": false,
-            "description": "Comma-separated queue-entry states, e.g. `testing,pending`.",
+            "description": "Comma-separated queue-entry states: `notReady`, `pending`, `testing`, `testsPassed`, `merged`, `failed`, `cancelled` or `pendingFailure`. Omitted, every state is listed.",
             "name": "state",
             "in": "query"
           },
@@ -23760,9 +23760,11 @@
             "schema": {
               "type": "string",
               "format": "uuid",
+              "description": "The pull request's id, a UUID.",
               "example": "0f8fad5b-d9cb-469f-a165-70867728950e"
             },
             "required": true,
+            "description": "The pull request's id, a UUID.",
             "name": "id",
             "in": "path"
           },
@@ -23973,9 +23975,11 @@
             "schema": {
               "type": "string",
               "minLength": 1,
+              "description": "The cluster's id, from a failed job's `failure.cluster.id`.",
               "example": "0894d6a25f35e0786faac29a"
             },
             "required": true,
+            "description": "The cluster's id, from a failed job's `failure.cluster.id`.",
             "name": "id",
             "in": "path"
           }
