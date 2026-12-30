@@ -2291,9 +2291,11 @@
             "schema": {
               "type": "string",
               "minLength": 1,
+              "description": "The repository's owner: a GitHub organization or user.",
               "example": "acme"
             },
             "required": true,
+            "description": "The repository's owner: a GitHub organization or user.",
             "name": "owner",
             "in": "query"
           },
@@ -2301,9 +2303,11 @@
             "schema": {
               "type": "string",
               "minLength": 1,
+              "description": "The repository's name, without its owner.",
               "example": "widgets"
             },
             "required": true,
+            "description": "The repository's name, without its owner.",
             "name": "name",
             "in": "query"
           },
@@ -2312,9 +2316,11 @@
               "type": "integer",
               "exclusiveMinimum": 0,
               "maximum": 2147483647,
+              "description": "The pull request's number in the repository.",
               "example": 4213
             },
             "required": false,
+            "description": "The pull request's number in the repository.",
             "name": "prNumber",
             "in": "query"
           }
@@ -2496,9 +2502,11 @@
             "schema": {
               "type": "string",
               "minLength": 1,
+              "description": "The repository's owner: a GitHub organization or user.",
               "example": "acme"
             },
             "required": true,
+            "description": "The repository's owner: a GitHub organization or user.",
             "name": "owner",
             "in": "query"
           },
@@ -2506,9 +2514,11 @@
             "schema": {
               "type": "string",
               "minLength": 1,
+              "description": "The repository's name, without its owner.",
               "example": "widgets"
             },
             "required": true,
+            "description": "The repository's name, without its owner.",
             "name": "name",
             "in": "query"
           },
@@ -2516,9 +2526,11 @@
             "schema": {
               "type": "string",
               "format": "uuid",
+              "description": "The job's id from `dynamicCi.listPrJobs`.",
               "example": "3c4d5e6f-0000-4000-8000-000000000003"
             },
             "required": true,
+            "description": "The job's id from `dynamicCi.listPrJobs`.",
             "name": "jobId",
             "in": "query"
           }
@@ -2737,9 +2749,11 @@
             "schema": {
               "type": "string",
               "minLength": 1,
+              "description": "The repository's owner: a GitHub organization or user.",
               "example": "acme"
             },
             "required": true,
+            "description": "The repository's owner: a GitHub organization or user.",
             "name": "owner",
             "in": "query"
           },
@@ -2747,9 +2761,11 @@
             "schema": {
               "type": "string",
               "minLength": 1,
+              "description": "The repository's name, without its owner.",
               "example": "widgets"
             },
             "required": true,
+            "description": "The repository's name, without its owner.",
             "name": "name",
             "in": "query"
           },
@@ -2758,9 +2774,11 @@
               "type": "integer",
               "exclusiveMinimum": 0,
               "maximum": 2147483647,
+              "description": "The pull request's number in the repository.",
               "example": 4213
             },
             "required": true,
+            "description": "The pull request's number in the repository.",
             "name": "prNumber",
             "in": "query"
           }
@@ -3168,9 +3186,11 @@
             "schema": {
               "type": "string",
               "minLength": 1,
+              "description": "The repository's owner: a GitHub organization or user.",
               "example": "acme"
             },
             "required": true,
+            "description": "The repository's owner: a GitHub organization or user.",
             "name": "owner",
             "in": "query"
           },
@@ -3178,9 +3198,11 @@
             "schema": {
               "type": "string",
               "minLength": 1,
+              "description": "The repository's name, without its owner.",
               "example": "widgets"
             },
             "required": true,
+            "description": "The repository's name, without its owner.",
             "name": "name",
             "in": "query"
           },
@@ -3189,9 +3211,11 @@
               "type": "integer",
               "exclusiveMinimum": 0,
               "maximum": 2147483647,
+              "description": "The pull request's number in the repository.",
               "example": 4213
             },
             "required": true,
+            "description": "The pull request's number in the repository.",
             "name": "prNumber",
             "in": "query"
           }
@@ -3590,9 +3614,11 @@
             "schema": {
               "type": "string",
               "minLength": 1,
+              "description": "The repository's owner: a GitHub organization or user.",
               "example": "acme"
             },
             "required": true,
+            "description": "The repository's owner: a GitHub organization or user.",
             "name": "owner",
             "in": "query"
           },
@@ -3600,9 +3626,11 @@
             "schema": {
               "type": "string",
               "minLength": 1,
+              "description": "The repository's name, without its owner.",
               "example": "widgets"
             },
             "required": true,
+            "description": "The repository's name, without its owner.",
             "name": "name",
             "in": "query"
           },
@@ -3705,8 +3733,8 @@
               "type": "integer",
               "exclusiveMinimum": 0,
               "maximum": 2147483647,
-              "example": 4901,
-              "description": "One pull request's runs, its merge queue runs included."
+              "description": "One pull request's runs, its merge queue runs included.",
+              "example": 4901
             },
             "required": false,
             "description": "One pull request's runs, its merge queue runs included.",
@@ -3958,9 +3986,11 @@
             "schema": {
               "type": "string",
               "minLength": 1,
+              "description": "The repository's owner: a GitHub organization or user.",
               "example": "acme"
             },
             "required": true,
+            "description": "The repository's owner: a GitHub organization or user.",
             "name": "owner",
             "in": "query"
           },
@@ -3968,9 +3998,11 @@
             "schema": {
               "type": "string",
               "minLength": 1,
+              "description": "The repository's name, without its owner.",
               "example": "widgets"
             },
             "required": true,
+            "description": "The repository's name, without its owner.",
             "name": "name",
             "in": "query"
           }
@@ -4411,9 +4443,11 @@
             "schema": {
               "type": "string",
               "minLength": 1,
+              "description": "The repository's name, without its owner. Send it with `owner`.",
               "example": "widgets"
             },
             "required": false,
+            "description": "The repository's name, without its owner. Send it with `owner`.",
             "name": "name",
             "in": "query"
           },
@@ -4445,9 +4479,11 @@
             "schema": {
               "type": "string",
               "format": "uuid",
+              "description": "One workflow or Buildkite pipeline, by its id from `dynamicCi.listPrJobs`.",
               "example": "2b3c4d5e-0000-4000-8000-000000000002"
             },
             "required": false,
+            "description": "One workflow or Buildkite pipeline, by its id from `dynamicCi.listPrJobs`.",
             "name": "workflowId",
             "in": "query"
           },
