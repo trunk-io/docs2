@@ -1,0 +1,26 @@
+---
+title: "Merge Queue: Admin tab and longer merge retries"
+description: "Empty or restart a whole queue from the new Admin settings tab, and Trunk now retries a failed GitHub merge for about 20 minutes."
+date: 2026-12-30
+category: Merge Queue
+type: new-feature
+---
+
+**Clear or restart a whole queue in one click.** Open **Settings** → [**Admin**](/merge-queue/administration/advanced-settings#admin) on your queue.
+
+### New features
+
+- **Empty Queue.** Cancels every pull request in the queue that isn't merging. Authors resubmit them.
+- **Restart Queue.** Tests every testing pull request again, in the same order, without losing their places.
+- **Confirm first.** Each action shows how many pull requests it changes, and posts one Slack summary instead of one message per pull request. Only organization admins can use them.
+
+### Updates
+
+- **Settings sections.** Settings are now grouped into **Queue**, **Testing and retries**, **Batching**, **GitHub** or **GitLab**, **Slack** and **Admin**.
+- **Delete Queue.** Now under **Danger Zone** on the Admin tab. Type the branch name to confirm.
+- **Merge gates in the API.** [Get a pull request](/api/pullrequests/get-a-pull-request) returns `waitingAtGates` for a pull request that is held out of the queue, such as one waiting on the pull request it conflicted with.
+
+### Bug fixes
+
+- **Longer merge retries.** When GitHub fails to merge a pull request, Trunk now tries 10 times over about 20 minutes, instead of about 60 seconds. The pull request's page shows which attempt it is on. See [GitHub API failures](/merge-queue/reference/github-api-failures).
+- **`/trunk` commands must start a line.** Trunk ignores `/trunk` mid-sentence, in code blocks, in quotes and in HTML comments, so a comment can mention a command without running it. See [Submitting and cancelling pull requests](/merge-queue/using-the-queue/reference#submitting-and-cancelling-pull-requests).

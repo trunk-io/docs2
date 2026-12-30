@@ -1,0 +1,15 @@
+---
+title: "Runners: Cache usage by cache type"
+description: "The Runners cache usage API now reports stored bytes and limits per cache type, such as Actions, Bazel, Go and Gradle."
+date: 2026-12-30
+category: Runners
+type: update
+---
+
+**See which cache takes up your storage.**
+
+### Updates
+
+- **Usage per cache type.** [Get the organization's cache usage](/api/beta/runners/runners/get-the-organizations-cache-usage) and [Get a repository's cache usage](/api/beta/runners/runners/get-a-repositorys-cache-usage) now break down stored bytes and limits by cache type: Actions, Bazel, ccache, Go, Gradle, Nix, Nx and sccache. The earlier namespace and policy fields are gone, so update any scripts that read them.
+
+See [Runners cache](/runners/cache).
