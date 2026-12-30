@@ -2930,6 +2930,7 @@
       },
       "patch": {
         "operationId": "dynamicCi.setForceOverrides",
+        "x-trunk-write": "allowed",
         "tags": ["dynamicCi"],
         "summary": "Force or clear jobs on a pull request",
         "description": "Requires the **Force CI jobs to run** permission.\n\nForces each target in `force` and removes the force from each target in `clear`. A target is the whole pull request, a workflow, or a job, named as `dynamicCi.setPathsFilters` names jobs: by GitHub Actions workflow path or Buildkite pipeline slugs and `jobKey`, or by id. A request names at most 1000 targets in all.\n\nIt changes only the targets it names; every other force on the pull request stays. Sending the same body again changes nothing. Clearing a job that a force on its workflow or the pull request still covers leaves it forced, and its `coveredBy` says so. Any error means nothing was written. Forces apply the next time `dynamicCi.generatePlan` runs for this pull request; this does not re-run anything itself.",
@@ -3367,6 +3368,7 @@
       },
       "put": {
         "operationId": "ci.reportResults",
+        "x-trunk-write": "clientOnly",
         "tags": ["ci"],
         "summary": "Post CI results for a commit",
         "description": "Requires the **Generate Dynamic CI plans** permission.\n\nPost the result of each CI job you ran for a commit, immediately before `git push`. Trunk stores each result with its commit, its tree, the job, and who posted it. Trunk does not check a result.\n\nDynamic CI skips a job on a pull request when the newest result for that job on the pull request's head commit is `passed`, except a job set to Always run and a job the merge queue runs. A result for another commit is not used, so post again after a new commit, an amend or a rebase. A newer result for the same commit and job replaces the older one. A job that started before the result arrived continues.\n\nEach job is answered on its own: a job that does not match is `rejected` with a reason, and the other results are still stored.",
@@ -4154,6 +4156,7 @@
       },
       "patch": {
         "operationId": "dynamicCi.setPathsFilters",
+        "x-trunk-write": "needsApproval",
         "tags": ["dynamicCi"],
         "summary": "Set or clear paths filters on jobs",
         "description": "Requires the **Update Dynamic CI settings** permission.\n\nSets a paths filter on each job named in `filters`, and removes it from each job in `clear`. Name a job by its GitHub Actions workflow path or Buildkite pipeline slugs and its `jobKey`, or by `jobId`. Each filter applies to pull requests and the merge queue alike. A request names at most 500 jobs in all, across every `filters[].jobs` and `clear`.\n\nIt changes only the jobs it names. It never deletes a filter; one the request leaves with no jobs stays in the list, with no jobs. Sending the same body again changes nothing, so no `Idempotency-Key` is needed. A job that already has a different filter fails the request with `PATHS_FILTER_CONFLICT` unless `overwrite` is true. Any error means nothing was written.",
