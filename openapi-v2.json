@@ -9031,6 +9031,7 @@
       },
       "post": {
         "operationId": "mergeQueues.create",
+        "x-trunk-write": "needsApproval",
         "tags": ["mergeQueues"],
         "summary": "Create a merge queue",
         "description": "Requires the **Update Merge Queue settings** permission.\n\nCreates a merge queue for a repository and target branch. At most one queue exists per pair, so a second create returns `QUEUE_ALREADY_EXISTS`.\n\n**This operation is not atomic.** `bisectionConcurrency` and `enqueueingLabel` are applied by a second write, so **an error response does not guarantee that no queue was created** — if the first write succeeded and the second failed, the queue exists with those two fields at their defaults and this call still returns the second write's error. Do not blindly retry: a retry returns `409 QUEUE_ALREADY_EXISTS`. Instead read the queue back (`GET /v2/merge-queues?repositoryId=…&targetBranch=…`) and, if it exists, finish the configuration with `PATCH /v2/merge-queues/{id}/config`.",
@@ -9710,6 +9711,7 @@
       },
       "delete": {
         "operationId": "mergeQueues.delete",
+        "x-trunk-write": "needsApproval",
         "tags": ["mergeQueues"],
         "summary": "Delete a merge queue",
         "description": "Requires the **Update Merge Queue settings** permission.\n\n**Destructive and not reversible.** Deletes a merge queue. The queue must be empty — drain or dequeue its pull requests first, or the call returns `QUEUE_HAS_ACTIVE_ENTRIES`. Historical queue entries and verification runs stay readable by id afterwards.",
@@ -10552,6 +10554,7 @@
     "/v2/merge-queues/{id}/pull-requests": {
       "post": {
         "operationId": "mergeQueues.submitPullRequest",
+        "x-trunk-write": "allowed",
         "tags": ["mergeQueues"],
         "summary": "Submit a pull request to a merge queue",
         "description": "Requires the **Merge and cancel PRs** permission, plus **Set priority on PRs** to send `priorityValue` or `priorityName`, **Skip batching** to send `allowBatching: false`, and **Merge PRs with direct to queue** to send `direct: true`.\n\nChoosing a `mergeMethod` needs no extra permission. Lower `priorityValue` numbers go first, from 0 to 255. The named priorities are `urgent` (0), `high` (10), `medium` (100, the default), and `low` (200). An `urgent` entry, or `priorityValue: 0`, restarts lower-priority entries that are already testing when it enters the queue (once it is ready), along with the entries tested on top of them.\n\nEnqueues a pull request. A pull request already enqueued in this queue is refused with `PR_ALREADY_ENQUEUED` rather than having its priority rewritten — change a live entry through `POST /v2/pull-requests/{id}/reprioritize` or `PATCH /v2/pull-requests/{id}/queue-entry`. `readiness.hasImpactedTargets` may be absent on the 201 if the post-write lookup failed; the enqueue still landed, so read the pull request again rather than retrying.\n\n`Idempotency-Key` is not honored. If a request times out, resolve the pull request by repository and number and inspect its queue entry before retrying.",
@@ -11088,6 +11091,7 @@
     "/v2/merge-queues/{id}/switch-modes": {
       "post": {
         "operationId": "mergeQueues.switchModes",
+        "x-trunk-write": "needsApproval",
         "tags": ["mergeQueues"],
         "summary": "Switch a merge queue's mode",
         "description": "Requires the **Update Merge Queue settings** permission.\n\nStarts a conversion between `queue` and `graph` mode. Switching to the mode the queue is already in is an idempotent no-op. A queue already mid-conversion is refused with `MODE_CHANGE_IN_PROGRESS`. The response carries the state the merge engine reported after the write, so a started conversion reports `switchingModes`.",
@@ -11316,6 +11320,7 @@
     "/v2/merge-queues/{id}/pause": {
       "post": {
         "operationId": "mergeQueues.pause",
+        "x-trunk-write": "allowed",
         "tags": ["mergeQueues"],
         "summary": "Pause a merge queue",
         "description": "Requires the **Update Merge Queue settings** permission.\n\n**Disruptive — affects every entry in the queue.** Stops the queue testing or merging anything further; entries already in it stay enqueued and resume when the queue is resumed. `Idempotency-Key` is not honored; if the outcome is unknown, read the queue's state before retrying. The request body is ignored.",
@@ -11513,6 +11518,7 @@
     "/v2/merge-queues/{id}/resume": {
       "post": {
         "operationId": "mergeQueues.resume",
+        "x-trunk-write": "allowed",
         "tags": ["mergeQueues"],
         "summary": "Resume a merge queue",
         "description": "Requires the **Update Merge Queue settings** permission.\n\nReturns a paused or draining queue to `running`. `Idempotency-Key` is not honored; if the outcome is unknown, read the queue's state before retrying. The request body is ignored.",
@@ -11710,6 +11716,7 @@
     "/v2/merge-queues/{id}/drain": {
       "post": {
         "operationId": "mergeQueues.drain",
+        "x-trunk-write": "needsApproval",
         "tags": ["mergeQueues"],
         "summary": "Drain a merge queue",
         "description": "Requires the **Update Merge Queue settings** permission.\n\n**Disruptive — affects every entry in the queue.** Finishes the entries already in the queue but accepts no new submissions. `Idempotency-Key` is not honored; if the outcome is unknown, read the queue's state before retrying. The request body is ignored.",
@@ -11907,6 +11914,7 @@
     "/v2/merge-queues/{id}/config": {
       "patch": {
         "operationId": "mergeQueues.updateConfig",
+        "x-trunk-write": "needsApproval",
         "tags": ["mergeQueues"],
         "summary": "Update a merge queue's configuration",
         "description": "Requires the **Update Merge Queue settings** permission.\n\nApplies a JSON Merge Patch to the queue's configuration: an absent key leaves that setting unchanged, and an unknown key is rejected rather than silently dropped. Send `requiredStatuses: []`, `batchingRules: []` or `autoRerunRules: []` to clear those lists.\n\n**`requiredStatuses` is a merge-protection control, not a tuning knob**: it decides what must pass before an entry may merge (clearing it falls back to `.trunk/trunk.yaml` and the branch's protection rules). Treat access to this endpoint as security-relevant. Refused with `MODE_CHANGE_IN_PROGRESS` while the queue is converting between modes, and with `ALLOWED_BOT_SUBMITTERS_FROZEN` for a body carrying the removed `allowedBotSubmitters`: bots are approved on the Bots page of the organization's settings.",
@@ -12156,6 +12164,7 @@
     "/v2/impacted-targets": {
       "put": {
         "operationId": "impactedTargets.upload",
+        "x-trunk-write": "clientOnly",
         "tags": ["impactedTargets"],
         "summary": "Upload a pull request's impacted targets",
         "description": "Requires the **Merge and cancel PRs** permission.\n\nA GitHub Actions login for the run's own repository needs no permission. Records which build targets a pull request's head sha impacts, for queues that gate on impacted targets. Address the pull request by exactly one of `number` or `branch`, and declare impact with exactly one of `impactedTargets` or `impactsAllTargets: true`. An empty `impactedTargets` array is a valid upload meaning the sha impacts nothing — it satisfies the queue's has-impacted-targets gate, because that gate asks whether CI reported, not whether it reported a non-zero result. Supported for GitHub, GitLab and Grok Origin repositories; anything else returns `IMPACTED_TARGETS_UNSUPPORTED`. Answers 202: the targets are stored, but readiness is re-evaluated asynchronously, so a 202 does not mean readiness has changed yet.\n\nThe body may be up to 20 MB, with up to 500,000 targets.\n\nA token from a GitHub Actions run may upload only for its own repository. One from a fork pull request's run is bound to that pull request and its head sha: address the pull request by `number`, and send that sha, or the upload is refused with `INSUFFICIENT_PERMISSIONS`. It is also refused unless the repository has a merge queue whose GitHub settings allow impacted targets from fork pull requests.",
@@ -13851,6 +13860,7 @@
     "/v2/pull-requests/{id}/reprioritize": {
       "post": {
         "operationId": "pullRequests.reprioritize",
+        "x-trunk-write": "allowed",
         "tags": ["pullRequests"],
         "summary": "Reprioritize a queued pull request",
         "description": "Requires the **Set priority on PRs** permission.\n\nLower `priorityValue` numbers go first, from 0 to 255. The named priorities are `urgent` (0), `high` (10), `medium` (100, the default), and `low` (200). Raising an entry that is already queued doesn't restart anything: the new priority applies the next time the entry is placed in the queue. An entry still `notReady` set to `urgent` restarts lower-priority entries already testing when it enters the queue.\n\nChanges a live queue entry's priority. Exactly one of `priorityValue` or `priorityName` is required. `priorityValue: 0` is the write path for skipping the line. The entry keeps its merge method. The pull request must have a non-terminal queue entry, or the call returns `PR_NOT_IN_ACTIVE_STATE`.\n\n`Idempotency-Key` is not honored. If a request times out, read the pull request's queue entry before retrying.",
@@ -14110,6 +14120,7 @@
     "/v2/pull-requests/{id}/queue-entry": {
       "patch": {
         "operationId": "pullRequests.updateQueueEntry",
+        "x-trunk-write": "allowed",
         "tags": ["pullRequests"],
         "summary": "Update a queued pull request's entry",
         "description": "Requires **Set priority on PRs** to send `priorityValue` or `priorityName`, **Skip batching** to send `allowBatching`, **Merge PRs with direct to queue** to send `direct`, and **Merge and cancel PRs** to send `mergeMethod`.\n\nLower `priorityValue` numbers go first, from 0 to 255. The named priorities are `urgent` (0), `high` (10), `medium` (100, the default), and `low` (200). Raising an entry that is already queued doesn't restart anything: the new priority applies the next time the entry is placed in the queue. An entry still `notReady` set to `urgent` restarts lower-priority entries already testing when it enters the queue.\n\nPatches a live queue entry; an omitted field leaves that attribute unchanged. `priorityValue` and `priorityName` are mutually exclusive. `skipsTheLine` is not settable — it is derived from `priorityValue === 0`, so send that instead. `direct` sends the entry directly to the queue past unmet readiness (a signed-in user also needs repository-admin permission). `allowBatching: false` gives the entry a test run of its own. `mergeMethod` chooses how this pull request is merged, and `null` returns it to the queue's merge method.",
@@ -14393,6 +14404,7 @@
     "/v2/pull-requests/{id}/dequeue": {
       "post": {
         "operationId": "pullRequests.dequeue",
+        "x-trunk-write": "allowed",
         "tags": ["pullRequests"],
         "summary": "Dequeue a pull request",
         "description": "Requires the **Merge and cancel PRs** permission.\n\n**Disruptive.** Removes a pull request from its merge queue, abandoning any in-flight verification. The entry must be non-terminal, or the call returns `PR_NOT_IN_ACTIVE_STATE`. The response shows the entry once it has concluded: `cancelled`, or `merged` or `failed` if it ended that way first. If the queue has not applied the cancel within about 12 seconds of the request, the response still shows the live entry; read it back later. `Idempotency-Key` is not honored; if a request times out, read the pull request's queue entry before retrying. The request body is ignored.",
@@ -14612,6 +14624,7 @@
     "/v2/pull-requests/{id}/restart-tests": {
       "post": {
         "operationId": "pullRequests.restartTests",
+        "x-trunk-write": "allowed",
         "tags": ["pullRequests"],
         "summary": "Restart a queued pull request's tests",
         "description": "Requires the **Merge and cancel PRs** permission.\n\n**Disruptive.** Abandons the entry's in-flight verification and starts a new one, discarding CI progress. Only possible while the entry is testing or in pending-failure; other live states are refused with `PR_TESTS_NOT_RESTARTABLE`.\n\nThis endpoint does not diagnose anything — to find out *why* an entry keeps being re-tested, read `GET /v2/pull-requests/{id}/queue-entry-history` and inspect each transition's `reason`. `Idempotency-Key` is not yet honored, so a retry after a timeout starts a second restart; read the entry back instead of retrying. The request body is ignored.",
@@ -14852,6 +14865,7 @@
     "/v2/pull-requests/{id}/rerun-failed-checks": {
       "post": {
         "operationId": "pullRequests.rerunFailedChecks",
+        "x-trunk-write": "allowed",
         "tags": ["pullRequests"],
         "summary": "Re-run a pull request's failed checks",
         "description": "Requires the **Merge and cancel PRs** permission.\n\nRe-runs the failed jobs behind the failed required checks (GitHub Actions workflows, and Buildkite builds of an organization whose Buildkite API key Trunk holds), and keeps the pull request's place in the queue: it stays in `pendingFailure` until the re-run starts or `rerun.until` passes, whichever is first. If the re-run has not started by then, the pull request fails as it would have without the request. Only possible while the entry is in `pendingFailure` on a queue that keeps failed test runs; every refusal is a `422` with its own code.\n\n`mode` is required. **Disruptive** with `mode: now`: it stops the jobs still running in the failed checks' GitHub Actions workflows; it never stops a Buildkite build. `mode: wait` lets them finish first. `now` on a request that is waiting switches it to `now` (`rerun.switchedToNow`), unless Trunk has already sent any part of the re-run or found one under way, which answers `rerun.alreadyHeld`. `Idempotency-Key` is not honored, but a repeat with the same `mode` is safe: it answers `rerun.alreadyHeld` and changes nothing.",
@@ -15183,6 +15197,7 @@
     "/v2/dynamic-ci/generate-plan": {
       "post": {
         "operationId": "dynamicCi.generatePlan",
+        "x-trunk-write": "clientOnly",
         "tags": ["dynamicCi"],
         "summary": "Generate a CI skip plan",
         "description": "Requires the **Generate Dynamic CI plans** permission.\n\nReturns a per-job verdict for one workflow run: which jobs the change makes it safe to skip, and the evidence behind each decision. Normally called once per run by the [`trunk-io/dynamic-ci`](https://github.com/trunk-io/dynamic-ci) action, which maps the verdicts onto job outputs.\n\n**Fail open.** A job absent from `jobs` must be run — that is the contract, not an error. Treat any non-200 the same way.\n\nSend the changed files as `changedFiles` when you can compute them. Without it, Trunk fetches the diff between `baseSha` and `commitSha` through your GitHub App installation, which needs both commits on GitHub.",
@@ -15386,6 +15401,7 @@
     "/v2/dynamic-ci/generate-buildkite-plan": {
       "post": {
         "operationId": "dynamicCi.generateBuildkitePlan",
+        "x-trunk-write": "clientOnly",
         "tags": ["dynamicCi"],
         "summary": "Generate a CI skip plan for a Buildkite pipeline",
         "description": "Requires the **Generate Dynamic CI plans** permission.\n\nAs [`dynamicCi.generatePlan`](#tag/dynamicCi/operation/dynamicCi.generatePlan), for a Buildkite pipeline. Identical request and response but for the workflow identity: Buildkite has no workflow file, so the pipeline is named by the organization and pipeline slugs its agent exports, and `jobKeys` are step `key:` values.\n\n**Fail open.** A job absent from `jobs` must be run — that is the contract, not an error. Treat any non-200 the same way.\n\nSend the changed files as `changedFiles` when you can compute them. Without it, Trunk fetches the diff between `baseSha` and `commitSha` through your GitHub App installation, which needs both commits on GitHub.",
@@ -15789,6 +15805,7 @@
       },
       "post": {
         "operationId": "testCollections.create",
+        "x-trunk-write": "needsApproval",
         "tags": ["testCollections"],
         "summary": "Create a test collection",
         "description": "Creates a test collection and returns it. Its `id` is server-assigned; `testCount` is 0 until the collection's first upload is ingested.",
@@ -16097,6 +16114,7 @@
     "/v2/test-collections/{id}/quarantine-status": {
       "post": {
         "operationId": "testCollections.getQuarantineStatus",
+        "x-trunk-write": "clientOnly",
         "tags": ["testCollections"],
         "summary": "Get quarantine status for a CI run",
         "description": "Requires the **Upload test results** permission.\n\n**Internal.** This endpoint is intended for internal use by Trunk's analytics-cli and test-runner plugins. Use it at your own risk: it may change without notice.\n\nA GitHub Actions login of a fork pull request needs no permission. It can use only its own repository, in a collection that allows uploads from forks.\n\nReports which tests are quarantined in a collection for one repository, so a CI run can ignore their failures. Send the run's failing tests as `testIdentifiers` to get an answer for each. This is a read sent as `POST` because the identifier list can be large. Quarantine changes reach this response within a minute.",
@@ -16284,6 +16302,7 @@
     "/v2/test-collections/{id}/all-quarantined-tests": {
       "post": {
         "operationId": "testCollections.listAllQuarantinedTests",
+        "x-trunk-write": "clientOnly",
         "tags": ["testCollections"],
         "summary": "List every quarantined test for a CI run",
         "description": "Requires the **Upload test results** permission.\n\n**Internal.** This endpoint is intended for internal use by Trunk's analytics-cli and test-runner plugins. Use it at your own risk: it may change without notice.\n\nA GitHub Actions login of a fork pull request needs no permission. It can use only its own repository, in a collection that allows uploads from forks.\n\nLists the `testId` of every quarantined test in a collection for one repository, in `testId` order, so a test runner can decide each failure itself as it happens. Name the repository the tests ran in as `repo` in the body, or `null` for an upload without a repository (`--no-repo`); the cursor and `limit` stay in the query. This is a read sent as `POST` so the repository travels in the body, as it does for `quarantine-status`. Every page also carries the collection's `testCollectionUuid`, the `repositoryId` the tests are stored under, and `quarantineEnabled`; while quarantining is off the list is empty. A runner computes each test's `testId` from `testCollectionUuid`, `repositoryId` and its own test id, and matches on it. A page holds up to 25,000 tests. Quarantine changes reach this list within a minute, so a test that joins or leaves the set while you page through it may be missed, or still listed, until your next pass.",
@@ -17948,6 +17967,7 @@
     "/v2/tests/{testId}/add-labels": {
       "post": {
         "operationId": "tests.addLabels",
+        "x-trunk-write": "allowed",
         "tags": ["tests"],
         "summary": "Add labels to a test",
         "description": "Requires the **Flag tests** permission.\n\nApplies each named label to the test by hand. A name with no label in the organization creates the label, colored `#6366F1` with no description; an admin can change both in the web app's organization settings. A label already applied by hand is left as it is. A label a monitor applies gets a `user` source beside the monitor's.\n\nAnswers the test's labels after the change, in the shape of `Test.labels`, read in the same transaction as the write.\n\nA label changes no status, so this sends no webhook and does not reconcile the test.\n\nThe `labels` filter of `GET /v2/tests` reads a copy of the assignments that lags by a minute or two, so a test can be missing from (or still in) a label's results that long after this answers. The labels on each test, here and on every read, are current.\n\nThe change is recorded as made by the person whose token made the call. An API token is recorded as no one: its source reads `user: null`.\n\n`Idempotency-Key` is not honored. The change is idempotent by state, so a request whose outcome is unknown (a `504` or a dropped connection) is safe to send again.\n\nA test in another organization is reported as `404`, not `403`.",
@@ -18135,6 +18155,7 @@
     "/v2/tests/{testId}/remove-labels": {
       "post": {
         "operationId": "tests.removeLabels",
+        "x-trunk-write": "allowed",
         "tags": ["tests"],
         "summary": "Remove labels from a test",
         "description": "Requires the **Flag tests** permission.\n\nRemoves each named label's hand-applied source from the test. A label a monitor also applies stays on the test, with only its `monitor` sources, until the monitor stops applying it; mute the monitor for the test to stop it sooner. A name the organization has no label for, or one not applied to this test by hand, is ignored. Labels themselves are not deleted.\n\nAnswers the test's labels after the change, in the shape of `Test.labels`, read in the same transaction as the write.\n\nA label changes no status, so this sends no webhook and does not reconcile the test.\n\nThe `labels` filter of `GET /v2/tests` reads a copy of the assignments that lags by a minute or two, so a test can be missing from (or still in) a label's results that long after this answers. The labels on each test, here and on every read, are current.\n\nThe change is recorded as made by the person whose token made the call. An API token is recorded as no one: its source reads `user: null`.\n\n`Idempotency-Key` is not honored. The change is idempotent by state, so a request whose outcome is unknown (a `504` or a dropped connection) is safe to send again.\n\nA test in another organization is reported as `404`, not `403`.",
@@ -18701,6 +18722,7 @@
       },
       "patch": {
         "operationId": "monitors.update",
+        "x-trunk-write": "needsApproval",
         "tags": ["monitors"],
         "summary": "Edit a monitor",
         "description": "Requires the **Manage monitors** permission.\n\nA merge patch: `name`, `enabled` and the fields of `config` that are sent change, and the rest keep their values. `null` unsets an optional config field. `monitorType` cannot change. A `config` that is valid only for another monitor type is a `422`, and one that mixes fields of two types is a `400`; a value out of range, or `branches` with `pullRequestOnly: true`, is a `400`. Sending `pullRequestOnly: false` alone makes a pull-request-only monitor watch every branch.\n\nTurning a monitor off deactivates it on every test it is active on, shortly after this answers, as it does in the web app: a test it classified recovers unless another monitor holds it. A config change takes effect at the monitor's next detection run.\n\nThe change is recorded as made by the person whose token made the call.\n\n`Idempotency-Key` is not honored. The edit is idempotent by state.\n\nA monitor in another organization is reported as `404`, not `403`.",
@@ -19134,6 +19156,7 @@
     "/v2/test-collections/{id}/monitors": {
       "post": {
         "operationId": "testCollections.createMonitor",
+        "x-trunk-write": "allowed",
         "tags": ["testCollections"],
         "summary": "Create a monitor",
         "description": "Requires the **Manage monitors** permission.\n\nAdds a monitor to the collection, enabled unless `enabled` is `false`. It starts with no actions: it detects tests but classifies and labels none until actions are added in the web app. A collection holds at most 10 monitors of each type (`409 MONITOR_LIMIT_EXCEEDED`).\n\nThe config is checked against the same rules as the web app's monitor settings: a value out of range, or `branches` sent with `pullRequestOnly: true`, is a `400`.\n\nThe change is recorded as made by the person whose token made the call.\n\n`Idempotency-Key` is not honored. A request whose outcome is unknown may have created the monitor: list the collection's monitors before sending it again.",
@@ -19342,6 +19365,7 @@
     "/v2/test-collections/{id}/uploads": {
       "post": {
         "operationId": "testCollections.createUpload",
+        "x-trunk-write": "clientOnly",
         "tags": ["testCollections"],
         "summary": "Create a test-results upload",
         "description": "Requires the **Upload test results** permission.\n\n**Internal.** This endpoint is intended for internal use by Trunk's analytics-cli and test-runner plugins. Use it at your own risk: it may change without notice.\n\nA GitHub Actions login of a fork pull request needs no permission. It can use only its own repository, in a collection that allows uploads from forks.\n\nStarts an upload of one CI run's test results to a collection. `PUT` the results bundle to the returned `uploadUrl` before `expiresAt`. A repository Trunk does not know is created when `remoteUrls` is sent.",
@@ -19685,6 +19709,7 @@
     "/v2/tests/{testId}/mark-flaky": {
       "post": {
         "operationId": "tests.markFlaky",
+        "x-trunk-write": "allowed",
         "tags": ["tests"],
         "summary": "Mark a test flaky",
         "description": "Requires the **Flag tests** permission.\n\nMarks a test flaky by hand, as Flag as Flaky does in the web app, and returns the test with `manualFlag` set. Takes no body. Marking a test that is already marked changes nothing and returns it as it is.\n\nThe mark is not a status override. It counts as one more monitor classifying the test as flaky, so `status` is reconciled across every active monitor and a monitor classifying the test as broken still wins. The answer is the test after that reconcile.\n\nA status change this causes sends the same customer webhooks as one made in the web app or by a monitor. That is deliberate: a consumer must hear about every status change, whatever made it.\n\nA collection whose settings let only admins flag tests as flaky refuses anyone else with `INSUFFICIENT_PERMISSIONS`. An API token made on the API Keys page passes that check, since only an admin can make one or give it this permission; the organization's legacy API token does not, since every member can see it.\n\nThe change is recorded as made by the API token, or by the person whose token made the call.\n\nA `500 INTERNAL_ERROR` says in its message whether the test was put back as it was. A `503 TEST_UNAVAILABLE` means the change was made but the test could not be read back in time; read it with `GET /v2/tests/{testId}` rather than treating the change as failed.\n\n`Idempotency-Key` is not honored. The change is idempotent by state, so a request whose outcome is unknown (a `504` or a dropped connection) is safe to send again.\n\nA test in another organization is reported as `404`, not `403`.",
@@ -19883,6 +19908,7 @@
     "/v2/tests/{testId}/unmark-flaky": {
       "post": {
         "operationId": "tests.unmarkFlaky",
+        "x-trunk-write": "allowed",
         "tags": ["tests"],
         "summary": "Clear a test's flaky mark",
         "description": "Requires the **Flag tests** permission.\n\nClears a flaky mark set by hand and returns the test with `manualFlag` null. Takes no body. A monitor still classifying the test keeps its status. Unmarking a test that is not marked changes nothing and returns it as it is.\n\nThe mark is not a status override. It counts as one more monitor classifying the test as flaky, so `status` is reconciled across every active monitor and a monitor classifying the test as broken still wins. The answer is the test after that reconcile.\n\nA status change this causes sends the same customer webhooks as one made in the web app or by a monitor. That is deliberate: a consumer must hear about every status change, whatever made it.\n\nA collection whose settings let only admins flag tests as flaky refuses anyone else with `INSUFFICIENT_PERMISSIONS`. An API token made on the API Keys page passes that check, since only an admin can make one or give it this permission; the organization's legacy API token does not, since every member can see it.\n\nThe change is recorded as made by the API token, or by the person whose token made the call.\n\nA `500 INTERNAL_ERROR` says in its message whether the test was put back as it was. A `503 TEST_UNAVAILABLE` means the change was made but the test could not be read back in time; read it with `GET /v2/tests/{testId}` rather than treating the change as failed.\n\n`Idempotency-Key` is not honored. The change is idempotent by state, so a request whose outcome is unknown (a `504` or a dropped connection) is safe to send again.\n\nA test in another organization is reported as `404`, not `403`.",
@@ -20081,6 +20107,7 @@
     "/v2/monitors/{monitorId}/tests/mute": {
       "post": {
         "operationId": "monitorTests.muteMany",
+        "x-trunk-write": "allowed",
         "tags": ["monitorTests"],
         "summary": "Mute a monitor for many tests",
         "description": "Requires the **Mute monitors** permission.\n\nMutes the monitor for each listed test, as `POST /v2/monitors/{monitorId}/tests/{testId}/mute` does for one, and reports each test's outcome in request order. At most 100 tests, and a test listed twice refuses the whole request with `VALIDATION_FAILED`, as does a `muteUntil` that is not in the next 30 days.\n\nEach item either `succeeded`, was `unchanged` (already muted; its end and reason stay as they were), or `failed` with an `error`: `TEST_NOT_FOUND` for an id that is not a test of the monitor's collection, `MONITOR_NOT_ACTIVE` for a test the monitor is not active on, and `INTERNAL_ERROR` for one that could not be saved, which kept nothing and may be sent again. One item failing does not undo the others.\n\nMuting a monitor for a test stops it from counting toward the test's status, and removes the labels it applied to the test, as muting it in the web app does. Unmuting puts both back. A change to a monitor that classifies reconciles the test's status, which can send the `v2.test_case.status_changed` webhook.\n\nThe change is recorded as made by the person whose token made the call, and as `API token` for an API token, on the test's state and in the mute history.\n\n`Idempotency-Key` is not honored. The change is idempotent by state, so a request whose outcome is unknown is safe to send again: a test already in the requested state reports `unchanged`.",
@@ -20268,6 +20295,7 @@
     "/v2/monitors/{monitorId}/tests/unmute": {
       "post": {
         "operationId": "monitorTests.unmuteMany",
+        "x-trunk-write": "allowed",
         "tags": ["monitorTests"],
         "summary": "Unmute a monitor for many tests",
         "description": "Requires the **Mute monitors** permission.\n\nUnmutes the monitor for each listed test and reports each test's outcome in request order. At most 100 tests, each listed once.\n\nEach item either `succeeded`, was `unchanged` (not muted, or its mute had already ended), or `failed` with an `error`: `TEST_NOT_FOUND` for an id that is not a test of the monitor's collection, `MONITOR_NOT_ACTIVE` for a test the monitor has never held, and `INTERNAL_ERROR` for one that could not be saved.\n\nMuting a monitor for a test stops it from counting toward the test's status, and removes the labels it applied to the test, as muting it in the web app does. Unmuting puts both back. A change to a monitor that classifies reconciles the test's status, which can send the `v2.test_case.status_changed` webhook.\n\nThe change is recorded as made by the person whose token made the call, and as `API token` for an API token, on the test's state and in the mute history.\n\n`Idempotency-Key` is not honored. The change is idempotent by state, so a request whose outcome is unknown is safe to send again: a test already in the requested state reports `unchanged`.",
@@ -20455,6 +20483,7 @@
     "/v2/monitors/{monitorId}/tests/{testId}/mute": {
       "post": {
         "operationId": "monitorTests.mute",
+        "x-trunk-write": "allowed",
         "tags": ["monitorTests"],
         "summary": "Mute a monitor for one test",
         "description": "Requires the **Mute monitors** permission.\n\nMutes the monitor for the test until `muteUntil`, at most 30 days away, or with no end, and returns the monitor's state for the test. The monitor must be active on the test (`409 MONITOR_NOT_ACTIVE` otherwise). A test already muted is left as it is, with its end and reason.\n\nMuting a monitor for a test stops it from counting toward the test's status, and removes the labels it applied to the test, as muting it in the web app does. Unmuting puts both back. A change to a monitor that classifies reconciles the test's status, which can send the `v2.test_case.status_changed` webhook.\n\nThe change is recorded as made by the person whose token made the call, and as `API token` for an API token, on the test's state and in the mute history.\n\n`Idempotency-Key` is not honored. The change is idempotent by state, so a request whose outcome is unknown is safe to send again: a test already in the requested state reports `unchanged`.",
@@ -20684,6 +20713,7 @@
     "/v2/monitors/{monitorId}/tests/{testId}/unmute": {
       "post": {
         "operationId": "monitorTests.unmute",
+        "x-trunk-write": "allowed",
         "tags": ["monitorTests"],
         "summary": "Unmute a monitor for one test",
         "description": "Requires the **Mute monitors** permission.\n\nUnmutes the monitor for the test and returns the monitor's state for it. A test that is not muted is left as it is. A test the monitor has never held is `409 MONITOR_NOT_ACTIVE`. Takes no body.\n\nMuting a monitor for a test stops it from counting toward the test's status, and removes the labels it applied to the test, as muting it in the web app does. Unmuting puts both back. A change to a monitor that classifies reconciles the test's status, which can send the `v2.test_case.status_changed` webhook.\n\nThe change is recorded as made by the person whose token made the call, and as `API token` for an API token, on the test's state and in the mute history.\n\n`Idempotency-Key` is not honored. The change is idempotent by state, so a request whose outcome is unknown is safe to send again: a test already in the requested state reports `unchanged`.",
@@ -20903,6 +20933,7 @@
     "/v2/tests/{testId}/quarantine": {
       "post": {
         "operationId": "tests.setQuarantine",
+        "x-trunk-write": "allowed",
         "tags": ["tests"],
         "summary": "Set a test's quarantine override",
         "description": "Requires the **Change quarantine status** permission.\n\nAlways quarantines a test, keeps it out of quarantine, or clears the override, whatever its monitors decided, and returns the test as it now stands. `neverQuarantine` and `clear` are how a test is taken out of quarantine; there is no separate endpoint. An override applies only while the test's collection has quarantining turned on, and turning that on is not offered here.\n\nA test already in the requested mode is left as it is, and `reason` is not recorded. A collection whose quarantine settings let only admins set overrides refuses anyone else with `INSUFFICIENT_PERMISSIONS`. An API token made on the API Keys page passes that check, since only an admin can make one or give it this permission; the organization's legacy API token does not, since every member can see it.\n\nA `503 TEST_UNAVAILABLE` means the override was saved but the test could not be read back in time; read it with `GET /v2/tests/{testId}` rather than treating the write as failed.\n\nThe override is recorded as set by the API token, or by the person whose token made the call. A change a person makes sends the `v2.test_case.quarantining_setting_changed` webhook; a change made with an API token does not yet.\n\n`Idempotency-Key` is not honored. The write is idempotent by state, so a request whose outcome is unknown (a `504` or a dropped connection) is safe to send again: a test already in the requested mode reports `unchanged`.\n\nA test in another organization is reported as `404`, not `403`, and so is a malformed id.",
@@ -21111,6 +21142,7 @@
     "/v2/tests/quarantine": {
       "post": {
         "operationId": "tests.setQuarantineMany",
+        "x-trunk-write": "allowed",
         "tags": ["tests"],
         "summary": "Set quarantine overrides on many tests",
         "description": "Requires the **Change quarantine status** permission.\n\nSets the quarantine override of each listed test, as `POST /v2/tests/{testId}/quarantine` does for one, and reports each test's outcome in request order. The tests may be in different collections. At most 100 items, and a test listed twice refuses the whole request with `VALIDATION_FAILED`.\n\nEach item either `succeeded`, was `unchanged` (already in that mode; `reason` is not recorded for it), or `failed` with an `error`: `TEST_NOT_FOUND` for an id that does not resolve to a test you can see (another organization's included), `INSUFFICIENT_PERMISSIONS` for a test whose collection lets only admins set overrides, and `INTERNAL_ERROR` for one that could not be saved, which wrote nothing and may be sent again. One item failing does not undo the others. A caller without the permission is refused as a whole with `403`.\n\nThe override is recorded as set by the API token, or by the person whose token made the call. A change a person makes sends the `v2.test_case.quarantining_setting_changed` webhook; a change made with an API token does not yet.\n\n`Idempotency-Key` is not honored. The write is idempotent by state, so a request whose outcome is unknown (a `504` or a dropped connection) is safe to send again: a test already in the requested mode reports `unchanged`.",
@@ -21426,6 +21458,7 @@
       },
       "post": {
         "operationId": "tests.linkTicket",
+        "x-trunk-write": "allowed",
         "tags": ["tests"],
         "summary": "Link a ticket to a test",
         "description": "Requires the **Link tickets** permission.\n\nLinks an existing ticket from one of your organization's ticketing connections to a test, and returns the ticket as Trunk now holds it. The ticket is fetched from its provider first, so a key or URL the provider does not recognize is refused.\n\nA test carries at most one ticket. Linking replaces any ticket already linked; linking the one already there changes nothing. Which connection is used is `integrationId`, defaulting to the collection's default connection — with no default and no `integrationId`, the call is refused with `TICKETING_NOT_CONFIGURED`.\n\nThe call round-trips to the ticketing provider twice (to validate the connection, then to fetch the ticket) and answers `504` if that takes longer than five seconds. A `504` does not mean the link failed — retry it; re-linking the same ticket is a no-op. A `502 UPSTREAM_ERROR` means the provider did not answer; when it was rate-limiting, `Retry-After` says how long to wait.\n\nA test in another organization is reported as `404`, not `403`, and so is a malformed id.",
@@ -21701,6 +21734,7 @@
       },
       "delete": {
         "operationId": "tests.unlinkTicket",
+        "x-trunk-write": "allowed",
         "tags": ["tests"],
         "summary": "Unlink a test's ticket",
         "description": "Requires the **Link tickets** permission.\n\nRemoves the link between a test and its ticket. The ticket itself is not changed or closed in its provider. A test with no linked ticket is refused with `404 TICKET_NOT_LINKED`, so a retry after a successful unlink answers that rather than `204`.\n\nA test in another organization is reported as `404 TEST_NOT_FOUND`, not `403`, and so is a malformed id.",
@@ -21880,6 +21914,7 @@
     "/v2/tests/{testId}/create-ticket": {
       "post": {
         "operationId": "tests.createTicket",
+        "x-trunk-write": "allowed",
         "tags": ["tests"],
         "summary": "Create a ticket for a test",
         "description": "Requires the **Create tickets** permission.\n\nFiles a new ticket in the test collection's default ticketing connection and links it to a test, returning the ticket as Trunk now holds it. A collection with no default connection is refused with `TICKETING_NOT_CONFIGURED`.\n\nThe ticket gets the default fields saved on that connection, with `fields` merged over them. The provider may still refuse the ticket: a field it does not accept, or a required one neither sets, is `422 TICKET_FIELDS_REJECTED` with the provider's own message, and a connection the provider will not let create tickets (no access to its project, a missing scope, a plan limit) is `409 TICKETING_CREATE_REFUSED`.\n\nA `title` or `description` you leave out is generated the way the web app generates it: the test's location, failure rate, owners and most common failure reasons, with a link back to the test. Failure summaries are left out while your organization has AI features turned off. A test with no data to generate from is refused with `TICKET_CONTENT_UNAVAILABLE`; pass both to create its ticket anyway.\n\nA test carries at most one ticket. If one is already linked, the call is refused with `TEST_ALREADY_LINKED` and files nothing, unless `replaceExisting` is true.\n\n`Idempotency-Key` is not honored. The call files the ticket with the provider and answers `504` if that takes longer than five seconds; a `504` does not mean nothing was filed. Before retrying, read the test (`GET /v2/tests/{testId}`): if its `ticket` is set, the ticket was created and linked. A `502 UPSTREAM_ERROR` means the provider did not answer; when it was rate-limiting, `Retry-After` says how long to wait.\n\nA test in another organization is reported as `404`, not `403`, and so is a malformed id.",
