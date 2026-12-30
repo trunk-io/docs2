@@ -1,0 +1,22 @@
+---
+title: "Flaky Tests: Test results in the beta API and tests by repository"
+description: "New beta endpoints list test results by pull request, merge queue run, upload and failed CI run, and the v2 API filters tests by repository."
+date: 2026-12-30
+category: Flaky Tests
+type: new-feature
+---
+
+**Read test results by where they ran, and narrow tests to one repository.**
+
+### New features
+
+- **Pull requests.** [List pull requests](/api/beta/flaky-tests/tests/list-pull-requests) with test results, one row per pull request and test collection.
+- **Merge queue runs.** [List merge queue verification runs](/api/beta/flaky-tests/tests/list-merge-queue-verification-runs) with their test results.
+- **Uploads.** [List an upload's test runs](/api/beta/flaky-tests/testuploads/list-an-uploads-test-runs), including one run per retry.
+- **Failed CI runs.** [List a CI run's failed tests](/api/beta/flaky-tests/tests/list-a-ci-runs-failed-tests) for a GitHub Actions workflow run, with each failure's message and output.
+
+Any valid API key can call these endpoints. Beta endpoints can change without notice.
+
+### Updates
+
+- **Filter tests by repository.** [List and search tests](/api/tests/list-and-search-tests) takes a `repositoryId`, for test collections that hold tests from several repositories.

@@ -1,0 +1,20 @@
+---
+title: "Merge Queue: Admin actions and longer merge retries"
+description: "Empty, restart or delete a queue from its Admin settings, and Trunk now retries a merge for about 20 minutes when GitHub errors."
+date: 2026-12-30
+category: Merge Queue
+type: new-feature
+---
+
+**Organization admins can now empty, restart or delete a queue in one place, and GitHub outages fail fewer pull requests.**
+
+### New features
+
+- **Admin settings.** Open your queue's **Settings** → **Admin**. **Empty Queue** cancels every pull request that isn't merging. **Restart Queue** tests every testing pull request again, in the same order. **Delete Queue** sits under **Danger Zone**. Each action asks you to confirm and shows how many pull requests it changes. See [Admin](/merge-queue/administration/advanced-settings#admin).
+
+### Updates
+
+- **Longer merge retries.** When GitHub's merge API returns a server error, or reports a merge already in progress, Trunk tries the merge 10 times over about 20 minutes before it fails the pull request. The pull request's page shows which attempt Trunk is on. See [GitHub API failures](/merge-queue/reference/github-api-failures).
+- **See what holds a pull request.** In the [v2 API](/api/pullrequests/get-a-pull-request), `readiness.waitingAtGates` lists the merge gates keeping a `notReady` pull request out of the queue, when each started, and the conflicting pull request when there is one.
+- **Clearer dequeue responses.** [Dequeue a pull request](/api/pullrequests/dequeue-a-pull-request) now returns the entry once it has concluded, or the live entry if the cancel takes longer than about 12 seconds.
+- **Permissions on every endpoint.** Each v2 API endpoint now lists the API key permission it needs.

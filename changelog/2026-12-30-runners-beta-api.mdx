@@ -1,0 +1,18 @@
+---
+title: "Runners: Beta API"
+description: "Manage Runners usage, cache, CI configuration, regions and templates from the new beta API."
+date: 2026-12-30
+category: Runners
+type: new-feature
+---
+
+**Trunk Runners now has a public beta API.** Authenticate with the `x-trunk-token` header.
+
+### New features
+
+- **Usage.** [Get the organization's runner usage](/api/beta/runners/runners/get-the-organizations-runner-usage) and [list the live runners](/api/beta/runners/runners/list-the-live-runners).
+- **CI jobs.** [Get a CI job's log](/api/beta/runners/runners/get-a-ci-jobs-log) and its [runner metrics](/api/beta/runners/runners/get-the-runner-metrics-of-a-ci-job).
+- **Cache.** [Get cache usage](/api/beta/runners/runners/get-the-organizations-cache-usage), list entries and evictions, and [purge a repository's cache](/api/beta/runners/runners/purge-a-repositorys-cache).
+- **Configuration and regions.** [Update the CI configuration](/api/beta/runners/runners/update-the-ci-configuration) and [set a repository's CI region](/api/beta/runners/runners/set-a-repositorys-ci-region).
+- **Templates.** [Create](/api/beta/runners/runners/create-a-template), publish, rebuild and roll back runner templates.
+
