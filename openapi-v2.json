@@ -15186,6 +15186,14 @@
         "tags": ["dynamicCi"],
         "summary": "Generate a CI skip plan",
         "description": "Requires the **Generate Dynamic CI plans** permission.\n\nReturns a per-job verdict for one workflow run: which jobs the change makes it safe to skip, and the evidence behind each decision. Normally called once per run by the [`trunk-io/dynamic-ci`](https://github.com/trunk-io/dynamic-ci) action, which maps the verdicts onto job outputs.\n\n**Fail open.** A job absent from `jobs` must be run — that is the contract, not an error. Treat any non-200 the same way.\n\nSend the changed files as `changedFiles` when you can compute them. Without it, Trunk fetches the diff between `baseSha` and `commitSha` through your GitHub App installation, which needs both commits on GitHub.",
+        "security": [
+          {
+            "apiKey": ["Generate Dynamic CI plans"]
+          },
+          {
+            "trunkToken": ["Generate Dynamic CI plans"]
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -15381,6 +15389,14 @@
         "tags": ["dynamicCi"],
         "summary": "Generate a CI skip plan for a Buildkite pipeline",
         "description": "Requires the **Generate Dynamic CI plans** permission.\n\nAs [`dynamicCi.generatePlan`](#tag/dynamicCi/operation/dynamicCi.generatePlan), for a Buildkite pipeline. Identical request and response but for the workflow identity: Buildkite has no workflow file, so the pipeline is named by the organization and pipeline slugs its agent exports, and `jobKeys` are step `key:` values.\n\n**Fail open.** A job absent from `jobs` must be run — that is the contract, not an error. Treat any non-200 the same way.\n\nSend the changed files as `changedFiles` when you can compute them. Without it, Trunk fetches the diff between `baseSha` and `commitSha` through your GitHub App installation, which needs both commits on GitHub.",
+        "security": [
+          {
+            "apiKey": ["Generate Dynamic CI plans"]
+          },
+          {
+            "trunkToken": ["Generate Dynamic CI plans"]
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -15575,7 +15591,15 @@
         "operationId": "testCollections.list",
         "tags": ["testCollections"],
         "summary": "List test collections",
-        "description": "Lists the test collections in your organization, newest first. Every other flaky-tests endpoint takes a collection's `id` from here, either as a filter or in a request body.",
+        "description": "Any valid API key can call this; it needs no extra permission.\n\nLists the test collections in your organization, newest first. Every other flaky-tests endpoint takes a collection's `id` from here, either as a filter or in a request body.",
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "trunkToken": []
+          }
+        ],
         "parameters": [
           {
             "schema": {
@@ -15768,6 +15792,14 @@
         "tags": ["testCollections"],
         "summary": "Create a test collection",
         "description": "Creates a test collection and returns it. Its `id` is server-assigned; `testCount` is 0 until the collection's first upload is ingested.",
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "trunkToken": []
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -15911,7 +15943,15 @@
         "operationId": "testCollections.get",
         "tags": ["testCollections"],
         "summary": "Get a test collection",
-        "description": "Returns one test collection. `quarantineEnabled` and `autoQuarantineEnabled` are read on every call, so a CI run can check them before it uploads; `testCount` may lag by up to a minute. A collection in another organization is reported as `404`, not `403`.",
+        "description": "Any valid API key can call this; it needs no extra permission.\n\nReturns one test collection. `quarantineEnabled` and `autoQuarantineEnabled` are read on every call, so a CI run can check them before it uploads; `testCount` may lag by up to a minute. A collection in another organization is reported as `404`, not `403`.",
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "trunkToken": []
+          }
+        ],
         "parameters": [
           {
             "schema": {
@@ -16059,7 +16099,15 @@
         "operationId": "testCollections.getQuarantineStatus",
         "tags": ["testCollections"],
         "summary": "Get quarantine status for a CI run",
-        "description": "**Internal.** This endpoint is intended for internal use by Trunk's analytics-cli and test-runner plugins. Use it at your own risk: it may change without notice.\n\nReports which tests are quarantined in a collection for one repository, so a CI run can ignore their failures. Send the run's failing tests as `testIdentifiers` to get an answer for each. This is a read sent as `POST` because the identifier list can be large. Requires the **Upload test results** permission. Quarantine changes reach this response within a minute.",
+        "description": "Requires the **Upload test results** permission.\n\n**Internal.** This endpoint is intended for internal use by Trunk's analytics-cli and test-runner plugins. Use it at your own risk: it may change without notice.\n\nA GitHub Actions login of a fork pull request needs no permission. It can use only its own repository, in a collection that allows uploads from forks.\n\nReports which tests are quarantined in a collection for one repository, so a CI run can ignore their failures. Send the run's failing tests as `testIdentifiers` to get an answer for each. This is a read sent as `POST` because the identifier list can be large. Quarantine changes reach this response within a minute.",
+        "security": [
+          {
+            "apiKey": ["Upload test results"]
+          },
+          {
+            "trunkToken": ["Upload test results"]
+          }
+        ],
         "parameters": [
           {
             "schema": {
@@ -16238,7 +16286,15 @@
         "operationId": "testCollections.listAllQuarantinedTests",
         "tags": ["testCollections"],
         "summary": "List every quarantined test for a CI run",
-        "description": "**Internal.** This endpoint is intended for internal use by Trunk's analytics-cli and test-runner plugins. Use it at your own risk: it may change without notice.\n\nLists the `testId` of every quarantined test in a collection for one repository, in `testId` order, so a test runner can decide each failure itself as it happens. Name the repository the tests ran in as `repo` in the body, or `null` for an upload without a repository (`--no-repo`); the cursor and `limit` stay in the query. This is a read sent as `POST` so the repository travels in the body, as it does for `quarantine-status`. Every page also carries the collection's `testCollectionUuid`, the `repositoryId` the tests are stored under, and `quarantineEnabled`; while quarantining is off the list is empty. A runner computes each test's `testId` from `testCollectionUuid`, `repositoryId` and its own test id, and matches on it. A page holds up to 25,000 tests. Requires the **Upload test results** permission. Quarantine changes reach this list within a minute, so a test that joins or leaves the set while you page through it may be missed, or still listed, until your next pass.",
+        "description": "Requires the **Upload test results** permission.\n\n**Internal.** This endpoint is intended for internal use by Trunk's analytics-cli and test-runner plugins. Use it at your own risk: it may change without notice.\n\nA GitHub Actions login of a fork pull request needs no permission. It can use only its own repository, in a collection that allows uploads from forks.\n\nLists the `testId` of every quarantined test in a collection for one repository, in `testId` order, so a test runner can decide each failure itself as it happens. Name the repository the tests ran in as `repo` in the body, or `null` for an upload without a repository (`--no-repo`); the cursor and `limit` stay in the query. This is a read sent as `POST` so the repository travels in the body, as it does for `quarantine-status`. Every page also carries the collection's `testCollectionUuid`, the `repositoryId` the tests are stored under, and `quarantineEnabled`; while quarantining is off the list is empty. A runner computes each test's `testId` from `testCollectionUuid`, `repositoryId` and its own test id, and matches on it. A page holds up to 25,000 tests. Quarantine changes reach this list within a minute, so a test that joins or leaves the set while you page through it may be missed, or still listed, until your next pass.",
+        "security": [
+          {
+            "apiKey": ["Upload test results"]
+          },
+          {
+            "trunkToken": ["Upload test results"]
+          }
+        ],
         "parameters": [
           {
             "schema": {
@@ -16463,7 +16519,15 @@
         "operationId": "tests.get",
         "tags": ["tests"],
         "summary": "Get a test",
-        "description": "Returns one test by its globally unique id, with the labels, quarantine override and active monitors currently applied to it. Ids come from list responses; they are opaque and not derivable client-side.\n\nA test in another organization is reported as `404`, not `403`, and so is a malformed id — a caller must not be able to probe which ids exist.",
+        "description": "Any valid API key can call this; it needs no extra permission.\n\nReturns one test by its globally unique id, with the labels, quarantine override and active monitors currently applied to it. Ids come from list responses; they are opaque and not derivable client-side.\n\nA test in another organization is reported as `404`, not `403`, and so is a malformed id — a caller must not be able to probe which ids exist.",
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "trunkToken": []
+          }
+        ],
         "parameters": [
           {
             "schema": {
@@ -16635,7 +16699,15 @@
         "operationId": "tests.list",
         "tags": ["tests"],
         "summary": "List and search tests",
-        "description": "Lists tests, by default across every test collection in your organization — pass `testCollectionId` to narrow to one, and `repositoryId` for the tests of one repository. Each row carries the `id` to pass to the per-test endpoints.\n\n`q` searches name, file, class and parent as case-insensitive substrings. Several words are separate requirements, not a phrase — `q=flaky slow` returns tests matching both, in any position. It also accepts per-field qualifiers mixed freely with those words: `q=file:checkout flaky class:PaymentTest`. Qualifier keys are case-sensitive, and an unrecognized prefix is treated as literal text rather than guessed at.\n\nRows omit `quarantineOverride`, `activeMonitors`, `manualFlag`, `firstSeenAt` and `lastFailureAt` — fetch a single test for those.",
+        "description": "Any valid API key can call this; it needs no extra permission.\n\nLists tests, by default across every test collection in your organization — pass `testCollectionId` to narrow to one, and `repositoryId` for the tests of one repository. Each row carries the `id` to pass to the per-test endpoints.\n\n`q` searches name, file, class and parent as case-insensitive substrings. Several words are separate requirements, not a phrase — `q=flaky slow` returns tests matching both, in any position. It also accepts per-field qualifiers mixed freely with those words: `q=file:checkout flaky class:PaymentTest`. Qualifier keys are case-sensitive, and an unrecognized prefix is treated as literal text rather than guessed at.\n\nRows omit `quarantineOverride`, `activeMonitors`, `manualFlag`, `firstSeenAt` and `lastFailureAt` — fetch a single test for those.",
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "trunkToken": []
+          }
+        ],
         "parameters": [
           {
             "schema": {
@@ -17049,7 +17121,15 @@
         "operationId": "tests.listStatusHistory",
         "tags": ["tests"],
         "summary": "List a test's status transitions",
-        "description": "Returns the test's status transitions, newest first. A row is recorded only when the composite status changes, so `fromStatus` is the status it moved away from and the series has no repeats.\n\n`activeMonitors` is the set active immediately after each transition, as recorded at the time. Transitions predating this report an empty set.",
+        "description": "Any valid API key can call this; it needs no extra permission.\n\nReturns the test's status transitions, newest first. A row is recorded only when the composite status changes, so `fromStatus` is the status it moved away from and the series has no repeats.\n\n`activeMonitors` is the set active immediately after each transition, as recorded at the time. Transitions predating this report an empty set.",
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "trunkToken": []
+          }
+        ],
         "parameters": [
           {
             "schema": {
@@ -17267,7 +17347,15 @@
         "operationId": "tests.listTestRuns",
         "tags": ["tests"],
         "summary": "List a test's runs",
-        "description": "Returns the individual runs recorded for a test, newest first, each with the branch, commit and CI job it came from.\n\n`branches` takes shell-style globs, where `*` matches any run of characters and `?` exactly one (`main,release-?.*`); `pullRequestOnly=true` selects pull-request runs instead. They are alternatives, so sending both is a `400` rather than a silent intersection.\n\n`startedAfter` and `startedBefore` bound when the run started, as your CI reported it.\n\n`ids` looks runs up by id, such as the runs a detection event's `evidence` cites. An id that is not one of this test's runs is left out of the page.",
+        "description": "Any valid API key can call this; it needs no extra permission.\n\nReturns the individual runs recorded for a test, newest first, each with the branch, commit and CI job it came from.\n\n`branches` takes shell-style globs, where `*` matches any run of characters and `?` exactly one (`main,release-?.*`); `pullRequestOnly=true` selects pull-request runs instead. They are alternatives, so sending both is a `400` rather than a silent intersection.\n\n`startedAfter` and `startedBefore` bound when the run started, as your CI reported it.\n\n`ids` looks runs up by id, such as the runs a detection event's `evidence` cites. An id that is not one of this test's runs is left out of the page.",
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "trunkToken": []
+          }
+        ],
         "parameters": [
           {
             "schema": {
@@ -17544,7 +17632,15 @@
         "operationId": "detectionEvents.list",
         "tags": ["detectionEvents"],
         "summary": "List detection events",
-        "description": "Lists each verdict a monitor recorded on a test: `active` when it detected the condition it watches for, `inactive` when the test recovered or the monitor was disabled or deleted. An `active` event whose `deactivationReason` is `classifyActionChanged` records a change to the monitor's classify action, not a detection. By default it reads every test collection in your organization; pass `testCollectionId` to narrow to one.\n\nThe window is `detectedAfter` to `detectedBefore`, at most 30 days. `detectedBefore` defaults to now and `detectedAfter` to 30 days before it. A wider window is a `400 OUT_OF_RANGE`.\n\nA detection carries the monitor's `evidence`: the runs it cited, or the window and branches it judged. Run ids in it are the ids `GET /tests/{testId}/test-runs` returns: its `ids` filter looks those runs up, with their CI job links, and its `startedAfter`, `startedBefore` and `branches` filters select the runs in a window.\n\nAn unknown `monitorId` or `testId` returns an empty page. The 'flag as flaky' mark is not listed here: see a test's status history.",
+        "description": "Any valid API key can call this; it needs no extra permission.\n\nLists each verdict a monitor recorded on a test: `active` when it detected the condition it watches for, `inactive` when the test recovered or the monitor was disabled or deleted. An `active` event whose `deactivationReason` is `classifyActionChanged` records a change to the monitor's classify action, not a detection. By default it reads every test collection in your organization; pass `testCollectionId` to narrow to one.\n\nThe window is `detectedAfter` to `detectedBefore`, at most 30 days. `detectedBefore` defaults to now and `detectedAfter` to 30 days before it. A wider window is a `400 OUT_OF_RANGE`.\n\nA detection carries the monitor's `evidence`: the runs it cited, or the window and branches it judged. Run ids in it are the ids `GET /tests/{testId}/test-runs` returns: its `ids` filter looks those runs up, with their CI job links, and its `startedAfter`, `startedBefore` and `branches` filters select the runs in a window.\n\nAn unknown `monitorId` or `testId` returns an empty page. The 'flag as flaky' mark is not listed here: see a test's status history.",
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "trunkToken": []
+          }
+        ],
         "parameters": [
           {
             "schema": {
@@ -17855,6 +17951,14 @@
         "tags": ["tests"],
         "summary": "Add labels to a test",
         "description": "Requires the **Flag tests** permission.\n\nApplies each named label to the test by hand. A name with no label in the organization creates the label, colored `#6366F1` with no description; an admin can change both in the web app's organization settings. A label already applied by hand is left as it is. A label a monitor applies gets a `user` source beside the monitor's.\n\nAnswers the test's labels after the change, in the shape of `Test.labels`, read in the same transaction as the write.\n\nA label changes no status, so this sends no webhook and does not reconcile the test.\n\nThe `labels` filter of `GET /v2/tests` reads a copy of the assignments that lags by a minute or two, so a test can be missing from (or still in) a label's results that long after this answers. The labels on each test, here and on every read, are current.\n\nThe change is recorded as made by the person whose token made the call. An API token is recorded as no one: its source reads `user: null`.\n\n`Idempotency-Key` is not honored. The change is idempotent by state, so a request whose outcome is unknown (a `504` or a dropped connection) is safe to send again.\n\nA test in another organization is reported as `404`, not `403`.",
+        "security": [
+          {
+            "apiKey": ["Flag tests"]
+          },
+          {
+            "trunkToken": ["Flag tests"]
+          }
+        ],
         "parameters": [
           {
             "schema": {
@@ -18034,6 +18138,14 @@
         "tags": ["tests"],
         "summary": "Remove labels from a test",
         "description": "Requires the **Flag tests** permission.\n\nRemoves each named label's hand-applied source from the test. A label a monitor also applies stays on the test, with only its `monitor` sources, until the monitor stops applying it; mute the monitor for the test to stop it sooner. A name the organization has no label for, or one not applied to this test by hand, is ignored. Labels themselves are not deleted.\n\nAnswers the test's labels after the change, in the shape of `Test.labels`, read in the same transaction as the write.\n\nA label changes no status, so this sends no webhook and does not reconcile the test.\n\nThe `labels` filter of `GET /v2/tests` reads a copy of the assignments that lags by a minute or two, so a test can be missing from (or still in) a label's results that long after this answers. The labels on each test, here and on every read, are current.\n\nThe change is recorded as made by the person whose token made the call. An API token is recorded as no one: its source reads `user: null`.\n\n`Idempotency-Key` is not honored. The change is idempotent by state, so a request whose outcome is unknown (a `504` or a dropped connection) is safe to send again.\n\nA test in another organization is reported as `404`, not `403`.",
+        "security": [
+          {
+            "apiKey": ["Flag tests"]
+          },
+          {
+            "trunkToken": ["Flag tests"]
+          }
+        ],
         "parameters": [
           {
             "schema": {
@@ -18212,7 +18324,15 @@
         "operationId": "monitors.list",
         "tags": ["monitors"],
         "summary": "List monitors",
-        "description": "Lists the monitors of every test collection in your organization, oldest first. Pass `testCollectionId` to narrow to one collection. Each monitor's `config` holds the fields of its `monitorType`. A deleted monitor is not listed.",
+        "description": "Any valid API key can call this; it needs no extra permission.\n\nLists the monitors of every test collection in your organization, oldest first. Pass `testCollectionId` to narrow to one collection. Each monitor's `config` holds the fields of its `monitorType`. A deleted monitor is not listed.",
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "trunkToken": []
+          }
+        ],
         "parameters": [
           {
             "schema": {
@@ -18429,7 +18549,15 @@
         "operationId": "monitors.get",
         "tags": ["monitors"],
         "summary": "Get a monitor",
-        "description": "Returns one monitor, its configuration and how many tests it holds. A deleted monitor, or one in another organization, is reported as `404`.",
+        "description": "Any valid API key can call this; it needs no extra permission.\n\nReturns one monitor, its configuration and how many tests it holds. A deleted monitor, or one in another organization, is reported as `404`.",
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "trunkToken": []
+          }
+        ],
         "parameters": [
           {
             "schema": {
@@ -18576,6 +18704,14 @@
         "tags": ["monitors"],
         "summary": "Edit a monitor",
         "description": "Requires the **Manage monitors** permission.\n\nA merge patch: `name`, `enabled` and the fields of `config` that are sent change, and the rest keep their values. `null` unsets an optional config field. `monitorType` cannot change. A `config` that is valid only for another monitor type is a `422`, and one that mixes fields of two types is a `400`; a value out of range, or `branches` with `pullRequestOnly: true`, is a `400`. Sending `pullRequestOnly: false` alone makes a pull-request-only monitor watch every branch.\n\nTurning a monitor off deactivates it on every test it is active on, shortly after this answers, as it does in the web app: a test it classified recovers unless another monitor holds it. A config change takes effect at the monitor's next detection run.\n\nThe change is recorded as made by the person whose token made the call.\n\n`Idempotency-Key` is not honored. The edit is idempotent by state.\n\nA monitor in another organization is reported as `404`, not `403`.",
+        "security": [
+          {
+            "apiKey": ["Manage monitors"]
+          },
+          {
+            "trunkToken": ["Manage monitors"]
+          }
+        ],
         "parameters": [
           {
             "schema": {
@@ -18775,7 +18911,15 @@
         "operationId": "monitorTests.list",
         "tags": ["monitorTests"],
         "summary": "List a monitor's tests",
-        "description": "Lists the tests a monitor holds: the tests it is active on, and any test whose mute on it is still in force, ordered by test. A mute outlives the detection it silenced, so a muted test stays listed after the monitor stops being active on it, until the mute ends or the test is unmuted. `state` and `isMuted` filter the same thing two ways.",
+        "description": "Any valid API key can call this; it needs no extra permission.\n\nLists the tests a monitor holds: the tests it is active on, and any test whose mute on it is still in force, ordered by test. A mute outlives the detection it silenced, so a muted test stays listed after the monitor stops being active on it, until the mute ends or the test is unmuted. `state` and `isMuted` filter the same thing two ways.",
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "trunkToken": []
+          }
+        ],
         "parameters": [
           {
             "schema": {
@@ -18993,6 +19137,14 @@
         "tags": ["testCollections"],
         "summary": "Create a monitor",
         "description": "Requires the **Manage monitors** permission.\n\nAdds a monitor to the collection, enabled unless `enabled` is `false`. It starts with no actions: it detects tests but classifies and labels none until actions are added in the web app. A collection holds at most 10 monitors of each type (`409 MONITOR_LIMIT_EXCEEDED`).\n\nThe config is checked against the same rules as the web app's monitor settings: a value out of range, or `branches` sent with `pullRequestOnly: true`, is a `400`.\n\nThe change is recorded as made by the person whose token made the call.\n\n`Idempotency-Key` is not honored. A request whose outcome is unknown may have created the monitor: list the collection's monitors before sending it again.",
+        "security": [
+          {
+            "apiKey": ["Manage monitors"]
+          },
+          {
+            "trunkToken": ["Manage monitors"]
+          }
+        ],
         "parameters": [
           {
             "schema": {
@@ -19192,7 +19344,15 @@
         "operationId": "testCollections.createUpload",
         "tags": ["testCollections"],
         "summary": "Create a test-results upload",
-        "description": "**Internal.** This endpoint is intended for internal use by Trunk's analytics-cli and test-runner plugins. Use it at your own risk: it may change without notice.\n\nStarts an upload of one CI run's test results to a collection. `PUT` the results bundle to the returned `uploadUrl` before `expiresAt`. A repository Trunk does not know is created when `remoteUrls` is sent. Requires the **Upload test results** permission.",
+        "description": "Requires the **Upload test results** permission.\n\n**Internal.** This endpoint is intended for internal use by Trunk's analytics-cli and test-runner plugins. Use it at your own risk: it may change without notice.\n\nA GitHub Actions login of a fork pull request needs no permission. It can use only its own repository, in a collection that allows uploads from forks.\n\nStarts an upload of one CI run's test results to a collection. `PUT` the results bundle to the returned `uploadUrl` before `expiresAt`. A repository Trunk does not know is created when `remoteUrls` is sent.",
+        "security": [
+          {
+            "apiKey": ["Upload test results"]
+          },
+          {
+            "trunkToken": ["Upload test results"]
+          }
+        ],
         "parameters": [
           {
             "schema": {
@@ -19371,7 +19531,15 @@
         "operationId": "testUploads.get",
         "tags": ["testUploads"],
         "summary": "Get a test-results upload",
-        "description": "Returns where an upload is (waiting for its bundle, received, ingested or skipped) and the problems ingestion found in it. Requires read access to the upload's test collection.",
+        "description": "Any valid API key can call this; it needs no extra permission.\n\nReturns where an upload is (waiting for its bundle, received, ingested or skipped) and the problems ingestion found in it.",
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "trunkToken": []
+          }
+        ],
         "parameters": [
           {
             "schema": {
@@ -19520,6 +19688,14 @@
         "tags": ["tests"],
         "summary": "Mark a test flaky",
         "description": "Requires the **Flag tests** permission.\n\nMarks a test flaky by hand, as Flag as Flaky does in the web app, and returns the test with `manualFlag` set. Takes no body. Marking a test that is already marked changes nothing and returns it as it is.\n\nThe mark is not a status override. It counts as one more monitor classifying the test as flaky, so `status` is reconciled across every active monitor and a monitor classifying the test as broken still wins. The answer is the test after that reconcile.\n\nA status change this causes sends the same customer webhooks as one made in the web app or by a monitor. That is deliberate: a consumer must hear about every status change, whatever made it.\n\nA collection whose settings let only admins flag tests as flaky refuses anyone else with `INSUFFICIENT_PERMISSIONS`. An API token made on the API Keys page passes that check, since only an admin can make one or give it this permission; the organization's legacy API token does not, since every member can see it.\n\nThe change is recorded as made by the API token, or by the person whose token made the call.\n\nA `500 INTERNAL_ERROR` says in its message whether the test was put back as it was. A `503 TEST_UNAVAILABLE` means the change was made but the test could not be read back in time; read it with `GET /v2/tests/{testId}` rather than treating the change as failed.\n\n`Idempotency-Key` is not honored. The change is idempotent by state, so a request whose outcome is unknown (a `504` or a dropped connection) is safe to send again.\n\nA test in another organization is reported as `404`, not `403`.",
+        "security": [
+          {
+            "apiKey": ["Flag tests"]
+          },
+          {
+            "trunkToken": ["Flag tests"]
+          }
+        ],
         "parameters": [
           {
             "schema": {
@@ -19710,6 +19886,14 @@
         "tags": ["tests"],
         "summary": "Clear a test's flaky mark",
         "description": "Requires the **Flag tests** permission.\n\nClears a flaky mark set by hand and returns the test with `manualFlag` null. Takes no body. A monitor still classifying the test keeps its status. Unmarking a test that is not marked changes nothing and returns it as it is.\n\nThe mark is not a status override. It counts as one more monitor classifying the test as flaky, so `status` is reconciled across every active monitor and a monitor classifying the test as broken still wins. The answer is the test after that reconcile.\n\nA status change this causes sends the same customer webhooks as one made in the web app or by a monitor. That is deliberate: a consumer must hear about every status change, whatever made it.\n\nA collection whose settings let only admins flag tests as flaky refuses anyone else with `INSUFFICIENT_PERMISSIONS`. An API token made on the API Keys page passes that check, since only an admin can make one or give it this permission; the organization's legacy API token does not, since every member can see it.\n\nThe change is recorded as made by the API token, or by the person whose token made the call.\n\nA `500 INTERNAL_ERROR` says in its message whether the test was put back as it was. A `503 TEST_UNAVAILABLE` means the change was made but the test could not be read back in time; read it with `GET /v2/tests/{testId}` rather than treating the change as failed.\n\n`Idempotency-Key` is not honored. The change is idempotent by state, so a request whose outcome is unknown (a `504` or a dropped connection) is safe to send again.\n\nA test in another organization is reported as `404`, not `403`.",
+        "security": [
+          {
+            "apiKey": ["Flag tests"]
+          },
+          {
+            "trunkToken": ["Flag tests"]
+          }
+        ],
         "parameters": [
           {
             "schema": {
@@ -19900,6 +20084,14 @@
         "tags": ["monitorTests"],
         "summary": "Mute a monitor for many tests",
         "description": "Requires the **Mute monitors** permission.\n\nMutes the monitor for each listed test, as `POST /v2/monitors/{monitorId}/tests/{testId}/mute` does for one, and reports each test's outcome in request order. At most 100 tests, and a test listed twice refuses the whole request with `VALIDATION_FAILED`, as does a `muteUntil` that is not in the next 30 days.\n\nEach item either `succeeded`, was `unchanged` (already muted; its end and reason stay as they were), or `failed` with an `error`: `TEST_NOT_FOUND` for an id that is not a test of the monitor's collection, `MONITOR_NOT_ACTIVE` for a test the monitor is not active on, and `INTERNAL_ERROR` for one that could not be saved, which kept nothing and may be sent again. One item failing does not undo the others.\n\nMuting a monitor for a test stops it from counting toward the test's status, and removes the labels it applied to the test, as muting it in the web app does. Unmuting puts both back. A change to a monitor that classifies reconciles the test's status, which can send the `v2.test_case.status_changed` webhook.\n\nThe change is recorded as made by the person whose token made the call, and as `API token` for an API token, on the test's state and in the mute history.\n\n`Idempotency-Key` is not honored. The change is idempotent by state, so a request whose outcome is unknown is safe to send again: a test already in the requested state reports `unchanged`.",
+        "security": [
+          {
+            "apiKey": ["Mute monitors"]
+          },
+          {
+            "trunkToken": ["Mute monitors"]
+          }
+        ],
         "parameters": [
           {
             "schema": {
@@ -20079,6 +20271,14 @@
         "tags": ["monitorTests"],
         "summary": "Unmute a monitor for many tests",
         "description": "Requires the **Mute monitors** permission.\n\nUnmutes the monitor for each listed test and reports each test's outcome in request order. At most 100 tests, each listed once.\n\nEach item either `succeeded`, was `unchanged` (not muted, or its mute had already ended), or `failed` with an `error`: `TEST_NOT_FOUND` for an id that is not a test of the monitor's collection, `MONITOR_NOT_ACTIVE` for a test the monitor has never held, and `INTERNAL_ERROR` for one that could not be saved.\n\nMuting a monitor for a test stops it from counting toward the test's status, and removes the labels it applied to the test, as muting it in the web app does. Unmuting puts both back. A change to a monitor that classifies reconciles the test's status, which can send the `v2.test_case.status_changed` webhook.\n\nThe change is recorded as made by the person whose token made the call, and as `API token` for an API token, on the test's state and in the mute history.\n\n`Idempotency-Key` is not honored. The change is idempotent by state, so a request whose outcome is unknown is safe to send again: a test already in the requested state reports `unchanged`.",
+        "security": [
+          {
+            "apiKey": ["Mute monitors"]
+          },
+          {
+            "trunkToken": ["Mute monitors"]
+          }
+        ],
         "parameters": [
           {
             "schema": {
@@ -20258,6 +20458,14 @@
         "tags": ["monitorTests"],
         "summary": "Mute a monitor for one test",
         "description": "Requires the **Mute monitors** permission.\n\nMutes the monitor for the test until `muteUntil`, at most 30 days away, or with no end, and returns the monitor's state for the test. The monitor must be active on the test (`409 MONITOR_NOT_ACTIVE` otherwise). A test already muted is left as it is, with its end and reason.\n\nMuting a monitor for a test stops it from counting toward the test's status, and removes the labels it applied to the test, as muting it in the web app does. Unmuting puts both back. A change to a monitor that classifies reconciles the test's status, which can send the `v2.test_case.status_changed` webhook.\n\nThe change is recorded as made by the person whose token made the call, and as `API token` for an API token, on the test's state and in the mute history.\n\n`Idempotency-Key` is not honored. The change is idempotent by state, so a request whose outcome is unknown is safe to send again: a test already in the requested state reports `unchanged`.",
+        "security": [
+          {
+            "apiKey": ["Mute monitors"]
+          },
+          {
+            "trunkToken": ["Mute monitors"]
+          }
+        ],
         "parameters": [
           {
             "schema": {
@@ -20479,6 +20687,14 @@
         "tags": ["monitorTests"],
         "summary": "Unmute a monitor for one test",
         "description": "Requires the **Mute monitors** permission.\n\nUnmutes the monitor for the test and returns the monitor's state for it. A test that is not muted is left as it is. A test the monitor has never held is `409 MONITOR_NOT_ACTIVE`. Takes no body.\n\nMuting a monitor for a test stops it from counting toward the test's status, and removes the labels it applied to the test, as muting it in the web app does. Unmuting puts both back. A change to a monitor that classifies reconciles the test's status, which can send the `v2.test_case.status_changed` webhook.\n\nThe change is recorded as made by the person whose token made the call, and as `API token` for an API token, on the test's state and in the mute history.\n\n`Idempotency-Key` is not honored. The change is idempotent by state, so a request whose outcome is unknown is safe to send again: a test already in the requested state reports `unchanged`.",
+        "security": [
+          {
+            "apiKey": ["Mute monitors"]
+          },
+          {
+            "trunkToken": ["Mute monitors"]
+          }
+        ],
         "parameters": [
           {
             "schema": {
@@ -20690,6 +20906,14 @@
         "tags": ["tests"],
         "summary": "Set a test's quarantine override",
         "description": "Requires the **Change quarantine status** permission.\n\nAlways quarantines a test, keeps it out of quarantine, or clears the override, whatever its monitors decided, and returns the test as it now stands. `neverQuarantine` and `clear` are how a test is taken out of quarantine; there is no separate endpoint. An override applies only while the test's collection has quarantining turned on, and turning that on is not offered here.\n\nA test already in the requested mode is left as it is, and `reason` is not recorded. A collection whose quarantine settings let only admins set overrides refuses anyone else with `INSUFFICIENT_PERMISSIONS`. An API token made on the API Keys page passes that check, since only an admin can make one or give it this permission; the organization's legacy API token does not, since every member can see it.\n\nA `503 TEST_UNAVAILABLE` means the override was saved but the test could not be read back in time; read it with `GET /v2/tests/{testId}` rather than treating the write as failed.\n\nThe override is recorded as set by the API token, or by the person whose token made the call. A change a person makes sends the `v2.test_case.quarantining_setting_changed` webhook; a change made with an API token does not yet.\n\n`Idempotency-Key` is not honored. The write is idempotent by state, so a request whose outcome is unknown (a `504` or a dropped connection) is safe to send again: a test already in the requested mode reports `unchanged`.\n\nA test in another organization is reported as `404`, not `403`, and so is a malformed id.",
+        "security": [
+          {
+            "apiKey": ["Change quarantine status"]
+          },
+          {
+            "trunkToken": ["Change quarantine status"]
+          }
+        ],
         "parameters": [
           {
             "schema": {
@@ -20890,6 +21114,14 @@
         "tags": ["tests"],
         "summary": "Set quarantine overrides on many tests",
         "description": "Requires the **Change quarantine status** permission.\n\nSets the quarantine override of each listed test, as `POST /v2/tests/{testId}/quarantine` does for one, and reports each test's outcome in request order. The tests may be in different collections. At most 100 items, and a test listed twice refuses the whole request with `VALIDATION_FAILED`.\n\nEach item either `succeeded`, was `unchanged` (already in that mode; `reason` is not recorded for it), or `failed` with an `error`: `TEST_NOT_FOUND` for an id that does not resolve to a test you can see (another organization's included), `INSUFFICIENT_PERMISSIONS` for a test whose collection lets only admins set overrides, and `INTERNAL_ERROR` for one that could not be saved, which wrote nothing and may be sent again. One item failing does not undo the others. A caller without the permission is refused as a whole with `403`.\n\nThe override is recorded as set by the API token, or by the person whose token made the call. A change a person makes sends the `v2.test_case.quarantining_setting_changed` webhook; a change made with an API token does not yet.\n\n`Idempotency-Key` is not honored. The write is idempotent by state, so a request whose outcome is unknown (a `504` or a dropped connection) is safe to send again: a test already in the requested mode reports `unchanged`.",
+        "security": [
+          {
+            "apiKey": ["Change quarantine status"]
+          },
+          {
+            "trunkToken": ["Change quarantine status"]
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -21033,7 +21265,15 @@
         "operationId": "tests.getTicket",
         "tags": ["tests"],
         "summary": "Get a test's linked ticket",
-        "description": "Returns the ticket linked to a test, with its title, assignee and when Trunk last synced it. A test with no linked ticket is `404 TICKET_NOT_LINKED`.\n\nThis is the only test read that calls the ticketing provider: a ticket Trunk has not synced in the last 15 minutes is read back from its provider first. If the provider does not answer within a few seconds, the ticket is returned as Trunk last synced it, with that older `syncedAt`.\n\nA ticket the provider no longer has stays linked, with `deletedAt` set and the last `status` synced; unlink it or link another ticket to replace it.\n\nA test in another organization is reported as `404 TEST_NOT_FOUND`, not `403`, and so is a malformed id.",
+        "description": "Any valid API key can call this; it needs no extra permission.\n\nReturns the ticket linked to a test, with its title, assignee and when Trunk last synced it. A test with no linked ticket is `404 TICKET_NOT_LINKED`.\n\nThis is the only test read that calls the ticketing provider: a ticket Trunk has not synced in the last 15 minutes is read back from its provider first. If the provider does not answer within a few seconds, the ticket is returned as Trunk last synced it, with that older `syncedAt`.\n\nA ticket the provider no longer has stays linked, with `deletedAt` set and the last `status` synced; unlink it or link another ticket to replace it.\n\nA test in another organization is reported as `404 TEST_NOT_FOUND`, not `403`, and so is a malformed id.",
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "trunkToken": []
+          }
+        ],
         "parameters": [
           {
             "schema": {
@@ -21189,6 +21429,14 @@
         "tags": ["tests"],
         "summary": "Link a ticket to a test",
         "description": "Requires the **Link tickets** permission.\n\nLinks an existing ticket from one of your organization's ticketing connections to a test, and returns the ticket as Trunk now holds it. The ticket is fetched from its provider first, so a key or URL the provider does not recognize is refused.\n\nA test carries at most one ticket. Linking replaces any ticket already linked; linking the one already there changes nothing. Which connection is used is `integrationId`, defaulting to the collection's default connection — with no default and no `integrationId`, the call is refused with `TICKETING_NOT_CONFIGURED`.\n\nThe call round-trips to the ticketing provider twice (to validate the connection, then to fetch the ticket) and answers `504` if that takes longer than five seconds. A `504` does not mean the link failed — retry it; re-linking the same ticket is a no-op. A `502 UPSTREAM_ERROR` means the provider did not answer; when it was rate-limiting, `Retry-After` says how long to wait.\n\nA test in another organization is reported as `404`, not `403`, and so is a malformed id.",
+        "security": [
+          {
+            "apiKey": ["Link tickets"]
+          },
+          {
+            "trunkToken": ["Link tickets"]
+          }
+        ],
         "parameters": [
           {
             "schema": {
@@ -21456,6 +21704,14 @@
         "tags": ["tests"],
         "summary": "Unlink a test's ticket",
         "description": "Requires the **Link tickets** permission.\n\nRemoves the link between a test and its ticket. The ticket itself is not changed or closed in its provider. A test with no linked ticket is refused with `404 TICKET_NOT_LINKED`, so a retry after a successful unlink answers that rather than `204`.\n\nA test in another organization is reported as `404 TEST_NOT_FOUND`, not `403`, and so is a malformed id.",
+        "security": [
+          {
+            "apiKey": ["Link tickets"]
+          },
+          {
+            "trunkToken": ["Link tickets"]
+          }
+        ],
         "parameters": [
           {
             "schema": {
@@ -21627,6 +21883,14 @@
         "tags": ["tests"],
         "summary": "Create a ticket for a test",
         "description": "Requires the **Create tickets** permission.\n\nFiles a new ticket in the test collection's default ticketing connection and links it to a test, returning the ticket as Trunk now holds it. A collection with no default connection is refused with `TICKETING_NOT_CONFIGURED`.\n\nThe ticket gets the default fields saved on that connection, with `fields` merged over them. The provider may still refuse the ticket: a field it does not accept, or a required one neither sets, is `422 TICKET_FIELDS_REJECTED` with the provider's own message, and a connection the provider will not let create tickets (no access to its project, a missing scope, a plan limit) is `409 TICKETING_CREATE_REFUSED`.\n\nA `title` or `description` you leave out is generated the way the web app generates it: the test's location, failure rate, owners and most common failure reasons, with a link back to the test. Failure summaries are left out while your organization has AI features turned off. A test with no data to generate from is refused with `TICKET_CONTENT_UNAVAILABLE`; pass both to create its ticket anyway.\n\nA test carries at most one ticket. If one is already linked, the call is refused with `TEST_ALREADY_LINKED` and files nothing, unless `replaceExisting` is true.\n\n`Idempotency-Key` is not honored. The call files the ticket with the provider and answers `504` if that takes longer than five seconds; a `504` does not mean nothing was filed. Before retrying, read the test (`GET /v2/tests/{testId}`): if its `ticket` is set, the ticket was created and linked. A `502 UPSTREAM_ERROR` means the provider did not answer; when it was rate-limiting, `Retry-After` says how long to wait.\n\nA test in another organization is reported as `404`, not `403`, and so is a malformed id.",
+        "security": [
+          {
+            "apiKey": ["Create tickets"]
+          },
+          {
+            "trunkToken": ["Create tickets"]
+          }
+        ],
         "parameters": [
           {
             "schema": {
@@ -21922,7 +22186,15 @@
         "operationId": "repositories.resolveByProviderUrl",
         "tags": ["repositories"],
         "summary": "Resolve a repository by its provider URL",
-        "description": "Looks up the repositories a provider URL names, scoped to your organization. A `.git` suffix and trailing slashes are normalized away, so every spelling of the same repository resolves alike and shares a cursor.\n\nAn unparseable `providerUrl` and a genuine empty result both answer `PROVIDER_URL_NOT_FOUND`, deliberately: a caller must not be able to distinguish a malformed URL from a repository that exists outside their organization. There is no endpoint that enumerates an organization's repositories, so this is the way to resolve one you can name. If you are heading for a merge queue, `GET /v2/merge-queues` needs no arguments and returns every queue in your organization already carrying `repositoryId`, `repositoryUrl` and `targetBranch` — one call rather than two.",
+        "description": "Any valid API key can call this; it needs no extra permission.\n\nLooks up the repositories a provider URL names, scoped to your organization. A `.git` suffix and trailing slashes are normalized away, so every spelling of the same repository resolves alike and shares a cursor.\n\nAn unparseable `providerUrl` and a genuine empty result both answer `PROVIDER_URL_NOT_FOUND`, deliberately: a caller must not be able to distinguish a malformed URL from a repository that exists outside their organization. There is no endpoint that enumerates an organization's repositories, so this is the way to resolve one you can name. If you are heading for a merge queue, `GET /v2/merge-queues` needs no arguments and returns every queue in your organization already carrying `repositoryId`, `repositoryUrl` and `targetBranch` — one call rather than two.",
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "trunkToken": []
+          }
+        ],
         "parameters": [
           {
             "schema": {
@@ -22137,7 +22409,15 @@
         "operationId": "repositories.get",
         "tags": ["repositories"],
         "summary": "Get a repository",
-        "description": "Returns one repository. This is how a caller resolves the `repositoryId` that merge queues and pull requests carry. A repository in another organization is reported as `404`, not `403`.",
+        "description": "Any valid API key can call this; it needs no extra permission.\n\nReturns one repository. This is how a caller resolves the `repositoryId` that merge queues and pull requests carry. A repository in another organization is reported as `404`, not `403`.",
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "trunkToken": []
+          }
+        ],
         "parameters": [
           {
             "schema": {
@@ -22285,7 +22565,15 @@
         "operationId": "pullRequests.resolveByCoordinates",
         "tags": ["pullRequests"],
         "summary": "List pull requests",
-        "description": "Lists the organization's pull requests, or looks some up by their provider coordinates in one repository.\n\n**List.** With neither `number` nor `branch`, returns the pull requests of every repository in the organization, the most recently updated first (`updatedAt`, the provider's last update as of Trunk's last sync): every open one, and the closed and merged ones updated in the last 14 days. Narrow it with `repositoryId`, `state` and `author`. A pull request Trunk has never synced is not listed. Every row carries `reviews`; an open row also carries `ci` when its read ends inside the page's time budget, and a row without it has not been read.\n\n**Lookup.** Send `repositoryId` and exactly one of `number` or `branch`. `number` takes up to 50 comma-separated numbers. `(repositoryId, number)` is unique, so each matches at most one pull request; numbers Trunk has not indexed are simply absent from the page, so recover them by diffing what you asked for against the `number`s you got back. `branch` is a head branch, which can carry several pull requests over time, so it resolves to the open one if there is one and otherwise the most recently created. Pair it with `baseBranch` — a merge queue's target branch — to scope the answer to pull requests aimed there. `state` and `author` filter the list only, and a lookup that sends them is a 400.\n\nA lookup's rows come back ordered by `number` ascending, which is not necessarily the order you asked in. A batch can exceed `limit`, so this page really does paginate — follow `nextCursor` rather than assuming one page. `readiness.hasImpactedTargets` is resolved only for a lookup that ASKED for a single pull request (`branch`, or one `number`); resolving it costs a storage lookup each, so a multi-number lookup and the list omit it whatever they match, as the queue's list read does. In a lookup, `ci` follows the same rule: a lookup that asked for one pull request carries it, and a multi-number lookup does not.",
+        "description": "Any valid API key can call this; it needs no extra permission.\n\nLists the organization's pull requests, or looks some up by their provider coordinates in one repository.\n\n**List.** With neither `number` nor `branch`, returns the pull requests of every repository in the organization, the most recently updated first (`updatedAt`, the provider's last update as of Trunk's last sync): every open one, and the closed and merged ones updated in the last 14 days. Narrow it with `repositoryId`, `state` and `author`. A pull request Trunk has never synced is not listed. Every row carries `reviews`; an open row also carries `ci` when its read ends inside the page's time budget, and a row without it has not been read.\n\n**Lookup.** Send `repositoryId` and exactly one of `number` or `branch`. `number` takes up to 50 comma-separated numbers. `(repositoryId, number)` is unique, so each matches at most one pull request; numbers Trunk has not indexed are simply absent from the page, so recover them by diffing what you asked for against the `number`s you got back. `branch` is a head branch, which can carry several pull requests over time, so it resolves to the open one if there is one and otherwise the most recently created. Pair it with `baseBranch` — a merge queue's target branch — to scope the answer to pull requests aimed there. `state` and `author` filter the list only, and a lookup that sends them is a 400.\n\nA lookup's rows come back ordered by `number` ascending, which is not necessarily the order you asked in. A batch can exceed `limit`, so this page really does paginate — follow `nextCursor` rather than assuming one page. `readiness.hasImpactedTargets` is resolved only for a lookup that ASKED for a single pull request (`branch`, or one `number`); resolving it costs a storage lookup each, so a multi-number lookup and the list omit it whatever they match, as the queue's list read does. In a lookup, `ci` follows the same rule: a lookup that asked for one pull request carries it, and a multi-number lookup does not.",
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "trunkToken": []
+          }
+        ],
         "parameters": [
           {
             "schema": {
@@ -22542,7 +22830,15 @@
         "operationId": "pullRequests.get",
         "tags": ["pullRequests"],
         "summary": "Get a pull request",
-        "description": "Returns one pull request: its queue entry and readiness if it has ever been submitted to a queue, `ci`, the head commit's CI jobs counted with the URLs of the lists, and `deployments`, the head commit's preview deployments on GitHub with the links to open them. `ci.pollAfterSeconds` says when to read the head commit's CI again; it is `null` once nothing on that commit will change, even while the queue entry is still live, so to wait for a merge keep polling until `queueEntry.state` is `merged`, `failed`, or `cancelled`. While a deployment has not finished, `Cache-Control` asks for a read again within 15 seconds. A request that sends the last `ETag` in `If-None-Match` gets `304` when nothing changed.",
+        "description": "Any valid API key can call this; it needs no extra permission.\n\nReturns one pull request: its queue entry and readiness if it has ever been submitted to a queue, `ci`, the head commit's CI jobs counted with the URLs of the lists, and `deployments`, the head commit's preview deployments on GitHub with the links to open them. `ci.pollAfterSeconds` says when to read the head commit's CI again; it is `null` once nothing on that commit will change, even while the queue entry is still live, so to wait for a merge keep polling until `queueEntry.state` is `merged`, `failed`, or `cancelled`. While a deployment has not finished, `Cache-Control` asks for a read again within 15 seconds. A request that sends the last `ETag` in `If-None-Match` gets `304` when nothing changed.",
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "trunkToken": []
+          }
+        ],
         "parameters": [
           {
             "schema": {
@@ -22714,7 +23010,23 @@
         "operationId": "ciJobs.list",
         "tags": ["ciJobs"],
         "summary": "List the CI jobs on a commit",
-        "description": "The latest attempt of every CI job on one commit, oldest first. Address the commit by `pullRequestId` (its head, or `commitSha`) or by `repositoryId` and `commitSha`.\n\nA job is a workflow run and a rendered job name, so each matrix leg is its own job and a re-run folds into the job it re-ran. A failed job carries its failure inline: the failing step, the AI analysis, the log excerpt and its cluster.\n\nThe list follows `GET /v2/pull-requests/{id}`'s `ci.jobsUrl`. Send `If-None-Match` with the last `ETag` to get `304` when nothing changed, or `updatedAfter` to read only the jobs that moved.\n\nA page walk is not a snapshot: a job whose data arrives late can sort before a cursor already passed. To be sure of every job, compare the count read with `ci.jobs.total` on the pull request, and read again when it is lower.",
+        "description": "Any valid API key can call this; it needs no extra permission. Without the **Read CI logs** permission, the answer omits the text of each failed job's log excerpt.\n\nThe latest attempt of every CI job on one commit, oldest first. Address the commit by `pullRequestId` (its head, or `commitSha`) or by `repositoryId` and `commitSha`.\n\nA job is a workflow run and a rendered job name, so each matrix leg is its own job and a re-run folds into the job it re-ran. A failed job carries its failure inline: the failing step, the AI analysis, the log excerpt and its cluster.\n\nThe list follows `GET /v2/pull-requests/{id}`'s `ci.jobsUrl`. Send `If-None-Match` with the last `ETag` to get `304` when nothing changed, or `updatedAfter` to read only the jobs that moved.\n\nA page walk is not a snapshot: a job whose data arrives late can sort before a cursor already passed. To be sure of every job, compare the count read with `ci.jobs.total` on the pull request, and read again when it is lower.",
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "trunkToken": []
+          }
+        ],
+        "x-trunk-permissions": {
+          "narrows": [
+            {
+              "permission": "Read CI logs",
+              "hides": "the text of each failed job's log excerpt"
+            }
+          ]
+        },
         "parameters": [
           {
             "schema": {
@@ -23013,7 +23325,15 @@
         "operationId": "ciWorkflowRuns.list",
         "tags": ["ciWorkflowRuns"],
         "summary": "List the CI workflow runs on a commit",
-        "description": "The latest attempt of every workflow run on one commit, oldest first, each with its jobs counted. Addressed like `GET /v2/ci-jobs`, and followed from `GET /v2/pull-requests/{id}`'s `ci.workflowRunsUrl`.",
+        "description": "Any valid API key can call this; it needs no extra permission.\n\nThe latest attempt of every workflow run on one commit, oldest first, each with its jobs counted. Addressed like `GET /v2/ci-jobs`, and followed from `GET /v2/pull-requests/{id}`'s `ci.workflowRunsUrl`.",
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "trunkToken": []
+          }
+        ],
         "parameters": [
           {
             "schema": {
@@ -23301,6 +23621,14 @@
         "tags": ["ciJobs"],
         "summary": "List a CI job's log lines",
         "description": "Requires the **Read CI logs** permission.\n\nA job's log in line order. Send a failure's `logExcerpt.startLine` and `endLine` as `fromLine` and `toLine` to read exactly the failing lines. Logs are kept for 30 days, and a job that has not finished has none yet.",
+        "security": [
+          {
+            "apiKey": ["Read CI logs"]
+          },
+          {
+            "trunkToken": ["Read CI logs"]
+          }
+        ],
         "parameters": [
           {
             "schema": {
@@ -23539,7 +23867,15 @@
         "operationId": "ciJobs.listAnnotations",
         "tags": ["ciJobs"],
         "summary": "List a CI job's check-run annotations",
-        "description": "The check-run annotations of a failed job whose failure no log step explains, such as a runner that disconnected or a deployment gate that rejected it. Each carries a classified `cause`.",
+        "description": "Any valid API key can call this; it needs no extra permission.\n\nThe check-run annotations of a failed job whose failure no log step explains, such as a runner that disconnected or a deployment gate that rejected it. Each carries a classified `cause`.",
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "trunkToken": []
+          }
+        ],
         "parameters": [
           {
             "schema": {
@@ -23754,7 +24090,15 @@
         "operationId": "pullRequests.listCiCommits",
         "tags": ["pullRequests"],
         "summary": "List the commits that ran CI on a pull request",
-        "description": "Every commit that ran CI on the pull request, newest activity first, each with the URLs of its jobs and workflow runs. A run from a fork or a manual dispatch names no pull request, so it is not found here; its commit's jobs are still readable by `commitSha`.",
+        "description": "Any valid API key can call this; it needs no extra permission.\n\nEvery commit that ran CI on the pull request, newest activity first, each with the URLs of its jobs and workflow runs. A run from a fork or a manual dispatch names no pull request, so it is not found here; its commit's jobs are still readable by `commitSha`.",
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "trunkToken": []
+          }
+        ],
         "parameters": [
           {
             "schema": {
@@ -23969,7 +24313,15 @@
         "operationId": "ciFailureClusters.get",
         "tags": ["ciFailureClusters"],
         "summary": "Get a CI failure cluster",
-        "description": "A group of failures with the same cause, from a failed job's `failure.cluster.id`: how often it happened and the analysis of its representative failure.",
+        "description": "Any valid API key can call this; it needs no extra permission.\n\nA group of failures with the same cause, from a failed job's `failure.cluster.id`: how often it happened and the analysis of its representative failure.",
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "trunkToken": []
+          }
+        ],
         "parameters": [
           {
             "schema": {
