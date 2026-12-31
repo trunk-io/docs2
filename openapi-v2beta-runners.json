@@ -5352,18 +5352,15 @@
           "repo",
           "entries",
           "storedBytes",
-          "settings"
+          "settings",
+          "cacheTypes"
         ],
         "properties": {
           "cacheTypes": {
-            "type": [
-              "array",
-              "null"
-            ],
+            "type": "array",
             "items": {
               "$ref": "#/components/schemas/PublicCacheTypeUsage"
-            },
-            "description": "`null` when a region did not send its caches."
+            }
           },
           "countedAt": {
             "type": [
