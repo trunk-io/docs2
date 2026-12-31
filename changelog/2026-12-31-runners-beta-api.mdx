@@ -1,0 +1,23 @@
+---
+title: "Runners: Beta API for usage, cache, templates and CI settings"
+description: "Read runner usage, manage caches and templates, and set CI regions and configuration through the Runners beta API."
+date: 2026-12-31
+category: Runners
+type: new-feature
+---
+
+**You can now manage Trunk Runners from your own scripts and agents with the Runners beta API.**
+
+### New features
+
+- **Usage and live runners.** [Get your organization's runner usage](/api/beta/runners/runners/get-the-organizations-runner-usage), [list the live runners](/api/beta/runners/runners/list-the-live-runners), and [get the measurements of CI jobs](/api/beta/runners/runners/get-the-measurements-of-ci-jobs).
+- **CI job logs and metrics.** [Get a CI job's log](/api/beta/runners/runners/get-a-ci-jobs-log) and [its runner metrics](/api/beta/runners/runners/get-the-runner-metrics-of-a-ci-job).
+- **CI experiments.** [Check whether an experiment can start](/api/beta/runners/runners/check-whether-a-ci-experiment-can-start), [start one](/api/beta/runners/runners/start-a-ci-experiment), and [open a pull request from it](/api/beta/runners/runners/open-a-pull-request-from-a-ci-experiment).
+- **CI configuration and regions.** [Read](/api/beta/runners/runners/get-the-ci-configuration) and [update](/api/beta/runners/runners/update-the-ci-configuration) your CI configuration, and [set a repository's CI region](/api/beta/runners/runners/set-a-repositorys-ci-region).
+- **Runner groups.** [List the runner groups](/api/beta/runners/runners/list-the-runner-groups) and [which repositories use each one](/api/beta/runners/runners/list-repositories-with-their-runner-group).
+- **Cache.** Check [organization](/api/beta/runners/runners/get-the-organizations-cache-usage) and [repository](/api/beta/runners/runners/get-a-repositorys-cache-usage) cache usage, list entries and evictions, [purge a repository's cache](/api/beta/runners/runners/purge-a-repositorys-cache), and [set a repository's cache setting](/api/beta/runners/runners/set-a-repositorys-cache-setting). See [Caching](/runners/cache/index).
+- **Templates.** [Create](/api/beta/runners/runners/create-a-template), draft, [publish](/api/beta/runners/runners/publish-a-template) and update templates and their modules. Follow [template builds](/api/beta/runners/runners/list-the-organizations-template-builds) and their logs, and rebuild, roll back or end a release hold in a region. See [Templates](/runners/actions/templates).
+
+<Note>
+  Trunk Runners is in private beta, and this API may change. See [Join the beta](/runners/join-the-beta).
+</Note>
